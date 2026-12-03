@@ -63,3 +63,9 @@ El gate falló por disco antes del sync. GN, Java, JNI y APK quedaron en NOT RUN
 El runner tenía 87.90 GiB libres y 16 MiB de bloques reservados o no disponibles para el usuario. Faltaban 22.10 GiB para el gate. El censo ubicó GHC en `/usr/local/.ghcup` y Swift en `/usr/share/swift`.
 
 La lista de limpieza del runner desechable incluye el SDK Android de la imagen, de 11.03 GiB. M159 instala el SDK que necesita en `third_party/android_sdk/public` según DEPS. La preparación y la validación señalan explícitamente ese SDK después del sync. Se conservan la caché de herramientas del runner, Java, Node, los artefactos y los checkpoints. Las rutas medidas de .NET, GHC, Swift, SDK preinstalado, PowerShell y Julia suman 26.77 GiB sin incluir sus directorios padre. Recuperar todo lo contabilizado habría dejado 114.68 GiB libres en la imagen medida. El gate se decide con el espacio efectivamente disponible después de la limpieza. [Censo del runner](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/47154235311)
+
+### Validación del runner, run 47179435382
+
+La limpieza dejó 112.33 GiB libres y el gate de 110 GiB aprobó. El sync de Chromium y DEPS, la instalación de dependencias y los hooks terminaron. La comprobación `siso version` consultó Gitiles para obtener metadatos del binario CIPD y recibió HTTP 429. GN generation, Java, JNI y APK quedaron en NOT RUN.
+
+La preparación ahora registra el SHA-256 del binario Siso instalado por el sync fijado en DEPS mediante una comprobación local. También agrega depot_tools al PATH antes del bootstrap para que gsutil encuentre luci-auth. [Resultado del run](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/47179435382)

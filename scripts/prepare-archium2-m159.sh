@@ -79,8 +79,8 @@ elif [[ "$mode" == sync ]]; then
         git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$depot"
         git -C "$tools" checkout --detach FETCH_HEAD
         test "$(git -C "$tools" rev-parse HEAD)" = "$depot"
-        bash "$tools/ensure_bootstrap"
         export PATH="$tools:$PATH"
+        bash "$tools/ensure_bootstrap"
         mkdir "$sync_root"
         cd "$sync_root"
         cat > .gclient <<'GCLIENT'
@@ -109,7 +109,11 @@ GCLIENT
     {
         "$checkout/buildtools/linux64/gn" --version
         "$checkout/third_party/jdk/current/bin/javac" -version
-        "$checkout/third_party/siso/cipd/siso" version
+        # The production CIPD binary queries Gitiles for metadata on "version".
+        # gclient already installed the DEPS-pinned binary; record its local identity.
+        siso="$checkout/third_party/siso/cipd/siso"
+        test -x "$siso"
+        sha256sum "$siso"
         test -s "$checkout/third_party/android_sdk/public/platforms/android-37.2/android.jar"
         test -x "$checkout/third_party/android_toolchain/ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
     } 2>&1 | tee "$out/toolchain.log"
