@@ -30,9 +30,11 @@ if [[ "$mode" == capacity ]]; then
         reclaimable=0
         if (( before < required )); then
             volume=$(stat -c %d "$work")
-            # These hosted image toolchains are unrelated to the Chromium Android build.
-            # Keep Android, the hosted tool cache, and all GitHub artifacts.
-            for directory in /usr/share/dotnet /opt/ghc /usr/local/swift; do
+            # Only disposable hosted tools. DEPS installs the Android SDK inside
+            # the Chromium checkout; the image's SDK is a separate installation.
+            for directory in /usr/share/dotnet /usr/local/.ghcup /opt/ghc \
+                /usr/share/swift /usr/local/swift /usr/local/lib/android \
+                /usr/local/share/powershell /usr/local/julia1.13.4; do
                 if [[ -d "$directory" && ! -L "$directory" && "$(stat -c %d "$directory")" == "$volume" ]]; then
                     bytes=$(sudo -n du -sx -B1 "$directory" | cut -f1)
                     reclaimable=$((reclaimable + bytes))
@@ -63,6 +65,7 @@ if [[ "$mode" == capacity ]]; then
     } 2>&1 | tee "$out/capacity.log"
 elif [[ "$mode" == sync ]]; then
     jq -e .eligible "$out/capacity.json" >/dev/null
+    unset ANDROID_HOME ANDROID_SDK_ROOT
     lock="$root/config/archium2-upstream.json"
     chromium=$(jq -er '.revision | select(test("^[a-f0-9]{40}$"))' "$lock")
     depot=$(jq -er '.depot_tools_revision | select(test("^[a-f0-9]{40}$"))' "$lock")
@@ -97,6 +100,8 @@ GCLIENT
     test "$(git -C "$checkout" rev-parse HEAD)" = "$chromium"
     export PATH="$tools:$PATH"
     cd "$checkout"
+    export ANDROID_HOME="$checkout/third_party/android_sdk/public"
+    export ANDROID_SDK_ROOT="$ANDROID_HOME"
     ./build/install-build-deps.sh --no-prompt --android 2>&1 | tee "$out/install-build-deps.log"
     if [[ ! -f "$work/READY" ]]; then
         gclient runhooks 2>&1 | tee "$out/hooks.log"

@@ -100,6 +100,8 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$WORK/depot_tools:$PATH"
+          export ANDROID_HOME="$WORK/checkout/src/third_party/android_sdk/public"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           sha256sum -c "$DIAGNOSTICS/REPO-INPUTS.sha256"
           timeout --signal=INT --kill-after=90s 100m             bash scripts/build-archium2-m159.sh --java-only "$WORK/checkout/src" "$DIAGNOSTICS"
       - name: 6 · Pack bounded same-commit checkpoint
