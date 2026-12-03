@@ -7,3 +7,5 @@
 5. Con APK firmado y verificado, ensayar actualización con datos de prueba y una instalación limpia. Después implementar Frost según el contrato visual.
 
 Recuperación de desarrollo: partir del SHA histórico y abrir un commit correctivo en la rama nueva. La recuperación de perfil requiere comprobar compatibilidad de versión y firma con datos de prueba.
+
+R1.1 migró el control base del gesto sobre el owner de visibilidad Chromium. El siguiente corte integra y prueba el ciclo de tab/foco/fullscreen junto con root, viewport e insets. Después se reincorpora la barra móvil en espacio propio y se valida el flujo de permisos de pantalla. No autorizar build mientras el gate de readiness siga en FAIL.

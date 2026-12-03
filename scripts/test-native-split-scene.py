@@ -28,6 +28,36 @@ struct PointF {float xx=0,yy=0;PointF()=default;PointF(float x,float y):xx(x),yy
 struct Rect {int xx=0,yy=0,w=0,h=0;Rect()=default;Rect(int x,int y,int width,int height):xx(x),yy(y),w(width),h(height){}Size size()const{return {w,h};}int width()const{return w;}int height()const{return h;}};
 struct RectF {float xx=0,yy=0,w=0,h=0;RectF()=default;RectF(float x,float y,float width,float height):xx(x),yy(y),w(width),h(height){}float x()const{return xx;}float y()const{return yy;}float width()const{return w;}float height()const{return h;}bool IsEmpty()const{return w<=0||h<=0;}};
 }
+namespace base {
+template<class T> class WeakPtr {
+ public:
+  WeakPtr() = default;
+  WeakPtr(T* object, const std::shared_ptr<int>& lifetime)
+      : object_(object), lifetime_(lifetime) {}
+  T* get() const { return lifetime_.expired() ? nullptr : object_; }
+  explicit operator bool() const { return get() != nullptr; }
+ private:
+  T* object_ = nullptr;
+  std::weak_ptr<int> lifetime_;
+};
+class SupportsUserData {
+ public:
+  struct Data { virtual ~Data() = default; };
+  Data* GetUserData(const void* key) {
+    auto entry = data_.find(key);
+    return entry == data_.end() ? nullptr : entry->second.get();
+  }
+  void SetUserData(const void* key, std::unique_ptr<Data> data) {
+    data_[key] = std::move(data);
+  }
+  void RemoveUserData(const void* key) { data_.erase(key); }
+ private:
+  std::map<const void*, std::unique_ptr<Data>> data_;
+};
+}
+namespace blink::web_pref {
+struct WebPreferences { bool viewport_meta_enabled = true, viewport_enabled = true; };
+}
 namespace viz {struct OffsetTag {};}
 namespace cc {namespace slim {
 class Layer:public std::enable_shared_from_this<Layer> {
@@ -40,7 +70,17 @@ class Layer:public std::enable_shared_from_this<Layer> {
 };
 }namespace android {inline viz::OffsetTag FromJavaOffsetTag(JNIEnv*,const base::android::JavaRef<jobject>&){return {};}}}
 namespace ui {struct ViewAndroid{void set_content_offset_x(float){}};}
-namespace content {struct WebContents {ui::ViewAndroid view;ui::ViewAndroid*GetNativeView(){return &view;}};}
+namespace content {
+struct WebContents : base::SupportsUserData {
+  ui::ViewAndroid view;
+  int preference_changes = 0;
+  ui::ViewAndroid* GetNativeView() { return &view; }
+  base::WeakPtr<WebContents> GetWeakPtr() { return {this, lifetime_}; }
+  void OnWebPreferencesChanged() { ++preference_changes; }
+ private:
+  std::shared_ptr<int> lifetime_ = std::make_shared<int>(0);
+};
+}
 class TabAndroid {content::WebContents wc;public:content::WebContents*web_contents(){return &wc;}};
 namespace android {
 class SceneLayer {protected:std::shared_ptr<cc::slim::Layer>layer_=cc::slim::Layer::Create();public:SceneLayer(JNIEnv*,const base::android::JavaRef<jobject>&){}virtual~SceneLayer()=default;virtual bool ShouldShowBackground(){return false;}virtual SkColor GetBackgroundColor(){return 0;}auto layer(){return layer_;}};
@@ -56,7 +96,7 @@ class ContentLayer{std::shared_ptr<cc::slim::Layer>l=cc::slim::Layer::Create();p
 };
 }
 '''
-headers=['jni.h','base/android/jni_weak_ref.h','base/android/scoped_java_ref.h','base/memory/raw_ptr.h','base/memory/scoped_refptr.h','chrome/browser/ui/android/layouts/scene_layer.h','cc/input/android/offset_tag_android.h','cc/slim/filter.h','cc/slim/layer.h','chrome/browser/android/compositor/layer/content_layer.h','chrome/browser/android/compositor/layer_title_cache.h','chrome/browser/android/compositor/tab_content_manager.h','chrome/browser/android/tab_android.h','content/public/browser/web_contents.h','ui/android/view_android.h','ui/gfx/geometry/rect_f.h','chrome/android/chrome_jni_headers/StaticTabSceneLayer_jni.h']
+headers=['jni.h','base/android/jni_weak_ref.h','base/android/scoped_java_ref.h','base/memory/raw_ptr.h','base/memory/weak_ptr.h','base/supports_user_data.h','third_party/blink/public/common/web_preferences/web_preferences.h','base/memory/scoped_refptr.h','chrome/browser/ui/android/layouts/scene_layer.h','cc/input/android/offset_tag_android.h','cc/slim/filter.h','cc/slim/layer.h','chrome/browser/android/compositor/layer/content_layer.h','chrome/browser/android/compositor/layer_title_cache.h','chrome/browser/android/compositor/tab_content_manager.h','chrome/browser/android/tab_android.h','content/public/browser/web_contents.h','ui/android/view_android.h','ui/gfx/geometry/rect_f.h','chrome/android/chrome_jni_headers/StaticTabSceneLayer_jni.h']
 (a.work/'common.h').write_text(common)
 for name in headers:
  f=a.work/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text('#include "common.h"\n')

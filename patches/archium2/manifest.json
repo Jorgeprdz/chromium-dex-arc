@@ -1,0 +1,37 @@
+{
+  "modules": [
+    {
+      "files": {
+        "chrome/android/java/res_chromium_base/values/channel_constants.xml": {
+          "after": "5ecce0ebb2257f1b91a9d29f80b50240f64feafdac28efb5236092ec43cc5752",
+          "before": "bfbe36ebd7f5a4737cf059abd48c0a4df0b84b4dd277350fb55e4b925561beb6"
+        }
+      },
+      "patch": "00-branding.patch",
+      "sha256": "afc81802b94099135be3de7b2507a207deb4fc7a0757efc56ab01c4d3e1ce371"
+    },
+    {
+      "files": {
+        "chrome/android/chrome_java_sources.gni": {
+          "after": "58934fc844b0b5d981a061d84b7e6bfd20c444662faddce0abc20965ed11f37a",
+          "before": "7b79e11cae958dfc22cf7113cd622621039cc02383e25aa97fdc297d18c031f0"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java": {
+          "after": "e3d03de561d8516ede4e1c6c4e64d36cb9d0cfd403014462ebe589ae1502c8c4",
+          "before": null
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java": {
+          "after": "45af143d5999c2110acf18ac3fd905ac92d205699bf81b965eca00cbb6c03f0d",
+          "before": "b090c77043f7ffd02521069f4db47247ed99849a394e3d2ea027932064fbe900"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java": {
+          "after": "f0ef3df4d63fff6094d4881ad5db3da4f7686f8d4f4048e6b3c189293f32d758",
+          "before": "a62469bece0541498e3408ff9d3144c3a932dc311d42b670e2ac99423e80d45a"
+        }
+      },
+      "patch": "10-mobile-controls.patch",
+      "sha256": "0b315b45cbce72555579e22f4548d30955f04fc9a84c70a2f16eb307f6770602"
+    }
+  ],
+  "revision": "dddaafb376caed960222ec039fe068737c3bb2db"
+}

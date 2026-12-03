@@ -7,3 +7,5 @@ El [contrato Frost](design/DESIGN-CONTRACT.md) traduce los renders aprobados a e
 - Integrar blur con composición nativa donde la separación de superficies y el costo lo permitan. Medir GPU, memoria, batería y estabilidad térmica. Mantener una superficie neutra semitranslúcida con la misma geometría cuando el efecto sea costoso.
 - La home usa favoritos en cuadrícula, lectura en tarjetas y accesos compactos a favoritos, historial e incógnito. Mantiene la omnibar arriba. Usar tema oscuro neutro con contraste accesible.
 - Mantener Aura discreta y subordinada a la legibilidad. Auditar la ruta de readback regional existente y validar el costo antes de retenerla.
+
+**Nombre comercial:** Archium. Archium 2 y Frost son nombres de desarrollo. El launcher usa el logo Portal y el texto Archium. El APK se identifica como Archium.apk.

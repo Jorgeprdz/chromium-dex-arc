@@ -1,0 +1,434 @@
+[
+  {
+    "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/NestedLayoutDelegate.java",
+    "chromium_157_sha256": "49309597ea2ada9e262c8373cee1d50312e570f003b4cdea77b94b093563c099",
+    "chromium_159_sha256": "3d11f0dd10d905c833a201070fd0917f31353c11c67e27577638d726bf4a3cf2",
+    "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/NestedLayoutDelegate.java:76\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/NestedLayoutDelegate.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Tab list drag projection filtered rows hidden by custom split pairs. Native drag and groups stay upstream."
+  },
+  {
+    "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java",
+    "chromium_157_sha256": "299dd8840ab9504fbd0f188722c11ac2ac9aaf256647f23b92cf4c2f8e84d5d3",
+    "chromium_159_sha256": "0eadd525eb1cfedcaa7162459f95dd0df1d472d61e24d1efafbfb2250b5a9016",
+    "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java:375\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Split pair row substitution and projection are consumers of ArcSplitPairRows. Native TabModel and groups remain upstream."
+  },
+  {
+    "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java",
+    "chromium_157_sha256": "e3b1f579ed0ebbdc1ed3d091a1d8786c7c02e77d0d5f21ccf8f9a5e6bf7f6fd9",
+    "chromium_159_sha256": "1f03d737ce231bf557cc829b6b30e0ca2bb5fcea6f139c8d37cff20812f874fa",
+    "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java:239\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Custom binders render Archium split pair thumbnails and desktop material. Native vertical row binding remains."
+  },
+  {
+    "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListCoordinator.java",
+    "chromium_157_sha256": "6c6278d6b6457916985cdd1340a0097299100e730a1079a3a8f7f338f4a2ebe1",
+    "chromium_159_sha256": "b1f78b3fcdcd7b90c37aa656e2d5ae4081fa3248b1dbc43869e71f341f730a54",
+    "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListCoordinator.java:131\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListCoordinator.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Coordinator observes split pair contents and dispatches Arc split actions. Native tablet and vertical-tab coordinators stay upstream."
+  },
+  {
+    "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListItemTouchHelperCallback.java",
+    "chromium_157_sha256": "4ee697feaa3a495ded9dfd2b1398d0af23f5cd5f49eaee9ef6e65b521c28fd53",
+    "chromium_159_sha256": "3566451f24c657ad8274de50c6ede744cacfeb01e5ae8660a94c04d61d8babb2",
+    "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListItemTouchHelperCallback.java:495\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListItemTouchHelperCallback.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Drag grouping restrictions depend on Arc split projection. Keep native tab drag and group rules."
+  },
+  {
+    "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabRailLayout.java",
+    "chromium_157_sha256": "e4200ed0f1c4aecb23c640d8975829400e48cbb75c45b76cef71e80a9c7e2889",
+    "chromium_159_sha256": "a1698762dd70bd978623ced3ba73d49b4eca4e994f57fe8b3c06ed01d3af7c86",
+    "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabRailLayout.java:282\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabRailLayout.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Fixed sidebar rail geometry and styling were Archium desktop presentation. Keep the upstream rail."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java",
+    "chromium_157_sha256": "00a376101c2b0ace0c3bfb290f4708f12de8ad3e22035b547bb13c1af1042f4e",
+    "chromium_159_sha256": "a5d5dd4cc43e0263f54e309bcb86cb22e8e83a73e76fa49912ec2db4a36ca2c9",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java:1526\nerror: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java: patch does not apply",
+    "category": "B",
+    "decision": "REFINE",
+    "reason_for_decision": "Activity mixes phone menu actions and desktop key routing. Restore only phone actions after native lifecycle validation."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java",
+    "chromium_157_sha256": "d94c743bb2533d4220ddf3cf7f587d3f0cb624c484f2067ca8707c5c6beeef04",
+    "chromium_159_sha256": "6f8160415cb0169287297d97bdc048b5ca093a7f456472171c5b1127f76e5413",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java:72\nerror: chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java: patch does not apply",
+    "category": "B",
+    "decision": "REFINE",
+    "reason_for_decision": "Custom host visibility during folder selection requires bookmark dialog regression evidence before a mobile port."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java",
+    "chromium_157_sha256": "cf73c4f603c6cc236d2055fa3faf98e2ef8c7e5b4e1512dd74f40756ce030606",
+    "chromium_159_sha256": "43c6884d826270beccfce31fd551e1649b6db2901d59a1125bfe44cdcaf58b9d",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java:31\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Backdrop readback JNI hooks are coupled to Frost. Preserve M159 native compositor; defer a capability-budgeted blur implementation."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java",
+    "chromium_157_sha256": "d97a75b795091ef8d4535c758d42ecd43d9a989049c26cc3502ec11747e6dac4",
+    "chromium_159_sha256": "784f3006a24f04dec04a1f2d9d82af368db062e64c0d7abf0e86288cc8834f69",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java:833\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "A mixed owner for split surface, touch and obscured viewport. The candidate uses upstream compositor and avoids these overrides. Validate phone viewport and insets."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java",
+    "chromium_157_sha256": "2e1c9a108eb9192ae389f1eda36cb7a7eade6a7a3a302fa86972e545ff0e7433",
+    "chromium_159_sha256": "9fa277f984e0f486ef21430f50122d89d3d76027b73b6ca9db9c5fec7313ca8a",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java:374\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Static layout forwarded paired Archium tab IDs into the split scene. Keep native tab scene and multiwindow behavior."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java",
+    "chromium_157_sha256": "7a07dec781ba5dccb4f6a1ff7a13b0ee830e19715ed0cd93d7661b8daae7450b",
+    "chromium_159_sha256": "5dd8a6f16b5edefb5f8e0f40b65c2589556e81878fe030930cc5f15c05a735aa",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java:712\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Tab strip injected paired-view menu actions for Archium split. Preserve native tab context menu."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java",
+    "chromium_157_sha256": "9153b2a68ef9b373a70fd80f389fc0ff25a7c175f3611a833e787b11df472d5a",
+    "chromium_159_sha256": "f3a7fcb14a04ccc1fb6cf1dfb48964e483062f0e048dd052a21ba52e712283f7",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java: patch does not apply",
+    "category": "E",
+    "decision": "BLOCKED",
+    "reason_for_decision": "Late-result consent guard overlaps upstream pending-request handling. Audit delegate lifecycle before bringing back unbranded screen sharing."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java",
+    "chromium_157_sha256": "1604f47da66133186d2b3a5b6a5130bde23a1635153ed0fb023486a7a1d76978",
+    "chromium_159_sha256": "af56c6cb292fb8531115d437141aa37c671e898c37c2a709947ee69bd752bb1c",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java: patch does not apply",
+    "category": "E",
+    "decision": "BLOCKED",
+    "reason_for_decision": "External Android MediaProjection picker fallback is not equivalent to upstream unbranded cancellation. Verify permissions and requester constraints separately."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java",
+    "chromium_157_sha256": "39df48caad1282a78eb37d771b80469d7802cb20abf4f1e105d736d35819d2c8",
+    "chromium_159_sha256": "320955f8d854079cab23ec95df85ccef2dff24e955cbc666b250443e4d3e5127",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java: patch does not apply",
+    "category": "E",
+    "decision": "BLOCKED",
+    "reason_for_decision": "Native lifetime checks overlap upstream MediaCapturePickerBridge changes. Validate cancellation, tab destruction and late callbacks."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java",
+    "chromium_157_sha256": "b0875738519be1f5f9e301f6e676919aa027738174087d353c901525ff352348",
+    "chromium_159_sha256": "1a7877a6295eff489bdc3103f8a4a0614ce249210e5817e6b667a7e829a6f427",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java:36\nerror: chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java: patch does not apply",
+    "category": "B",
+    "decision": "REFINE",
+    "reason_for_decision": "Archium appearance controls currently bind the desktop appearance owner. Port a native Android theme/settings surface later."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java",
+    "chromium_157_sha256": "df443b67fcd9ef61433f21dc19b1147478f3312c822d881a5b5a486bea6bea2d",
+    "chromium_159_sha256": "dce012586f0dbe748ba9efe0ff682d9ab08683f89e0e4958c328755bb42d9233",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java:883\nerror: chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Mixed desktop side UI and legacy header ownership. Keep root coordinator native for the controls candidate; phone navigation host and Android QA remain pending."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java",
+    "chromium_157_sha256": "e3bac8038982a4233e23128e6c183fbcbd9e15c425cd43d88f61d99a00f91a1a",
+    "chromium_159_sha256": "a62469bece0541498e3408ff9d3144c3a932dc311d42b670e2ac99423e80d45a",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java:143\nerror: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java: patch does not apply",
+    "category": "A",
+    "decision": "PORT",
+    "reason_for_decision": "Rebased lifecycle and focus callbacks onto M159. Binds native visibility delegate and keeps compositor offsets under Chromium ownership."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java",
+    "chromium_157_sha256": "58a3c85d3ba516542066309e53f31a600cf3e1a2b50adef9691c7bf3c95453fc",
+    "chromium_159_sha256": "f7c4ecff260af3df9822f56bf9dcf8f1a4fa2c59fc6c417efb22dfda9d874620",
+    "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java:496\nerror: chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Old transparent status contrast and overlay helpers depend on phone glass. Retain native status color for the candidate and validate Frost independently."
+  },
+  {
+    "path": "chrome/android/junit/BUILD.gn",
+    "chromium_157_sha256": "23046180f6133aaec2758147881f9b9008aab03eb12cb86f1ffdd17722758c83",
+    "chromium_159_sha256": "edf03b59d5c3cf58343934944c2d271926de5fc9b4444f0ad4eaba499c8e6cc6",
+    "reason": "error: patch failed: chrome/android/junit/BUILD.gn:431\nerror: chrome/android/junit/BUILD.gn: patch does not apply",
+    "category": "F",
+    "decision": "REFINE",
+    "reason_for_decision": "Avoid registering historical desktop fixtures on M159. Reintroduce only mobile tests with valid M159 dependencies."
+  },
+  {
+    "path": "chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java",
+    "chromium_157_sha256": "5d464bd275e1975ad8eaa96e6e4d25ad9aca53f3cfa215db51e8fcbe1fab856b",
+    "chromium_159_sha256": "486b571d5e9062d389a8d9af681ad8f085db97b361272a277df41c0694ee2118",
+    "reason": "error: patch failed: chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java:95\nerror: chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java: patch does not apply",
+    "category": "F",
+    "decision": "REFINE",
+    "reason_for_decision": "Dialog test assertions follow Arc split host visibility. Keep upstream tests; add coverage for phone modal and inset behavior."
+  },
+  {
+    "path": "chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java",
+    "chromium_157_sha256": "0deb0f369a28729565cd7b88516ec70427098601e21c0fa26dbcfc68a43d12dc",
+    "chromium_159_sha256": "7a738eea9fd5f1a0bee07663914465fe60d15ef39f5c6abd324e4ae63320ee10",
+    "reason": "error: patch failed: chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java:10\nerror: chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java: patch does not apply",
+    "category": "F",
+    "decision": "REFINE",
+    "reason_for_decision": "Root coordinator fixture expects legacy toolbar/side UI ownership. Port tests following the mobile root rebase."
+  },
+  {
+    "path": "chrome/browser/android/BUILD.gn",
+    "chromium_157_sha256": "d11bd252d2fb0cbb8c204f5a936e06558a81b03926b1fa6d0b1b191582798e89",
+    "chromium_159_sha256": "ede082a4598e1815d3c7b6d66a21ea873f7fb64a5937168e826be81c22e7de6a",
+    "reason": "error: patch failed: chrome/browser/android/BUILD.gn:638\nerror: chrome/browser/android/BUILD.gn: patch does not apply",
+    "category": "F",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Extra camera orientation dependency served the omitted desktop camera pipeline. Preserve the upstream Android build graph."
+  },
+  {
+    "path": "chrome/browser/android/compositor/compositor_view.cc",
+    "chromium_157_sha256": "f73a4755ab1e13fd538ef4ea0be27a328b79a5e06cebbc7e2b7f40fcd01b7fe8",
+    "chromium_159_sha256": "e878d8e1bf95b7ef831ac9cdd9ff88867045ebd9ee32c64758fcad67c7ec2b47",
+    "reason": "error: patch failed: chrome/browser/android/compositor/compositor_view.cc:31\nerror: chrome/browser/android/compositor/compositor_view.cc: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Native backdrop readback JNI is omitted for the first candidate. Verify compositor runtime and budget future blur."
+  },
+  {
+    "path": "chrome/browser/android/compositor/compositor_view.h",
+    "chromium_157_sha256": "d8afd22e7c1917a968466da5b342d8a316fbcb99fdb4edf7fcfff2314050f452",
+    "chromium_159_sha256": "cc2c4df767ee136aa9b83c46e01ae8e4271f35fdace4f9691810b476bb6d1653",
+    "reason": "error: patch failed: chrome/browser/android/compositor/compositor_view.h:52\nerror: chrome/browser/android/compositor/compositor_view.h: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "C++ declaration is the other side of the omitted backdrop JNI. Keep canonical compositor APIs."
+  },
+  {
+    "path": "chrome/browser/android/content/content_utils.cc",
+    "chromium_157_sha256": "42b858df324b4a8b19921a94d8a3d0b874cda8317bfcf774028824a7b2b9827c",
+    "chromium_159_sha256": "8e5b978b1498058147989cc61f2bc46f2d2b081d5fbddccf7fb453996d6a0e7a",
+    "reason": "error: patch failed: chrome/browser/android/content/content_utils.cc:3\nerror: chrome/browser/android/content/content_utils.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Content utilities carried per-window camera rotation override. Use Chromium Android camera path pending QA; factory overrides are omitted."
+  },
+  {
+    "path": "chrome/browser/chrome_content_browser_client.cc",
+    "chromium_157_sha256": "cbbf0e71d50b47b8867d3744f343ba7c7761a637a441130469c82df5f3873dd9",
+    "chromium_159_sha256": "dc9295de461dcb735ca2af9eaf571a958bf7a673af7f34c74df92f6318bb134f",
+    "reason": "error: patch failed: chrome/browser/chrome_content_browser_client.cc:4669\nerror: chrome/browser/chrome_content_browser_client.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Camera feature JNI and SplitViewport WebPreferences overrides reached browser policy. Preserve the native browser client and security defaults."
+  },
+  {
+    "path": "chrome/browser/password_manager/chrome_password_manager_client.cc",
+    "chromium_157_sha256": "7f733ca72014891ee7cb31ec6cd0fba15adaaa67228635e0ba12b11847abe180",
+    "chromium_159_sha256": "116b35e9ba7d45a6dcd6419c126cf9fb55b00e77cac5443345ad49f7b26f5fa9",
+    "reason": "error: patch failed: chrome/browser/password_manager/chrome_password_manager_client.cc:110\nerror: chrome/browser/password_manager/chrome_password_manager_client.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Local password buildflag gates historically disabled behavior. Preserve upstream password selection and verify a seeded test profile later."
+  },
+  {
+    "path": "chrome/browser/password_manager/factories/profile_password_store_factory.cc",
+    "chromium_157_sha256": "ade620e99596c844c8262e945b015f078c526b91c963bea178b82877681ae2ec",
+    "chromium_159_sha256": "c83d57747c5f3a0eaf51fd63db883f0d21d1e0a8811526efdb91a77027b94e48",
+    "reason": "error: patch failed: chrome/browser/password_manager/factories/profile_password_store_factory.cc:47\nerror: chrome/browser/password_manager/factories/profile_password_store_factory.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Factory edits choose the legacy local password store. Keep upstream factory and avoid modifying historical profile files."
+  },
+  {
+    "path": "chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java",
+    "chromium_157_sha256": "3690f1bec41825b83cb5507832d9a4e75272bbdf10e8141b2184c73379237cbf",
+    "chromium_159_sha256": "b5bc9af8b969c07cc265838b0e2ee5801a424774ac78f4fb6871fc048ff4e4a9",
+    "reason": "error: patch failed: chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java:207\nerror: chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Custom consume-top override depended on floating overlay. Use native edge-to-edge state; Frost integration pending."
+  },
+  {
+    "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java",
+    "chromium_157_sha256": "2b9a1b96a2474230ea6cd53d424b62cdfdafb4740564161336be97add06744ab",
+    "chromium_159_sha256": "bdf30d6459f9b8dbf4430651c2e45375c8f4e4d34997906a289801b0430e4f4f",
+    "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java:229\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java: patch does not apply",
+    "category": "B",
+    "decision": "REFINE",
+    "reason_for_decision": "Location layout mixed Frost affordances and desktop command interception. Keep native URL focus and navigation; plan narrowly scoped Frost hooks."
+  },
+  {
+    "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTablet.java",
+    "chromium_157_sha256": "a16d80976d720b197310296173a6975f6426524e3216dd08c56c2f76bf850df5",
+    "chromium_159_sha256": "180fb509b3cae30770a936c9c837983367321bf307b60b14fa1005c4d8a60b10",
+    "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTablet.java:112\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTablet.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Custom reparenting, header padding and colors supported the desktop command bar. Keep upstream tablet omnibox."
+  },
+  {
+    "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTabletUnitTest.java",
+    "chromium_157_sha256": "8b7446fafdf5eb37d460b5e768624a4aad16a8c547218eef0b44cfa948ff250f",
+    "chromium_159_sha256": "7ba5a9687c506fa59e042b71602e1174a406c33b9839f3cf4f914ca166ef0dfa",
+    "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTabletUnitTest.java:808\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTabletUnitTest.java: patch does not apply",
+    "category": "F",
+    "decision": "REMOVE",
+    "reason_for_decision": "Arc command header tests depend on omitted sidebar host. Historical suite remains, and native tablet tests remain upstream."
+  },
+  {
+    "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java",
+    "chromium_157_sha256": "3761f53bf6332c0bbb55bb69ee5e8a4e120adc1f1cf63e87ae6c31536eb789a9",
+    "chromium_159_sha256": "1f10cf1660415ea4b3bb15701e9c3b95bf37a728ea943a975354231356270d2f",
+    "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java:434\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Custom coordinate and action hooks supported desktop omnibox reparenting. Native dropdown alignment remains upstream."
+  },
+  {
+    "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImplUnitTest.java",
+    "chromium_157_sha256": "63101a1b9952c406bde224bd19c2552d15320b2a70f6b73daba82a6468c1971a",
+    "chromium_159_sha256": "0c2762c1bcb40b94a3ded595750daa1217479c81acbd46084498c7f390da72b9",
+    "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImplUnitTest.java:44\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImplUnitTest.java: patch does not apply",
+    "category": "F",
+    "decision": "REMOVE",
+    "reason_for_decision": "Coordinates tested the custom desktop command bar. Native dropdown tests remain valuable and stay upstream."
+  },
+  {
+    "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java",
+    "chromium_157_sha256": "ecd8755617fa5ead7086f0f8b0f004b7c57f34f58ddbcfab4fcc02df0b70edaa",
+    "chromium_159_sha256": "144647a26678c05d5641e305b65ba85afa8796da77d425d989390dd6a441e01e",
+    "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java:82\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java: patch does not apply",
+    "category": "B",
+    "decision": "REFINE",
+    "reason_for_decision": "Progress perimeter and colors depend on custom overlay ownership. Preserve M159 progress render and revisit with Frost."
+  },
+  {
+    "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java",
+    "chromium_157_sha256": "c56c2c73fe23ad653b82e5000db7653fcf474ade2bf784928864e61c41605b1d",
+    "chromium_159_sha256": "0af323f36a0dbe703cb8c5817a6bfb34211c2b23748816d11d0e4fa87c3a5908",
+    "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java:108\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "External menu anchor supported reparenting inside Arc extension and desktop toolbar controls. Keep native ExtensionsMenuCoordinator."
+  },
+  {
+    "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java",
+    "chromium_157_sha256": "9502ad91d5e87e23fd4753061d6792cf7c8f6058d766d5b642137ee44ed00050",
+    "chromium_159_sha256": "dabf09e55a1c52d6be7238593e7f26118498d9ac18a456711c31cf7d3bc2bf11",
+    "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java:101\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Override intercepts touch based on floating toolbar area. Native touch routing is retained until bounded Frost geometry is tested."
+  },
+  {
+    "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java",
+    "chromium_157_sha256": "b337f4d66b713deb79629d1048f84a795c0fc56b9977f04d20aa5ad6edee5b3f",
+    "chromium_159_sha256": "0a113019c74aea40aef798c2316365290d031802d7fae3ebc8cc20b66aea6d3b",
+    "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java:12\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java: patch does not apply",
+    "category": "C",
+    "decision": "REMOVE",
+    "reason_for_decision": "Desktop frame, sidebar width and custom extension integration are removed from the candidate. Native tablet toolbar remains."
+  },
+  {
+    "path": "components/embedder_support/android/delegate/web_contents_delegate_android.cc",
+    "chromium_157_sha256": "dece00a67b4585483a6a354cde49b5a34816a03b2aa594ee89249b3d165d4b10",
+    "chromium_159_sha256": "0f6e85cb25b750343a6426efab61fb98498c39878368524e28d27eb148c0671c",
+    "reason": "error: patch failed: components/embedder_support/android/delegate/web_contents_delegate_android.cc:134\nerror: components/embedder_support/android/delegate/web_contents_delegate_android.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Added NEW_SPLIT_VIEW disposition only for Arc split. Keep upstream handling including OFF_THE_RECORD and ordinary navigation."
+  },
+  {
+    "path": "components/password_manager/core/browser/import/BUILD.gn",
+    "chromium_157_sha256": "f2f974365a7a4a17ca1d1c1e439692b433ef9691d23e0888c0bccad86085b116",
+    "chromium_159_sha256": "67529750721ddd4a51176f2eab4ca2c205bd02da253c3c5e6d43b93cd2957797",
+    "reason": "error: patch failed: components/password_manager/core/browser/import/BUILD.gn:3\nerror: components/password_manager/core/browser/import/BUILD.gn: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Extra Archium local import targets are disabled in the baseline; retain standard password import ownership."
+  },
+  {
+    "path": "components/password_manager/core/browser/password_store/BUILD.gn",
+    "chromium_157_sha256": "eff09d8fc85e9f079b38be5052883902ae349c0557890daaf76d7d320078eb19",
+    "chromium_159_sha256": "9a2382fb55ff0c2810a1774e3bed83b0a525f625cd8e8ac45f0bdf74c988dc8c",
+    "reason": "error: patch failed: components/password_manager/core/browser/password_store/BUILD.gn:114\nerror: components/password_manager/core/browser/password_store/BUILD.gn: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Historical custom login database compilation flags and test targets are disabled. Keep upstream PasswordStore targets."
+  },
+  {
+    "path": "components/password_manager/core/browser/password_store/password_store_built_in_backend.cc",
+    "chromium_157_sha256": "eac65cdad51cf29b8e72cef8e57994ade6003cef1cf76662e4a1ee431340aa70",
+    "chromium_159_sha256": "3b327371cbbc68b0d762ed017c72cbac02c24da1b3bd3cb0cdd1151f5bdcdc0e",
+    "reason": "error: patch failed: components/password_manager/core/browser/password_store/password_store_built_in_backend.cc:86\nerror: components/password_manager/core/browser/password_store/password_store_built_in_backend.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Custom encryption availability and import snapshot paths are legacy flag behavior. Preserve the native backend and verify upgrade with fixture profiles."
+  },
+  {
+    "path": "components/prefs/android/pref_service_android.cc",
+    "chromium_157_sha256": "2e3b234b4f06cb52c841efa5539b29ccb790a168254c3176eb797f02c755ffaa",
+    "chromium_159_sha256": "af56046f815279c2f673d9557b05df66432ff0fbe752d2a1ecf3976055c02ff9",
+    "reason": "error: patch failed: components/prefs/android/pref_service_android.cc:130\nerror: components/prefs/android/pref_service_android.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Forced CommitPendingWrite applied only to archium.sidebar.state. Native preference batching preserves other preferences. No key/profile deletion."
+  },
+  {
+    "path": "third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h",
+    "chromium_157_sha256": "a85da34aebc26aef4e838dca1eaac4c83269fe1be7ca0dc5b1ff50ca05c0a14d",
+    "chromium_159_sha256": "c5551ed2e4604f7a6bd88fb65295370708ca0840616368fb51fffbb7f8aa124e",
+    "reason": "error: patch failed: third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h:21\nerror: third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Arc camera orientation Mojo serialization is omitted with its producer and consumer. Keep native preference validation."
+  },
+  {
+    "path": "third_party/blink/renderer/core/exported/web_view_impl.cc",
+    "chromium_157_sha256": "908c834c6db510e9d7c72383b7930236e86819f04d1c8ced0107ed8e940fa034",
+    "chromium_159_sha256": "a0b4a135e111e1efbded17adc06d594862c9653eb1f68f9eed4694f7948a9287",
+    "reason": "error: patch failed: third_party/blink/renderer/core/exported/web_view_impl.cc:1616\nerror: third_party/blink/renderer/core/exported/web_view_impl.cc: patch does not apply",
+    "category": "E",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "ArcCameraPagePolicy overrode Blink behavior. Preserve upstream capture and page policies; run M159 media permission QA."
+  },
+  {
+    "path": "ui/android/java/src/org/chromium/ui/insets/InsetObserver.java",
+    "chromium_157_sha256": "5e1fd7f588079c55b7edffb0dba59eedcac6c32c5873bee135e4dcdfeded9e69",
+    "chromium_159_sha256": "e690e0d417152629ea4de7f9ab75989a93818deadf34e89062d25f8485410130",
+    "reason": "error: patch failed: ui/android/java/src/org/chromium/ui/insets/InsetObserver.java:634\nerror: ui/android/java/src/org/chromium/ui/insets/InsetObserver.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Custom top safe area publishing is coupled to legacy overlay. Keep upstream inset observer and compare IME, rotation and multiwindow in QA."
+  },
+  {
+    "path": "ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java",
+    "chromium_157_sha256": "306e7ab9806b2ded72aefb572067aed0b9faaf2bb04d47c78a65136a3fff2480",
+    "chromium_159_sha256": "e016c52a93c200c8700ffee6e2621395d9ca29534331ae0cfe240dc42e781dfe",
+    "reason": "error: patch failed: ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java:33\nerror: ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java: patch does not apply",
+    "category": "A",
+    "decision": "REFINE",
+    "reason_for_decision": "Custom icon contrast backing follows the Frost overlay. Preserve native M159 system-bar behavior until visual work."
+  }
+]

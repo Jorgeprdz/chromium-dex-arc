@@ -1,0 +1,1277 @@
+{
+  "r0": {
+    "summary": {
+      "Caso Java no aislado: revisar símbolos y classpath": 16,
+      "GNU tar y archivo de checkpoint": 5,
+      "Dependencia Python requests ausente": 11,
+      "JDK ausente": 61,
+      "GN/Ninja/Siso ausente o no configurado": 11,
+      "Dependencia Python Pillow ausente": 2,
+      "Contrato o fixture por aislar": 6,
+      "GNU Bash requerido por el harness": 43,
+      "Android SDK o aapt2 ausente": 6
+    },
+    "records": [
+      {
+        "outcome": "ERROR",
+        "test": "setUpClass (test_arc_toolbar_runtime.ArcToolbarRuntimeTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_artifact_checkpoint_round_trip_and_corruption_fail_closed (test_checkpoint.CheckpointTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_remote_mismatch_never_publishes_commit_marker (test_checkpoint.CheckpointTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_round_trip_preserves_ninja_state_modes_symlinks_and_timestamps (test_checkpoint.CheckpointTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_changed_identity_rejected_before_network (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_corrupt_complete_download_is_not_accepted (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_cut_resumes_and_hashes_complete_file (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_expired_budget_stops_before_network (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_http_status_is_recorded_without_signed_url (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_ignored_range_is_rejected_without_writing (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_new_invocation_reuses_partial_with_same_identity (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_progress_between_cuts_does_not_exhaust_no_progress_limit (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_retry_limit_stops_repeated_503 (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_total_recoveries_still_stop_progressive_failures (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_workflow_bounds_transfer_and_publishes_small_diagnostics (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_native_rect_provider_resets_anchor_on_dismiss (test_extensions_menu_anchor.ExtensionsMenuAnchorTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_waits_for_visible_laid_out_native_anchor (test_extensions_menu_anchor.ExtensionsMenuAnchorTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_columns_and_menu_threshold_across_densities (test_favorites_grid.FavoritesGridPolicyTest)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "setUpClass (test_group_projection.NativeGroupProjectionBoundaryTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_arm64_enables_native_media_and_preserves_open_codecs (test_media_config.PinnedMediaConfigurationTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_original_configuration_demonstrates_missing_formats (test_media_config.PinnedMediaConfigurationTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_x64_uses_same_media_capabilities_and_package (test_media_config.PinnedMediaConfigurationTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_external_homepage_no_longer_implies_archium_home (test_mobile_premium_contract.MobilePremiumContracts)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_favorite_state_does_not_query_a_destroyed_tab (test_mobile_premium_contract.MobilePremiumContracts)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_real_gn_arm64_and_x64_disable_retired_feature (test_password_deprecation.PasswordDeprecationTests) (cpu='arm64')",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_real_gn_arm64_and_x64_disable_retired_feature (test_password_deprecation.PasswordDeprecationTests) (cpu='x64')",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_r3_3_portal_apk_content (unittest.loader._FailedTest)",
+        "diagnosis": "Dependencia Python Pillow ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_compiles_real_picker_array_and_new_tab_references (test_r3_3_resource_contract.SyntheticRContractTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "setUpClass (test_r51_reorder_projection.ReorderProjectionTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_r52_forensics (unittest.loader._FailedTest)",
+        "diagnosis": "Dependencia Python Pillow ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "setUpClass (test_recovery_color_draft.ColorDraftTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_expanded_desktop_pins_show_titles_while_collapsed_and_phone_stay_native (test_review_persistence_lifecycle.ReviewLifecycleTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_new_desktop_pin_titles_follow_space_contrast (test_review_persistence_lifecycle.ReviewLifecycleTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_top_strip_removal_cannot_reenter_a_dead_scene_layer (test_review_persistence_lifecycle.ReviewLifecycleTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "setUpClass (test_split_pair_drag_direction.SplitPairDragDirectionTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_debug_nonflat_asserts_with_ea (test_tab_list_layout_guard.ThumbnailSpinnerLayoutGateTest)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_release_nonflat_has_no_artificial_crash (test_tab_list_layout_guard.ThumbnailSpinnerLayoutGateTest)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_removed_assert_mutant_is_rejected_in_debug (test_tab_list_layout_guard.ThumbnailSpinnerLayoutGateTest)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_unconditional_throw_mutant_is_rejected_in_release (test_tab_list_layout_guard.ThumbnailSpinnerLayoutGateTest)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "setUpClass (test_tab_presentation_projection.TabPresentationProjectionTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_command_owns_focus_transition_and_reentrant_native_end (test_arc_command_transition.CommandTransitionTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_custom_palette_remains_visible_and_accessible (test_arc_window_palette.ArcWindowPaletteTest)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_installer_is_fail_closed_and_idempotent (test_archium_portal_resources.ArchiumPortalResourcesTest)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_bookmark_registration_compiles_against_pinned_declarations (test_bookmark_supplier_api.BookmarkSupplierApiTest)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_recovery_ci_branch_cannot_redirect_legacy_fixture_to_real_dispatch (test_build_fixture_environment.RoutingFixtureEnvironmentTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_changed_args_force_gn_even_for_current_checkpoint (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_compiler_failure_with_failed_upload_never_claims_saved_checkpoint (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_continuation_preserves_strict_current_identity_and_does_not_transition (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_failed_checkpoint_upload_cannot_claim_resumable_completion (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_first_stage_restores_declared_old_commit_transitions_and_regenerates_gn (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_forced_kill_never_claims_a_quiescent_checkpoint (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_global_cut_waits_for_ninja_sigint_flush_before_packing (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_execution_gate_failure_blocks_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_execution_gate_is_mandatory_and_cannot_be_disabled (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_execution_gate_runs_after_compile_gate_and_before_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_timeout_preserves_checkpoint_but_does_not_pass_gate (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_java_compiler_failure_prevents_native_and_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_missing_device_runner_blocks_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_gate_outputs_are_resolved_before_apk_compile (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_pinned_sdk_resolver_preserves_full_chromium_platform_version (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_java_preflight_precedes_native_and_apk_compilation (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_slice_timeout_publishes_current_checkpoint_without_completion_claim (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_split_steps_restore_only_once_and_preserve_job_deadline (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_validation_compiles_before_apk_and_compiler_failure_stops_chain (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_work_step_counts_time_spent_in_preparation (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_theme_and_fusebox_updates_keep_shared_frame_and_mobile_restores_native (test_desktop_toolbar_surface.DesktopToolbarSurfaceTest)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_delivered_entrypoints_compile_against_real_android_sdk (test_googlebook_capture.GooglebookCaptureTests)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_document_pip_is_per_document_desktop_and_android17_only (test_googlebook_capture.GooglebookCaptureTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_environment_default_and_explicit_preference_precedence (test_googlebook_capture.GooglebookCaptureTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_public_picker_requires_unrestricted_source_choice (test_googlebook_capture.GooglebookCaptureTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_system_result_delivers_single_use_consent_before_start_and_cancels_safely (test_googlebook_capture.GooglebookCaptureTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_runs_affected_native_group_binder_rail_toolbar_suites (test_host_gate_coverage.HostGateCoverageTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_restored_path_wrapper_cannot_replace_pinned_ninja_in_host_suite (test_host_gate_coverage.HostGateCoverageTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_toolbar_host_field_compiles_with_type_use_nullable (test_mobile_native_bottom_ownership.MobileBottomOwnershipTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_ownership_guards_without_git_history (test_mobile_premium_shallow.MobilePremiumShallowCheckoutTest)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_external_homepage_no_longer_implies_archium_home (test_mobile_premium_contract.MobilePremiumContracts)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_favorite_state_does_not_query_a_destroyed_tab (test_mobile_premium_contract.MobilePremiumContracts)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_recovery_does_not_compile_retired_password_targets (test_password_deprecation.PasswordDeprecationTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_ninja_rebuilds_only_changed_input_after_transition (test_patch_transition.TransitionTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_lifecycle_focus_and_scroll_restore_one_native_toolbar (test_phone_adaptive_controls.AdaptiveControlsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_focus_owner_cannot_reenable_stale_toolbar_texture (test_phone_adaptive_controls.AdaptiveControlsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_actual_root_inset_consumer_preserves_ime_sides_and_native_restore (test_phone_backdrop_readback.PhoneBackdropReadbackTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_desktop_retains_thin_frame_and_original_native_margin (test_phone_content_safe_geometry.ContentSafeGeometryTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_header_tile_text_uses_its_actual_idle_surface (test_phone_content_safe_geometry.ContentSafeGeometryTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_capsule_geometry_tracks_translation_visibility_and_transparent_corners (test_phone_floating_input.FloatingInputTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_container_rejects_transparent_down_without_forwarding_or_stealing_native_gestures (test_phone_floating_input.FloatingInputTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_delivered_hairline_methods_compile_and_preserve_native_conditions (test_phone_floating_native_contract.PhoneFloatingNativeContractTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_legacy_omnibar_shadow_matches_background_bounds_and_stays_subtle (test_phone_floating_native_contract.PhoneFloatingNativeContractTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_container_keeps_latest_native_color_and_editor_untouched (test_phone_focus_glass.PhoneFocusGlassTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_phone_focus_retains_overlay_without_touching_desktop (test_phone_focus_glass.PhoneFocusGlassTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_default_and_phone_attachment (test_phone_native_menu_glass.NativeMenuGlassTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_bottom_native_texture_is_suppressed_only_for_phone_overlay (test_phone_overlay_composition.OverlayCompositionTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_pages_keep_one_floating_bottom_scene_without_web_inset_override (test_phone_overlay_composition.OverlayCompositionTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_edge_owner_consumes_top_only_for_live_phone_web_and_preserves_native_paths (test_phone_overlay_insets.OverlayInsetTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_legacy_margins_clear_cutout_without_resizing_and_restore_on_editor_or_desktop (test_phone_overlay_insets.OverlayInsetTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_delivered_getters_preserve_native_state_and_remove_only_phone_reservation (test_phone_overlay_viewport.PhoneOverlayViewportTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_composited_line_is_suppressed_only_while_phone_owns_perimeter (test_phone_perimeter_progress.PhonePerimeterProgressTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_context_identity_comes_from_current_native_tab_and_clears_on_unbind (test_phone_pull_reveal.PullRevealIntegrationTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_identity_action_restores_controls_and_reuses_native_address_focus (test_phone_pull_reveal.PullRevealIntegrationTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_scroll_signals_dismiss_gap_and_preserve_compaction_direction (test_phone_pull_reveal.PullRevealIntegrationTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_short_pull_never_reaches_refresh_but_long_pull_uses_existing_native_handler (test_phone_pull_reveal.PullRevealIntegrationTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_focused_native_editor_keeps_contrast_after_delegate_refresh (test_phone_status_polish.PhoneStatusPolishTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_transparent_focused_surface_does_not_choose_white_icons_in_light_theme (test_phone_status_polish.PhoneStatusPolishTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_top_safe_area_coexists_with_bottom_and_resets (test_phone_status_safe_area.PhoneStatusSafeAreaTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_runtime_desktop_scope_and_transitions (test_polish_dialog_visibility.BookmarkHostVisibilityTests) (activity='BookmarkEditActivity')",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_runtime_desktop_scope_and_transitions (test_polish_dialog_visibility.BookmarkHostVisibilityTests) (activity='BookmarkFolderPickerActivity')",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_same_url_converges_across_native_tabs_and_reopen (test_polish_favorite_identity.FavoriteIdentityTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_pinned_upstream_config_reproduces_missing_themed_alias (test_portal_optimized_alias.OptimizedAliasTest)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_aapt2_shortened_alias_and_foreign_manifest_rejection (test_portal_optimized_alias.OptimizedAliasTest)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_regular_capsule_white_incognito_and_mobile_preserved (test_r3_active_tab_color.R3ActiveTabColorTest)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_arc_suppresses_texture_and_preserves_xr_and_narrow_reasons (test_r4_composited_toolbar.CompositedToolbarTest)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_actions_never_navigate (test_r53_address_semantics.AddressSemanticsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_compact_desktop_window_keeps_favicon_until_hover (test_r53_address_semantics.AddressSemanticsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_ctrl_t_still_starts_empty_and_opens_new_tab (test_r53_address_semantics.AddressSemanticsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_edit_address_navigates_current_tab_and_preserves_parameters (test_r53_address_semantics.AddressSemanticsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_edit_address_retains_page_url_during_native_activation (test_r53_address_semantics.AddressSemanticsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_explicit_new_window_and_background_dispositions_survive_edit (test_r53_address_semantics.AddressSemanticsTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_delivered_native_callback_declarations_compile (test_r53_native_nullable.NativeCallbackNullableTest)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_java_forwarding_and_context_navigation_metadata (test_r54_split_link_hooks.SplitLinkHooksTest)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_apk_version_mismatch_blocks_publication (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_complete_routing_restores_once_and_reports_only_after_all_gates (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_failed_signature_blocks_publication (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_final_robolectric_failure_blocks_apk_after_real_native_gate (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_first_failure_survives_failed_checkpoint_pack (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_forced_kill_never_claims_quiescent_pack (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_global_assertion_export_mutant_fails_real_following_javac (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_java_action_failure_blocks_robolectric_and_link (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_junit_compile_failure_blocks_runtime_and_link (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_jvm_assertions_do_not_leak_into_following_javac (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_robolectric_failure_blocks_native_link (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_same_source_continuation_reuses_completed_host_and_robolectric_gates (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_split_steps_restore_only_once (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_targeted_link_failure_blocks_remaining_fanout (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_unresolved_payment_symbols_block_later_targets (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_workflow_env_drives_real_restore_then_pack_without_release_fallback (test_r5_dispatch.R5ActionsCheckpointCliTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_delivered_native_api_compiles_with_real_type_use_contract (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_historical_qualified_nullable_must_fail_before_restore (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_inherited_layout_params_must_reject_an_ambiguous_import (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_tablet_snapshot_compiles_with_inherited_constraint_layout_params (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_complete_routing_restores_once_and_reports_only_after_all_gates (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_failed_signature_blocks_publication (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_final_robolectric_failure_blocks_apk_after_real_native_gate (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_forced_kill_never_claims_quiescent_pack (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_global_assertion_export_mutant_fails_real_following_javac (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_java_action_failure_blocks_robolectric_and_link (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_junit_compile_failure_blocks_runtime_and_link (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_jvm_assertions_do_not_leak_into_following_javac (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_robolectric_failure_blocks_native_link (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_split_steps_restore_only_once (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_targeted_link_failure_blocks_remaining_fanout (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_unresolved_payment_symbols_block_later_targets (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_workflow_env_drives_real_restore_then_pack_without_release_fallback (test_recovery_dispatch.RecoveryActionsCheckpointCliTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_tab_reserve_and_four_rounded_hit_regions (test_recovery_geometry.RecoveryGeometryTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_non_utf8_manifests_and_query_output_preserve_exact_bytes (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_non_utf8_ninja_error_still_fails_without_hiding_stderr (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_query_failure_stops_fanout_and_requests_quiescent_checkpoint (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_gn_manifest_can_be_queried_without_touching_siso_logs (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_siso_query_uses_pinned_binary_without_writing_incremental_state (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_contrast_backing_survives_native_owner_refresh (test_status_bar_theme_owner.StatusBarThemeOwnerTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_compact_animation_field_compiles_with_type_use_nullable (test_toolbar_type_annotations.ToolbarTypeAnnotationTest)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_top_and_command_surfaces_survive_glass_refresh_and_restore_sidebar (test_topbar_surface_contract.TopbarSurfaceContractTest)",
+        "diagnosis": "JDK ausente"
+      }
+    ]
+  },
+  "r11_replay": {
+    "summary": {
+      "GNU tar y archivo de checkpoint": 5,
+      "Dependencia Python requests ausente": 11,
+      "GN/Ninja/Siso ausente o no configurado": 11,
+      "Dependencia Python Pillow ausente": 2,
+      "GNU Bash requerido por el harness": 43,
+      "Contrato o fixture por aislar": 4,
+      "Android SDK o aapt2 ausente": 6,
+      "JDK ausente": 4,
+      "Caso Java no aislado: revisar símbolos y classpath": 2
+    },
+    "records": [
+      {
+        "outcome": "ERROR",
+        "test": "test_artifact_checkpoint_round_trip_and_corruption_fail_closed (test_checkpoint.CheckpointTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_remote_mismatch_never_publishes_commit_marker (test_checkpoint.CheckpointTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_round_trip_preserves_ninja_state_modes_symlinks_and_timestamps (test_checkpoint.CheckpointTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_changed_identity_rejected_before_network (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_corrupt_complete_download_is_not_accepted (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_cut_resumes_and_hashes_complete_file (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_expired_budget_stops_before_network (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_http_status_is_recorded_without_signed_url (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_ignored_range_is_rejected_without_writing (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_new_invocation_reuses_partial_with_same_identity (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_progress_between_cuts_does_not_exhaust_no_progress_limit (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_retry_limit_stops_repeated_503 (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_total_recoveries_still_stop_progressive_failures (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_workflow_bounds_transfer_and_publishes_small_diagnostics (test_checkpoint_resumable.ResumeTests)",
+        "diagnosis": "Dependencia Python requests ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_arm64_enables_native_media_and_preserves_open_codecs (test_media_config.PinnedMediaConfigurationTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_original_configuration_demonstrates_missing_formats (test_media_config.PinnedMediaConfigurationTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_x64_uses_same_media_capabilities_and_package (test_media_config.PinnedMediaConfigurationTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_real_gn_arm64_and_x64_disable_retired_feature (test_password_deprecation.PasswordDeprecationTests) (cpu='arm64')",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_real_gn_arm64_and_x64_disable_retired_feature (test_password_deprecation.PasswordDeprecationTests) (cpu='x64')",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_r3_3_portal_apk_content (unittest.loader._FailedTest)",
+        "diagnosis": "Dependencia Python Pillow ausente"
+      },
+      {
+        "outcome": "ERROR",
+        "test": "test_r52_forensics (unittest.loader._FailedTest)",
+        "diagnosis": "Dependencia Python Pillow ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_recovery_ci_branch_cannot_redirect_legacy_fixture_to_real_dispatch (test_build_fixture_environment.RoutingFixtureEnvironmentTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_changed_args_force_gn_even_for_current_checkpoint (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_compiler_failure_with_failed_upload_never_claims_saved_checkpoint (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_continuation_preserves_strict_current_identity_and_does_not_transition (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_failed_checkpoint_upload_cannot_claim_resumable_completion (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_first_stage_restores_declared_old_commit_transitions_and_regenerates_gn (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_forced_kill_never_claims_a_quiescent_checkpoint (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_global_cut_waits_for_ninja_sigint_flush_before_packing (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_execution_gate_failure_blocks_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_execution_gate_is_mandatory_and_cannot_be_disabled (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_execution_gate_runs_after_compile_gate_and_before_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_timeout_preserves_checkpoint_but_does_not_pass_gate (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_java_compiler_failure_prevents_native_and_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_missing_device_runner_blocks_apk (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_native_gate_outputs_are_resolved_before_apk_compile (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_pinned_sdk_resolver_preserves_full_chromium_platform_version (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_java_preflight_precedes_native_and_apk_compilation (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_slice_timeout_publishes_current_checkpoint_without_completion_claim (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_split_steps_restore_only_once_and_preserve_job_deadline (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_validation_compiles_before_apk_and_compiler_failure_stops_chain (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_work_step_counts_time_spent_in_preparation (test_build_routing.BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_delivered_entrypoints_compile_against_real_android_sdk (test_googlebook_capture.GooglebookCaptureTests)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_host_runs_affected_native_group_binder_rail_toolbar_suites (test_host_gate_coverage.HostGateCoverageTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_restored_path_wrapper_cannot_replace_pinned_ninja_in_host_suite (test_host_gate_coverage.HostGateCoverageTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_recovery_does_not_compile_retired_password_targets (test_password_deprecation.PasswordDeprecationTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_ninja_rebuilds_only_changed_input_after_transition (test_patch_transition.TransitionTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_pinned_upstream_config_reproduces_missing_themed_alias (test_portal_optimized_alias.OptimizedAliasTest)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_aapt2_shortened_alias_and_foreign_manifest_rejection (test_portal_optimized_alias.OptimizedAliasTest)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_apk_version_mismatch_blocks_publication (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_complete_routing_restores_once_and_reports_only_after_all_gates (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_failed_signature_blocks_publication (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_final_robolectric_failure_blocks_apk_after_real_native_gate (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_first_failure_survives_failed_checkpoint_pack (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "Contrato o fixture por aislar"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_forced_kill_never_claims_quiescent_pack (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_global_assertion_export_mutant_fails_real_following_javac (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_java_action_failure_blocks_robolectric_and_link (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_junit_compile_failure_blocks_runtime_and_link (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_jvm_assertions_do_not_leak_into_following_javac (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_robolectric_failure_blocks_native_link (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_same_source_continuation_reuses_completed_host_and_robolectric_gates (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_split_steps_restore_only_once (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_targeted_link_failure_blocks_remaining_fanout (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_unresolved_payment_symbols_block_later_targets (test_r5_build_routing.R5BuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_workflow_env_drives_real_restore_then_pack_without_release_fallback (test_r5_dispatch.R5ActionsCheckpointCliTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_delivered_native_api_compiles_with_real_type_use_contract (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_historical_qualified_nullable_must_fail_before_restore (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_inherited_layout_params_must_reject_an_ambiguous_import (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_tablet_snapshot_compiles_with_inherited_constraint_layout_params (test_r5_native_command_api.NativeCommandApiCompileTests)",
+        "diagnosis": "Caso Java no aislado: revisar símbolos y classpath"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_complete_routing_restores_once_and_reports_only_after_all_gates (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_failed_signature_blocks_publication (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_final_robolectric_failure_blocks_apk_after_real_native_gate (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_forced_kill_never_claims_quiescent_pack (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_global_assertion_export_mutant_fails_real_following_javac (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_java_action_failure_blocks_robolectric_and_link (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_junit_compile_failure_blocks_runtime_and_link (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_jvm_assertions_do_not_leak_into_following_javac (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "JDK ausente"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_robolectric_failure_blocks_native_link (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_split_steps_restore_only_once (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_targeted_link_failure_blocks_remaining_fanout (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_unresolved_payment_symbols_block_later_targets (test_recovery_build_routing.RecoveryBuildRoutingTests)",
+        "diagnosis": "GNU Bash requerido por el harness"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_workflow_env_drives_real_restore_then_pack_without_release_fallback (test_recovery_dispatch.RecoveryActionsCheckpointCliTests)",
+        "diagnosis": "GNU tar y archivo de checkpoint"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_non_utf8_manifests_and_query_output_preserve_exact_bytes (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_non_utf8_ninja_error_still_fails_without_hiding_stderr (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_query_failure_stops_fanout_and_requests_quiescent_checkpoint (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_real_gn_manifest_can_be_queried_without_touching_siso_logs (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_siso_query_uses_pinned_binary_without_writing_incremental_state (test_recovery_ninja_query.RecoveryNinjaQueryTests)",
+        "diagnosis": "GN/Ninja/Siso ausente o no configurado"
+      },
+      {
+        "outcome": "FAIL",
+        "test": "test_compact_animation_field_compiles_with_type_use_nullable (test_toolbar_type_annotations.ToolbarTypeAnnotationTest)",
+        "diagnosis": "Android SDK o aapt2 ausente"
+      }
+    ]
+  }
+}

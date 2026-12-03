@@ -11,6 +11,17 @@ int main() {
   assert(scene.layer()->children().size() == 1);
   scene.SetArcSplitTabs(nullptr, 17, 42, 216, 0, 484, 800, 700, 0, 500, 800);
   scene.UpdateTabLayer(nullptr, 17, true, 0, 216, 0, ref);
+  auto* left_contents = manager.GetTab(17)->web_contents();
+  auto* right_contents = manager.GetTab(42)->web_contents();
+  assert(left_contents->preference_changes == 1);
+  assert(right_contents->preference_changes == 1);
+  blink::web_pref::WebPreferences desktop_prefs;
+  desktop_prefs.viewport_meta_enabled = false;
+  android::ApplyArcSplitViewportPreferences(left_contents, &desktop_prefs);
+  assert(!desktop_prefs.viewport_enabled);
+  blink::web_pref::WebPreferences mobile_prefs;
+  android::ApplyArcSplitViewportPreferences(left_contents, &mobile_prefs);
+  assert(mobile_prefs.viewport_enabled);
   auto layers = scene.layer()->children();
   assert(layers.size() == 2);
   assert(layers[0]->tab_id == 17 && layers[1]->tab_id == 42);
@@ -29,5 +40,10 @@ int main() {
   scene.UpdateTabLayer(nullptr, 42, true, 0, 216, 0, ref);
   assert(layers[0]->tab_id == 42 && layers[1]->hide_layer_and_subtree());
   assert(scene.layer()->children().size() == 2); // At most one reusable secondary layer.
+  assert(left_contents->preference_changes == 2);
+  assert(right_contents->preference_changes == 2);
+  desktop_prefs.viewport_enabled = true;
+  android::ApplyArcSplitViewportPreferences(left_contents, &desktop_prefs);
+  assert(desktop_prefs.viewport_enabled);
   return 0;
 }

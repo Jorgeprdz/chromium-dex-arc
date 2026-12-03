@@ -1,0 +1,4 @@
+{
+  "prebuild": "FAIL",
+  "reason": "The M159 mobile candidate has unresolved integration and runtime validation requirements."
+}

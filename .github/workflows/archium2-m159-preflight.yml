@@ -19,11 +19,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 scripts/archium2-preflight.py --report archium2-m159-patch-check.json
+      - name: Apply candidate patches to pinned sparse sources and run gesture probe
+        run: |
+          set -euo pipefail
+          python3 scripts/archium2-mobile-patches.py --fetch --java-probe | tee archium2-m159-preflight.log
+      - name: Require complete integration before authorizing compilation
+        run: jq -e '.prebuild == "PASS"' config/archium2-build-readiness.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: archium2-m159-patch-check
-          path: archium2-m159-patch-check.json
+          name: archium2-m159-preflight
+          path: archium2-m159-preflight.log
           if-no-files-found: ignore
           retention-days: 7

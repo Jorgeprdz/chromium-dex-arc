@@ -1,0 +1,79 @@
+name: Archium 2 M159 ARM64 build
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact Archium 2 commit approved for compilation
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archium2-m159-build
+  cancel-in-progress: false
+
+jobs:
+  authorize:
+    if: github.ref == 'refs/heads/feat/archium-2-mobile'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate prebuild status and runner
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          RUNNER_LABEL: ${{ vars.ARCHIUM2_RUNNER_LABEL }}
+          DEPOT_TOOLS_SHA: ${{ vars.ARCHIUM2_DEPOT_TOOLS_SHA }}
+        run: |
+          set -euo pipefail
+          test "$SOURCE_SHA" = "$(git rev-parse HEAD)"
+          test -n "$RUNNER_LABEL"
+          [[ "$DEPOT_TOOLS_SHA" =~ ^[a-f0-9]{40}$ ]]
+          jq -e '.prebuild == "PASS"' config/archium2-build-readiness.json
+  build:
+    needs: authorize
+    runs-on: ${{ vars.ARCHIUM2_RUNNER_LABEL || 'ubuntu-24.04' }}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Sync pinned Chromium for Android
+        env:
+          DEPOT_TOOLS_SHA: ${{ vars.ARCHIUM2_DEPOT_TOOLS_SHA }}
+          DEPOT_TOOLS_UPDATE: '0'
+        run: |
+          set -euo pipefail
+          test "$(uname -s):$(uname -m)" = Linux:x86_64
+          test "$(df -Pk "$RUNNER_TEMP" | awk 'NR == 2 {print $4}')" -ge 115343360
+          test "$(awk '/MemTotal:/ {print $2}' /proc/meminfo)" -ge 15728640
+          revision=$(jq -er .revision config/archium2-upstream.json)
+          tools="$RUNNER_TEMP/depot_tools"
+          git init "$tools"
+          git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$DEPOT_TOOLS_SHA"
+          git -C "$tools" checkout --detach FETCH_HEAD
+          export PATH="$tools:$PATH"
+          echo "$tools" >> "$GITHUB_PATH"
+          mkdir "$RUNNER_TEMP/archium2-chromium"
+          cd "$RUNNER_TEMP/archium2-chromium"
+          gclient config --name src https://chromium.googlesource.com/chromium/src.git
+          echo "target_os = ['android']" >> .gclient
+          gclient sync --nohooks --no-history --revision "src@$revision"
+          test "$(git -C src rev-parse HEAD)" = "$revision"
+          gclient runhooks
+      - name: Validate mobile patch and compile
+        env:
+          DEPOT_TOOLS_UPDATE: '0'
+        run: |
+          bash scripts/build-archium2-m159.sh "$RUNNER_TEMP/archium2-chromium/src" "$RUNNER_TEMP/archium2-output"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: archium2-m159-arm64
+          path: ${{ runner.temp }}/archium2-output
+          if-no-files-found: error
+          retention-days: 7

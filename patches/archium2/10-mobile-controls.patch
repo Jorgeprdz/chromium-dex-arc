@@ -1,0 +1,271 @@
+diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
+--- a/chrome/android/chrome_java_sources.gni
++++ b/chrome/android/chrome_java_sources.gni
+@@ -9,6 +9,7 @@
+   "java/src/org/chromium/chrome/browser/ActivityTabProvider.java",
+   "java/src/org/chromium/chrome/browser/ActivityUtils.java",
+   "java/src/org/chromium/chrome/browser/AppHooks.java",
++  "java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java",
+   "java/src/org/chromium/chrome/browser/AutofillOptionsLauncher.java",
+   "java/src/org/chromium/chrome/browser/BrowserExitReasonTracker.java",
+   "java/src/org/chromium/chrome/browser/BrowserRestartActivity.java",
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java b/chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java
+new file mode 100644
+--- /dev/null
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java
+@@ -0,0 +1,55 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++package org.chromium.chrome.browser;
++
++/** Reserves the initial overscroll for revealing the existing Chromium top controls. */
++final class ArcPhonePullReveal {
++    private static final float REVEAL_THRESHOLD_DP = 24;
++    private static final float RESERVED_DISTANCE_DP = 64;
++
++    private final Runnable mRevealControls;
++    private float mDensity;
++    private float mDistance;
++    private boolean mActive;
++    private boolean mRevealed;
++
++    ArcPhonePullReveal(Runnable revealControls) {
++        mRevealControls = revealControls;
++    }
++
++    void start(float density) {
++        reset();
++        mDensity = density;
++        mActive = true;
++    }
++
++    float pull(float delta) {
++        if (!mActive) return 0;
++        float previous = refreshDistance();
++        mDistance = Math.max(0, mDistance + delta);
++        float distance = refreshDistance() - previous;
++        if (!mRevealed && mDistance >= REVEAL_THRESHOLD_DP * mDensity) {
++            mRevealed = true;
++            mRevealControls.run();
++        }
++        return distance;
++    }
++
++    boolean release(boolean allowRefresh) {
++        boolean refresh = mActive && allowRefresh && refreshDistance() > 0;
++        reset();
++        return refresh;
++    }
++
++    void reset() {
++        mActive = false;
++        mRevealed = false;
++        mDistance = 0;
++    }
++
++    private float refreshDistance() {
++        return Math.max(0, mDistance - RESERVED_DISTANCE_DP * mDensity);
++    }
++}
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
+@@ -43,6 +43,8 @@
+ import org.chromium.ui.base.BackGestureEventSwipeEdge;
+ import org.chromium.ui.base.WindowAndroid;
+
++import java.util.function.BooleanSupplier;
++
+ /**
+  * An overscroll handler implemented in terms a modified version of the Android compat library's
+  * SwipeRefreshLayout effect.
+@@ -76,6 +78,23 @@
+     private static final int MAX_REFRESH_ANIMATION_DURATION_MS = 7500;
+
+     private @OverscrollAction int mSwipeType;
++    private @Nullable BooleanSupplier mCanRevealControls;
++    private @Nullable ArcPhonePullReveal mPullReveal;
++    private boolean mRevealGesture;
++    private boolean mIgnoreRefreshUntilStart;
++
++    /** Installs the currently visible toolbar's native controls callback. */
++    public void setPullReveal(
++            @Nullable BooleanSupplier canRevealControls, @Nullable Runnable revealControls) {
++        if (mRevealGesture) {
++            mRevealGesture = false;
++            mIgnoreRefreshUntilStart = true;
++            if (mSwipeRefreshLayout != null) mSwipeRefreshLayout.reset();
++        }
++        mCanRevealControls = canRevealControls;
++        mPullReveal = revealControls == null ? null : new ArcPhonePullReveal(revealControls);
++    }
++
+
+     // Creates new values for mSwipeRefreshLayout when mSwipeRefreshLayout needs to be non-null.
+     // We allow this to be customized (instead of mSwipeRefreshLayout = new SwipeRefreshLayout()
+@@ -275,6 +294,7 @@
+
+     @Override
+     public void destroyInternal() {
++        setPullReveal(null, null);
+         removeSideUiStateObserver();
+         // Cancel any pending posted runnables so they do not linger in the UI thread
+         // MessageQueue and retain this handler (and its Activity) after the tab is gone.
+@@ -301,12 +321,21 @@
+     @Override
+     public boolean start(
+             @OverscrollAction int type, @BackGestureEventSwipeEdge int initiatingEdge) {
++        mIgnoreRefreshUntilStart = false;
++        mRevealGesture = false;
+         mSwipeType = type;
+         if (type == OverscrollAction.PULL_TO_REFRESH) {
+             if (mSwipeRefreshLayout == null) initSwipeRefreshLayout(mTab.getContext());
+             assumeNonNull(mSwipeRefreshLayout);
+             attachSwipeRefreshLayoutIfNecessary();
+-            return mSwipeRefreshLayout.start();
++            boolean started = mSwipeRefreshLayout.start();
++            var canReveal = mCanRevealControls;
++            var reveal = mPullReveal;
++            if (started && canReveal != null && reveal != null && canReveal.getAsBoolean()) {
++                reveal.start(mTab.getContext().getResources().getDisplayMetrics().density);
++                mRevealGesture = true;
++            }
++            return started;
+         } else if (type == OverscrollAction.HISTORY_NAVIGATION) {
+             if (mNavigationCoordinator != null) {
+                 mNavigationCoordinator.startGesture();
+@@ -376,7 +405,11 @@
+         TraceEvent.begin("SwipeRefreshHandler.pull");
+         assumeNonNull(mSwipeRefreshLayout);
+         if (mSwipeType == OverscrollAction.PULL_TO_REFRESH) {
+-            mSwipeRefreshLayout.pull(yDelta);
++            if (!mIgnoreRefreshUntilStart) {
++                var reveal = mPullReveal;
++                float distance = mRevealGesture && reveal != null ? reveal.pull(yDelta) : yDelta;
++                if (distance != 0) mSwipeRefreshLayout.pull(distance);
++            }
+         } else if (mSwipeType == OverscrollAction.HISTORY_NAVIGATION) {
+             if (mNavigationCoordinator != null) mNavigationCoordinator.pull(xDelta, yDelta);
+         } else if (mSwipeType == OverscrollAction.PULL_FROM_BOTTOM_EDGE) {
+@@ -393,7 +426,10 @@
+                 status == OverscrollActivationStatus.ALLOW_ACTIVATION
+                         || status == OverscrollActivationStatus.FORCE_ACTIVATION;
+         if (mSwipeType == OverscrollAction.PULL_TO_REFRESH) {
+-            mSwipeRefreshLayout.release(allowRefresh);
++            var reveal = mPullReveal;
++            if (mRevealGesture && reveal != null) allowRefresh = reveal.release(allowRefresh);
++            mRevealGesture = false;
++            if (!mIgnoreRefreshUntilStart) mSwipeRefreshLayout.release(allowRefresh);
+         } else if (mSwipeType == OverscrollAction.HISTORY_NAVIGATION) {
+             if (mNavigationCoordinator != null) {
+                 mNavigationCoordinator.release(status);
+@@ -408,6 +444,9 @@
+
+     @Override
+     public void reset() {
++        if (mPullReveal != null) mPullReveal.reset();
++        mRevealGesture = false;
++        mIgnoreRefreshUntilStart = true;
+         cancelStopRefreshingRunnable();
+         if (mSwipeRefreshLayout != null) mSwipeRefreshLayout.reset();
+         if (mNavigationCoordinator != null) mNavigationCoordinator.reset();
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+@@ -68,6 +68,7 @@
+ import org.chromium.chrome.browser.ActivityTabProvider;
+ import org.chromium.chrome.browser.ActivityTabProvider.ActivityTabTabObserver;
+ import org.chromium.chrome.browser.IntentHandler;
++import org.chromium.chrome.browser.SwipeRefreshHandler;
+ import org.chromium.chrome.browser.back_press.BackPressManager;
+ import org.chromium.chrome.browser.back_press.BackPressMetrics;
+ import org.chromium.chrome.browser.back_press.BackPressMetrics.NavigationDirection;
+@@ -517,6 +518,8 @@
+             ObservableSuppliers.createNonNull(true);
+
+     private boolean mIsDestroyed;
++    private @Nullable SwipeRefreshHandler mPullRevealHandler;
++    private boolean mPullRevealFullscreen;
+
+     private final boolean mIsCustomTab;
+     private final boolean mIsTablet;
+@@ -1456,6 +1459,7 @@
+
+                     @Override
+                     public void onObservingDifferentTab(@Nullable Tab tab) {
++                        bindPullReveal(tab);
+                         // ActivityTabProvider will null out the tab passed to
+                         // onObservingDifferentTab when the tab is non-interactive (e.g. when
+                         // entering the TabSwitcher).
+@@ -1568,6 +1572,7 @@
+
+                     @Override
+                     public void onContentChanged(Tab tab) {
++                        bindPullReveal(tab);
+                         mFormFieldFocusedSupplier.onWebContentsChanged(tab.getWebContents());
+                         mLocationBarModel.notifyContentChanged();
+                         checkIfNtpLoaded();
+@@ -1784,6 +1789,8 @@
+                 new FullscreenManager.Observer() {
+                     @Override
+                     public void onEnterFullscreen(Tab tab, FullscreenOptions options) {
++                        mPullRevealFullscreen = true;
++                        bindPullReveal(null);
+                         if (mFindToolbarManager != null) mFindToolbarManager.hideToolbar();
+                         mFullscreenHairlineToken =
+                                 setToolbarShadowVisibilityAndClearOldToken(
+@@ -1792,6 +1799,8 @@
+
+                     @Override
+                     public void onExitFullscreen(Tab tab) {
++                        mPullRevealFullscreen = false;
++                        bindPullReveal(mActivityTabProvider.get());
+                         mFullscreenHairlineToken =
+                                 setToolbarShadowVisibilityAndClearOldToken(
+                                         true, mFullscreenHairlineToken);
+@@ -3070,11 +3079,35 @@
+         mToolbar.setOptionalButtonDelegate(delegate);
+     }
+
++    private void bindPullReveal(@Nullable Tab tab) {
++        SwipeRefreshHandler next =
++                tab != null
++                                && !tab.isDestroyed()
++                                && tab.getWebContents() != null
++                                && !mIsTablet
++                                && !mPullRevealFullscreen
++                                && !mIsDestroyed
++                        ? SwipeRefreshHandler.from(tab)
++                        : null;
++        if (mPullRevealHandler == next) return;
++        if (mPullRevealHandler != null) mPullRevealHandler.setPullReveal(null, null);
++        mPullRevealHandler = next;
++        var controls = mControlsVisibilityDelegate;
++        if (next != null && controls != null) {
++            next.setPullReveal(
++                    () -> mBrowserControlsSizer.getControlsPosition() == ControlsPosition.TOP
++                            && mBrowserControlsSizer.getTopControlOffset() < 0
++                            && !isUrlBarFocused(),
++                    controls::showControlsTransient);
++        }
++    }
++
+     /** Call to tear down all of the toolbar dependencies. */
+     @SuppressWarnings("NullAway")
+     public void destroy() {
+         if (mIsDestroyed) return;
+         mIsDestroyed = true;
++        bindPullReveal(null);
+
+         if (mBottomBarEducationDialogCoordinator != null) {
+             mBottomBarEducationDialogCoordinator.destroy();
+@@ -3361,6 +3394,7 @@
+      */
+     @Override
+     public void onUrlFocusChange(boolean hasFocus) {
++        bindPullReveal(hasFocus ? null : mActivityTabProvider.get());
+         // Detect and report Omnibox sessions originating from CCT.
+         // This is important to reduce CCT ActivityType bleeding into Chrome Browser.
+         if (UmaActivityObserver.getCurrentActivityType() == ActivityType.CUSTOM_TAB) {
