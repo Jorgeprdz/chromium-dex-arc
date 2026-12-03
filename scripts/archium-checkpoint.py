@@ -136,13 +136,14 @@ GROUP_SIZE = 8
 MAX_CHUNKS = 64
 
 
-def pack_actions(workspace, tag, folder):
+def pack_actions(workspace, tag, folder, *, checkpoint_identity=None):
     if not workspace.is_dir() or not any(workspace.iterdir()):
         raise ValueError('Missing checkpoint workspace')
     if folder.exists() and any(folder.iterdir()):
         raise ValueError('Refusing to overwrite staged checkpoint data')
     folder.mkdir(parents=True, exist_ok=True)
-    receipt = {**identity(workspace), 'tag': tag, 'parts': []}
+    expected = identity(workspace) if checkpoint_identity is None else checkpoint_identity
+    receipt = {**expected, 'tag': tag, 'parts': []}
     tar = subprocess.Popen(
         ['tar', '--format=pax', '-C', str(workspace), '-I', 'gzip -1', '-cf', '-', '.'],
         stdout=subprocess.PIPE)
@@ -178,7 +179,7 @@ def pack_actions(workspace, tag, folder):
         if tar.poll() is None:
             tar.kill()
             tar.wait()
-    validate_manifest(receipt, {**identity(workspace), 'tag': tag})
+    validate_manifest(receipt, {**expected, 'tag': tag})
     for number, part in enumerate(receipt['parts']):
         target = folder / f'group-{number // GROUP_SIZE:02d}' / part['name']
         if target.stat().st_size != part['bytes']:
@@ -194,14 +195,16 @@ def pack_actions(workspace, tag, folder):
     print(f'ACTIONS_CHECKPOINT_STAGED=PASS parts={len(receipt["parts"])}', flush=True)
 
 
-def restore_actions(workspace, tag, folder, *, source_commit=None):
+def restore_actions(workspace, tag, folder, *, source_commit=None, checkpoint_identity=None):
     if workspace.exists() and any(workspace.iterdir()):
         raise ValueError('Checkpoint restore target is not empty')
     manifest_path = folder / 'checkpoint.json'
     if not manifest_path.is_file() or manifest_path.is_symlink():
         raise ValueError('Checkpoint completion manifest absent')
     receipt = json.loads(manifest_path.read_text())
-    validate_manifest(receipt, {**identity(workspace, source_commit=source_commit), 'tag': tag})
+    expected = (identity(workspace, source_commit=source_commit)
+                if checkpoint_identity is None else checkpoint_identity)
+    validate_manifest(receipt, {**expected, 'tag': tag})
     wanted = {'checkpoint.json'} | {part['name'] for part in receipt['parts']}
     present = {item.name for item in folder.iterdir() if item.is_file()}
     if wanted != present:

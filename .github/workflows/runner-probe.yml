@@ -1,13 +1,20 @@
 name: Chromium builder resource inventory
+run-name: ${{ github.ref == 'refs/heads/feat/archium-2-mobile' && format('Archium M159 Java and JNI · {0}', github.sha) || 'Chromium builder resource inventory' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Optional exact M159 commit to validate under the registered workflow
+        type: string
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
   inventory:
+    if: github.ref != 'refs/heads/feat/archium-2-mobile' && inputs.source_sha == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -17,3 +24,9 @@ jobs:
           persist-credentials: false
       - name: Measure resources without downloading Chromium
         run: bash scripts/probe-runner.sh
+
+  m159-java:
+    if: github.ref == 'refs/heads/feat/archium-2-mobile'
+    uses: ./.github/workflows/archium2-m159-java.yml
+    with:
+      source_sha: ${{ inputs.source_sha || github.sha }}

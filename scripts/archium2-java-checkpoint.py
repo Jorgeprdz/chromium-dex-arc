@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Reuse the historical artifact format with an exact M159 Java checkpoint identity."""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = "Jorgeprdz/chromium-dex-arc"
+ARTIFACT = "archium-m159-java-checkpoint"
+SPACE_RESERVE = 2 * 1024**3
+SPEC = importlib.util.spec_from_file_location("archium_checkpoint", ROOT / "scripts/archium-checkpoint.py")
+checkpoint = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(checkpoint)
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def git_head(path):
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+
+def identity(workspace):
+    lock = json.loads((ROOT / "config/archium2-upstream.json").read_text())
+    return {
+        "schema": 2,
+        "workspace": str(workspace.resolve()),
+        "commit": git_head(ROOT),
+        "revision": lock["revision"],
+        "depot_tools": lock["depot_tools_revision"],
+        "gn_args_sha256": digest(ROOT / "config/archium2-args.gn"),
+        "manifest_sha256": digest(ROOT / "patches/archium2/manifest.json"),
+        "abi": "arm64-v8a",
+        "runner_os": os.environ["ImageOS"],
+        "runner_image_version": os.environ["ImageVersion"],
+    }
+
+
+def prepared_identity(workspace):
+    checkout = workspace / "checkout/src"
+    if not (workspace / "READY").is_file():
+        raise ValueError("Checkpoint has no completed sync and hooks")
+    return {
+        "deps_sha256": digest(checkout / "DEPS"),
+        "chromium_head": git_head(checkout),
+        "depot_tools_head": git_head(workspace / "depot_tools"),
+        "toolchain_sha256": {
+            name: digest(checkout / name)
+            for name in (
+                "buildtools/linux64/gn",
+                "third_party/jdk/current/bin/javac",
+                "third_party/siso/cipd/siso",
+                "third_party/android_sdk/public/platforms/android-37.2/android.jar",
+                "third_party/android_toolchain/ndk/source.properties",
+            )
+        },
+    }
+
+
+def gh_api(path):
+    return json.loads(subprocess.check_output(["gh", "api", path]))
+
+
+def download(run, name, destination):
+    subprocess.run(
+        ["gh", "run", "download", run, "--repo", REPO, "--name", name, "--dir", str(destination)],
+        check=True,
+    )
+
+
+def pack(workspace, folder, run):
+    expected = identity(workspace)
+    prepared = prepared_identity(workspace)
+    if prepared["chromium_head"] != expected["revision"] or prepared["depot_tools_head"] != expected["depot_tools"]:
+        raise ValueError("Checkpoint toolchain or Chromium pin mismatch")
+    size = int(subprocess.check_output(
+        ["du", "--apparent-size", "-sB1", str(workspace)], text=True
+    ).split()[0])
+    # Preserve free disk for continued work and for archive metadata.
+    if size + SPACE_RESERVE > shutil.disk_usage(folder.parent).free:
+        print("CHECKPOINT=NOT_STAGED (insufficient staging space)")
+        return
+    header = {**expected, "prepared": prepared, "stage": "chrome-java-and-jni", "unpacked_bytes": size}
+    checkpoint.pack_actions(
+        workspace, f"{ARTIFACT}-{run}", folder / "payload", checkpoint_identity=header
+    )
+    manifest = folder / "metadata/checkpoint.json"
+    manifest.parent.mkdir()
+    shutil.copyfile(folder / "payload/group-00/checkpoint.json", manifest)
+    print(f"CHECKPOINT_MANIFEST_SHA256={digest(manifest)}")
+
+
+def restore(workspace, folder, run, expected_sha):
+    if not re.fullmatch("[0-9a-f]{64}", expected_sha):
+        raise ValueError("Supply the exact published checkpoint manifest SHA-256")
+    expected = identity(workspace)
+    endpoint = f"repos/{REPO}/actions/runs/{run}"
+    source = gh_api(endpoint)
+    if (source.get("head_sha"), source.get("event"), source.get("status"), source.get("head_branch")) != (
+        expected["commit"], "workflow_dispatch", "completed", "feat/archium-2-mobile"
+    ) or source.get("path", "").split("@", 1)[0] not in (
+        ".github/workflows/archium2-m159-java.yml", ".github/workflows/runner-probe.yml"
+    ):
+        raise ValueError("Incompatible checkpoint source run")
+    products = {
+        x["name"]: x for x in gh_api(endpoint + "/artifacts?per_page=100")["artifacts"]
+        if not x["expired"]
+    }
+    if not 0 < products[f"{ARTIFACT}-manifest"]["size_in_bytes"] <= 65536:
+        raise ValueError("Unbounded checkpoint manifest")
+    download(run, f"{ARTIFACT}-manifest", folder / "metadata")
+    manifest = folder / "metadata/checkpoint.json"
+    if digest(manifest) != expected_sha:
+        raise ValueError("Checkpoint manifest SHA-256 mismatch")
+    data = json.loads(manifest.read_text())
+    token = f"{ARTIFACT}-{run}"
+    checkpoint.validate_manifest(data, {**expected, "tag": token, "stage": "chrome-java-and-jni"})
+    compressed = sum(part["bytes"] for part in data["parts"])
+    payload_size = products[f"{ARTIFACT}-payload"]["size_in_bytes"]
+    if not 0 < compressed <= checkpoint.CHUNK_BYTES * checkpoint.MAX_CHUNKS or not compressed <= payload_size <= compressed + 1024**2:
+        raise ValueError("Unexpected checkpoint payload size")
+    size = data.get("unpacked_bytes")
+    if type(size) is not int or size < 1 or size + 2 * payload_size + SPACE_RESERVE > shutil.disk_usage(workspace).free:
+        raise ValueError("Insufficient disk space for verified checkpoint restore")
+    download(run, f"{ARTIFACT}-payload", folder / "payload")
+    flat = folder / "restore"
+    flat.mkdir()
+    shutil.copyfile(manifest, flat / "checkpoint.json")
+    for number, part in enumerate(data["parts"]):
+        relative = Path(f"group-{number // checkpoint.GROUP_SIZE:02d}") / part["name"]
+        path = folder / "payload" / relative
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Missing checkpoint part")
+        path.rename(flat / path.name)
+    checkpoint.restore_actions(workspace, token, flat, checkpoint_identity=expected)
+    if prepared_identity(workspace) != data["prepared"]:
+        raise ValueError("Restored toolchain or DEPS identity differs from checkpoint")
+    shutil.copyfile(manifest, folder.parent / "RESTORED-CHECKPOINT.json")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["pack", "restore"])
+    parser.add_argument("workspace", type=Path)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--run", required=True)
+    parser.add_argument("--sha256", default="")
+    args = parser.parse_args()
+    if (os.environ.get("GITHUB_ACTIONS"), os.environ.get("GITHUB_REPOSITORY")) != ("true", REPO):
+        raise SystemExit("Use only in the dedicated GitHub Actions job")
+    if not re.fullmatch("[1-9][0-9]*", args.run):
+        parser.error("Invalid checkpoint run ID")
+    if args.mode == "pack":
+        pack(args.workspace, args.folder, args.run)
+    else:
+        restore(args.workspace, args.folder, args.run, args.sha256)
+
+
+if __name__ == "__main__":
+    main()

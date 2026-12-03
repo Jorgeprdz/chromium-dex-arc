@@ -1,0 +1,172 @@
+name: Archium M159 Java and JNI
+run-name: M159 Java and JNI · ${{ inputs.source_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact commit on feat/archium-2-mobile
+        required: true
+        type: string
+      checkpoint_run:
+        description: Optional compatible M159 source run
+        type: string
+      checkpoint_sha256:
+        description: SHA-256 of the source checkpoint manifest
+        type: string
+      save_checkpoint:
+        description: Pack successful validation when staging capacity permits
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      source_sha:
+        required: true
+        type: string
+      checkpoint_run:
+        type: string
+      checkpoint_sha256:
+        type: string
+      save_checkpoint:
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: archium2-m159-java
+  cancel-in-progress: false
+
+jobs:
+  java:
+    name: Capacity, GN, Java and JNI
+    if: github.repository == 'Jorgeprdz/chromium-dex-arc' && github.ref == 'refs/heads/feat/archium-2-mobile'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      DEPOT_TOOLS_UPDATE: '0'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: 1 · Authorize exact source and six modules
+        id: identity
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          RESUME_RUN: ${{ inputs.checkpoint_run }}
+          RESUME_SHA256: ${{ inputs.checkpoint_sha256 }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/archium-m159-work"
+          DIAGNOSTICS="$RUNNER_TEMP/archium-m159-diagnostics"
+          CHECKPOINTS="$RUNNER_TEMP/archium-m159-checkpoints"
+          printf 'WORK=%s\nDIAGNOSTICS=%s\nCHECKPOINTS=%s\n' "$WORK" "$DIAGNOSTICS" "$CHECKPOINTS" >> "$GITHUB_ENV"
+          mkdir -p "$DIAGNOSTICS" "$CHECKPOINTS"
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          test "$SOURCE_SHA" = "$(git rev-parse HEAD)"
+          if [[ -n "$RESUME_RUN" || -n "$RESUME_SHA256" ]]; then
+            [[ "$RESUME_RUN" =~ ^[1-9][0-9]*$ && "$RESUME_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          fi
+          jq -e '.modules | length == 6' patches/archium2/manifest.json
+          sha256sum config/archium2-upstream.json config/archium2-args.gn patches/archium2/manifest.json             > "$DIAGNOSTICS/REPO-INPUTS.sha256"
+          printf '%s\n' "$SOURCE_SHA" > "$DIAGNOSTICS/ARCHIUM-HEAD.txt"
+      - name: 2 · Measure and gate capacity before sync
+        id: capacity
+        timeout-minutes: 12
+        run: bash scripts/prepare-archium2-m159.sh capacity "$WORK" "$DIAGNOSTICS"
+      - name: 3 · Restore exact M159 checkpoint if supplied
+        id: restore
+        if: inputs.checkpoint_run != ''
+        timeout-minutes: 55
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ inputs.checkpoint_run }}
+          RESUME_SHA256: ${{ inputs.checkpoint_sha256 }}
+        run: |
+          set -euo pipefail
+          python3 scripts/archium2-java-checkpoint.py restore "$WORK" "$CHECKPOINTS/restore"             --run "$RESUME_RUN" --sha256 "$RESUME_SHA256" 2>&1 | tee "$DIAGNOSTICS/restore.log"
+          cp "$CHECKPOINTS/RESTORED-CHECKPOINT.json" "$DIAGNOSTICS/"
+      - name: 4 · Sync and verify M159 toolchains
+        id: sync
+        timeout-minutes: 135
+        run: bash scripts/prepare-archium2-m159.sh sync "$WORK" "$DIAGNOSTICS"
+      - name: 5 · Apply patches and Portal, generate GN, compile Java and JNI headers
+        id: validation
+        timeout-minutes: 105
+        run: |
+          set -euo pipefail
+          export PATH="$WORK/depot_tools:$PATH"
+          sha256sum -c "$DIAGNOSTICS/REPO-INPUTS.sha256"
+          timeout --signal=INT --kill-after=90s 100m             bash scripts/build-archium2-m159.sh --java-only "$WORK/checkout/src" "$DIAGNOSTICS"
+      - name: 6 · Pack bounded same-commit checkpoint
+        id: pack
+        if: inputs.save_checkpoint && success()
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python3 scripts/archium2-java-checkpoint.py pack "$WORK" "$CHECKPOINTS/save"             --run "$GITHUB_RUN_ID" 2>&1 | tee "$DIAGNOSTICS/checkpoint.log"
+          if [[ -f "$CHECKPOINTS/save/metadata/checkpoint.json" ]]; then
+            cp "$CHECKPOINTS/save/metadata/checkpoint.json" "$DIAGNOSTICS/"
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: payload
+        if: steps.pack.outputs.ready == 'true' && success()
+        timeout-minutes: 30
+        with:
+          name: archium-m159-java-checkpoint-payload
+          path: ${{ runner.temp }}/archium-m159-checkpoints/save/payload
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.payload.outcome == 'success'
+        with:
+          name: archium-m159-java-checkpoint-manifest
+          path: ${{ runner.temp }}/archium-m159-checkpoints/save/metadata/checkpoint.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Make compact stage receipts and diagnostics
+        if: always()
+        env:
+          IDENTITY: ${{ steps.identity.outcome }}
+          CAPACITY: ${{ steps.capacity.outcome }}
+          RESTORE: ${{ steps.restore.outcome }}
+          SYNC: ${{ steps.sync.outcome }}
+          VALIDATION: ${{ steps.validation.outcome }}
+          PACK: ${{ steps.pack.outcome }}
+          PAYLOAD: ${{ steps.payload.outcome }}
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/archium-m159-receipt"
+          diagnostics="$RUNNER_TEMP/archium-m159-diagnostics"
+          mkdir -p "$bundle"
+          shopt -s nullglob
+          for file in "$diagnostics"/*.log; do
+            tail -c 524288 "$file" > "$bundle/$(basename "$file")"
+          done
+          for file in "$diagnostics"/*.json "$diagnostics"/*.sha256 "$diagnostics"/*.txt "$diagnostics"/*.tsv; do
+            cp "$file" "$bundle/"
+          done
+          jq -n --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID"             --arg identity "$IDENTITY" --arg capacity "$CAPACITY" --arg restore "$RESTORE"             --arg sync "$SYNC" --arg validation "$VALIDATION" --arg pack "$PACK" --arg payload "$PAYLOAD"             '{commit:$commit,run_id:$run,identity:$identity,capacity:$capacity,restore:$restore,
+              sync:$sync,validation:$validation,checkpoint_pack:$pack,checkpoint_payload:$payload,
+              apk:"NOT RUN"}' > "$bundle/STAGE-RECEIPT.json"
+          (cd "$bundle" && sha256sum -- * > SHA256SUMS)
+          {
+            echo '### M159 Java and JNI'
+            echo "- Runner capacity: $CAPACITY"
+            echo "- Real Java and JNI header targets: $VALIDATION"
+            echo "- APK: NOT RUN"
+            echo '- Evidence: archium-m159-java-diagnostics'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: archium-m159-java-diagnostics
+          path: ${{ runner.temp }}/archium-m159-receipt
+          if-no-files-found: error
+          retention-days: 7

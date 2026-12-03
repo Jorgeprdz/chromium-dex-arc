@@ -64,10 +64,16 @@ gn="$src/buildtools/linux64/gn"
 run_stage jdk "$src/third_party/jdk/current/bin/javac" -version
 run_stage gn-gen "$gn" gen "$work" --fail-on-unused-args
 run_stage gn-java-check "$gn" check "$work" //chrome/android:chrome_java
-run_stage chrome-java autoninja -C "$work" chrome_java
 if [[ "$java_only" == true ]]; then
+    run_stage gn-jni-check "$gn" check "$work" //chrome/android:chrome_jni_headers
+    run_stage chrome-jni-headers autoninja -C "$work" chrome_jni_headers
+    "$gn" desc "$work" //chrome/android:chrome_jni_headers outputs --format=json \
+        > "$out/JNI-OUTPUTS.json"
+    run_stage chrome-java autoninja -C "$work" chrome_java
+    cp "$work/ARCHIUM2-INPUTS.json" "$out/ARCHIUM2-INPUTS.json"
     exit 0
 fi
+run_stage chrome-java autoninja -C "$work" chrome_java
 run_stage gn-apk-check "$gn" check "$work" //chrome/android:chrome_public_apk
 run_stage chrome-apk autoninja -C "$work" chrome_public_apk
 
