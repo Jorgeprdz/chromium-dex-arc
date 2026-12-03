@@ -36,7 +36,7 @@ elif name=='python3' and args and args[0].endswith('archium-autoninja.py'):
  if os.environ.get('FAIL_TARGET') in targets:sys.exit(int(os.environ.get('FAIL_EXIT','9')))
  if os.environ.get('REAL_JVM') and 'libchrome' in targets:
   source=pathlib.Path(os.environ['PROBE'])
-  r=subprocess.run(['/usr/bin/javac','-d',str(source.parent),str(source)],capture_output=True,text=True)
+  r=subprocess.run([os.environ['ARCHIUM_TEST_REAL_JAVAC'],'-d',str(source.parent),str(source)],capture_output=True,text=True)
   if r.returncode or r.stderr:print('JAVAC_STDERR='+r.stderr,file=sys.stderr);sys.exit(83)
 elif name=='python3' and args and args[0].endswith('archium-java-preflight.py'):
  pathlib.Path(args[args.index('--targets-file')+1]).write_text('obj/recovery-fixture.javac.jar\n')
@@ -67,7 +67,7 @@ elif name=='llvm-nm':
 elif name=='run_chrome_junit_tests':
  if os.environ.get('ROBO_EXIT'):sys.exit(int(os.environ['ROBO_EXIT']))
  if os.environ.get('REAL_JVM'):
-  r=subprocess.run(['/usr/bin/java','-cp',str(pathlib.Path(os.environ['PROBE']).parent),'Probe','assertions'],capture_output=True,text=True)
+  r=subprocess.run([os.environ['ARCHIUM_TEST_REAL_JAVA'],'-cp',str(pathlib.Path(os.environ['PROBE']).parent),'Probe','assertions'],capture_output=True,text=True)
   if r.returncode:print(r.stderr,file=sys.stderr)
   sys.exit(r.returncode)
 elif name=='aapt2':print("package: name='app.archium.android'\nnative-code: 'arm64-v8a'")
@@ -81,7 +81,10 @@ class RecoveryBuildRoutingTests(unittest.TestCase):
   shutil.copytree(ROOT/'config',self.repo/'config');self.trace=self.root/'trace';self.output=self.root/'output';self.output.touch()
   driver=self.bin/'driver';driver.write_text(DRIVER);driver.chmod(0o755)
   for name in ('git','python3','sudo','gn','df','ninja','zipinfo'):(self.bin/name).symlink_to(driver)
-  self.env={**os.environ,'PATH':str(self.bin)+':'+os.environ['PATH'],'TRACE':str(self.trace),'PIN':PIN,'DEPOT':DEPOT,
+  self.env={**os.environ,
+   'ARCHIUM_TEST_REAL_JAVAC':shutil.which('javac') or 'javac',
+   'ARCHIUM_TEST_REAL_JAVA':shutil.which('java') or 'java',
+   'PATH':str(self.bin)+':'+os.environ['PATH'],'TRACE':str(self.trace),'PIN':PIN,'DEPOT':DEPOT,
    'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':'Jorgeprdz/chromium-dex-arc','GITHUB_SHA':'b'*40,
    'GITHUB_REF_NAME':'assistant/archium-r4-recovery','ARCHIUM_EXPECTED_SHA':'b'*40,
    'RUNNER_TEMP':str(self.root/'runner'),'GITHUB_WORKSPACE':str(self.repo),'GITHUB_OUTPUT':str(self.output),
@@ -141,12 +144,12 @@ class RecoveryBuildRoutingTests(unittest.TestCase):
   self.assert_blocked(self.build(FAIL_TARGET='libchrome',FAIL_EXIT='137'),137);self.assertFalse(any('pack' in c for c in self.calls()))
  def test_real_jvm_assertions_do_not_leak_into_following_javac(self):
   probe=self.root/'Probe.java';probe.write_text('public class Probe {public static void main(String[] args){if(!Probe.class.desiredAssertionStatus())throw new AssertionError("-ea required");}}')
-  r=subprocess.run(['/usr/bin/javac','-d',str(self.root),str(probe)],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr)
+  r=subprocess.run([self.env['ARCHIUM_TEST_REAL_JAVAC'],'-d',str(self.root),str(probe)],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr)
   self.assertEqual(self.build(REAL_JVM='1',PROBE=str(probe)).returncode,0,'Scoped -ea must run real JVM and preserve empty compiler stderr')
 
  def test_global_assertion_export_mutant_fails_real_following_javac(self):
   probe=self.root/'Probe.java';probe.write_text('public class Probe {public static void main(String[] args){if(!Probe.class.desiredAssertionStatus())throw new AssertionError("-ea required");}}')
-  r=subprocess.run(['/usr/bin/javac','-d',str(self.root),str(probe)],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr)
+  r=subprocess.run([self.env['ARCHIUM_TEST_REAL_JAVAC'],'-d',str(self.root),str(probe)],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr)
   script=ROOT/'scripts/build-archium-recovery.sh'
   self.script=self.root/'mutant-build.sh'
   source=script.read_text().replace('for suite in '+chr(92), 'export JAVA_TOOL_OPTIONS=" -ea"\nfor suite in '+chr(92),1)

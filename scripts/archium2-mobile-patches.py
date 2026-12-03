@@ -162,6 +162,45 @@ def checked_patches(manifest, source, *, java_probe=False, output=None):
     return b"".join(patches)
 
 
+def apply_patches(manifest, source, *, java_probe=False):
+    revision = manifest["revision"]
+    for command, expected in [("--show-toplevel", str(source)), ("HEAD", revision)]:
+        actual = subprocess.check_output(
+            ["git", "rev-parse", command], cwd=source, text=True
+        ).strip()
+        if actual != expected:
+            raise ValueError("Apply requires the exact Chromium checkout")
+
+    final = {
+        name: hashes["after"]
+        for module in manifest["modules"]
+        for name, hashes in module["files"].items()
+    }
+    current = {}
+    for name in upstream_files(manifest):
+        data = bytes_at(source, name)
+        current[name] = digest(data) if data is not None else None
+
+    if current == final:
+        # Recheck the complete chain against Git objects on retry, including intermediate hashes.
+        with tempfile.TemporaryDirectory(prefix="archium2-originals-") as directory:
+            originals = Path(directory)
+            for name, expected in upstream_files(manifest).items():
+                if expected is not None:
+                    original = originals / name
+                    original.parent.mkdir(parents=True, exist_ok=True)
+                    original.write_bytes(subprocess.check_output(
+                        ["git", "show", revision + ":" + name], cwd=source
+                    ))
+            checked_patches(manifest, originals, java_probe=java_probe)
+        print("M159_MOBILE_PATCH_APPLY=ALREADY_APPLIED")
+        return
+
+    patch = checked_patches(manifest, source, java_probe=java_probe)
+    subprocess.run(["git", "apply", "-"], cwd=source, input=patch, check=True)
+    print("M159_MOBILE_PATCH_APPLY=APPLIED")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, nargs="?")
@@ -201,17 +240,10 @@ def main():
                     destination.write_bytes(before)
             generate(manifest, scratch, args.regenerate_from.resolve(), args.module)
         manifest_file.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-    patch = checked_patches(manifest, source, java_probe=args.java_probe)
     if args.apply:
-        for command, expected in [
-            (["--show-toplevel"], str(source)),
-            (["HEAD"], lock["revision"]),
-        ]:
-            actual = subprocess.check_output(["git", "rev-parse", *command],
-                                             cwd=source, text=True).strip()
-            if actual != expected:
-                raise ValueError("Apply requires the exact Chromium checkout")
-        subprocess.run(["git", "apply", "-"], cwd=source, input=patch, check=True)
+        apply_patches(manifest, source, java_probe=args.java_probe)
+    else:
+        checked_patches(manifest, source, java_probe=args.java_probe)
 
 
 if __name__ == "__main__":

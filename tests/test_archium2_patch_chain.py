@@ -56,6 +56,37 @@ class PatchChainTest(unittest.TestCase):
         subprocess.run(["git", "apply", "-"], cwd=self.source, input=combined, check=True)
         self.assertEqual(b"second\n", (self.source / "file").read_bytes())
 
+    def initialize_checkout(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.source, check=True)
+        subprocess.run(["git", "add", "file"], cwd=self.source, check=True)
+        subprocess.run(
+            ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com",
+             "commit", "-qm", "Pinned source"], cwd=self.source, check=True,
+        )
+        self.manifest["revision"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=self.source, text=True
+        ).strip()
+
+    def test_apply_can_resume_after_verified_patches(self):
+        self.initialize_checkout()
+        mobile.apply_patches(self.manifest, self.source)
+        mobile.apply_patches(self.manifest, self.source)
+        self.assertEqual(b"second\n", (self.source / "file").read_bytes())
+
+    def test_resume_rejects_unrecognized_worktree(self):
+        self.initialize_checkout()
+        (self.source / "file").write_bytes(b"first\n")
+        with self.assertRaises(ValueError):
+            mobile.apply_patches(self.manifest, self.source)
+        self.assertEqual(b"first\n", (self.source / "file").read_bytes())
+
+    def test_resume_rechecks_patch_bytes(self):
+        self.initialize_checkout()
+        mobile.apply_patches(self.manifest, self.source)
+        (self.patches / "first.patch").write_bytes(b"invalid")
+        with self.assertRaisesRegex(ValueError, "Unexpected patch bytes"):
+            mobile.apply_patches(self.manifest, self.source)
+
     def test_rejects_wrong_intermediate_preimage(self):
         self.manifest["modules"][1]["files"]["file"]["before"] = digest(b"upstream\n")
         with self.assertRaisesRegex(ValueError, "second.patch: Unexpected preimage"):

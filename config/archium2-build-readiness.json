@@ -1,4 +1,4 @@
 {
   "prebuild": "FAIL",
-  "reason": "The M159 mobile candidate has unresolved integration and runtime validation requirements."
+  "reason": "Awaiting GN generation and the real chrome_java/JNI targets on a provisioned Linux x86-64 M159 checkout, followed by Android QA."
 }

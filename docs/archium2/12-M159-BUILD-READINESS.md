@@ -1,6 +1,6 @@
 # R1.1 · Preparación de compilación
 
-**NO-GO.** Se preparó un workflow manual, un target ARM64 y verificación de identidad. El gate de readiness falla antes de consumir un runner de compilación. R1.2 añade preflight textual para cinco módulos. La compatibilidad Java/JNI/GN, la instalación, el QA Android y la disponibilidad de un proveedor de captura en la variante pública siguen pendientes.
+**NO-GO.** Se preparó un workflow manual, un target ARM64 y verificación de identidad. El gate de readiness falla antes de consumir un runner de compilación. R1.3 verifica seis módulos y los recursos aislados. El gate sigue en FAIL hasta generar el grafo M159, compilar el target Java real y validar la ruta Android. La captura de pantalla se aisló como función opcional.
 
 ## Identidad comercial
 
@@ -20,6 +20,18 @@ El APK R4 se descargó sin instalar. Coincidieron el SHA-256 publicado, package 
 
 El runner estándar público documenta 4 CPU, 16 GB RAM y 14 GB SSD. Las instrucciones de Chromium M159 requieren Linux x86_64 y 100 GB libres e indican más de 16 GB RAM recomendados. El workflow exige un runner x64 de capacidad medida y 110 GiB libres antes del sync como margen de provisión. La huella final y el pico de enlace aún no se han medido. El job limita duración a 360 minutos y retiene artifacts siete días. El histórico R5 de 102.4 minutos de trabajo incluyó preflight y un build con etapas omitidas. No sustenta una estimación de M159 frío.
 
-El primer candidato usa un job de build y un recibo con SHAs de código, config y manifest. No restaura binarios R5 ni aplica checkpoints de Chromium 157. La reanudación incremental y la retención de checkpoints M159 se revisarán con mediciones de SSD, duración y tamaño del primer run. El paso exacto de recuperación es corregir el fallo reproducido con el mismo pin y manifest y ejecutar nuevamente solo cuando se autorice. La automatización usa variables de runner y depot_tools todavía pendientes de verificación.
+El primer candidato usa un job de build y un recibo con SHAs de código, config y manifest. No restaura binarios R5 ni aplica checkpoints de Chromium 157. La reanudación incremental y la retención de checkpoints M159 se revisarán con mediciones de SSD, duración y tamaño del primer run. El paso exacto de recuperación es corregir el fallo reproducido con el mismo pin y manifest y ejecutar nuevamente solo cuando se autorice. La automatización usa una etiqueta de runner existente y fija depot_tools a la revisión que trae DEPS.
 
 Fuentes: [límites de Actions](https://docs.github.com/en/actions/reference/limits), [runner specs](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [requisitos de Chromium M159](https://chromium.googlesource.com/chromium/src/+/dddaafb376caed960222ec039fe068737c3bb2db/docs/android_build_instructions.md).
+
+## Validación R1.3 y primer runner
+
+DEPS fija depot_tools en `c4cdaeebba9b9ed92d041997317ffdbd042158ac`, JDK 25.0.5+8, GN `4df39f484f1f49f5c7f6264adc88d27811cb7b00`, Siso `59d84e3b054313652b74928f5a9c550f4a951723`, AAPT2 `2@9.6.0-alpha01-16666295`, SDK público 37.2 con build-tools 37.0.0 y NDK `2@30.0.16248370`. Se ejecutaron JDK, GN, Siso y AAPT2 descargados puntualmente de CIPD y se usó el jar oficial de plataforma. El sync completo, los hooks, el NDK y la compilación de Chromium quedan pendientes.
+
+El runner general de GitHub queda por debajo de 110 GiB. La sesión Cloud también queda por debajo y tiene un límite efectivo de 8 GiB de RAM. La opción es una máquina Linux x86-64 existente, con Ubuntu y dependencias Android de Chromium preinstaladas, al menos 110 GiB libres en el volumen de trabajo y más de 16 GiB efectivos de RAM recomendados por upstream. Verificar espacio y RAM antes del sync y medir el pico de disco en el primer candidato. La etiqueta no certifica recursos.
+
+El workflow manual comprueba SHA, gate, espacio y RAM, usa sync sin historial ni hooks en un primer paso y registra sync y hooks por separado. El script genera GN con detección de argumentos inutilizados y análisis estático Android activado, pasa por `chrome_java` y sólo entonces invoca el target ARM64 autorizado. El APK queda sujeto a identidad, Portal, certificado, versionCode mayor que 808600074 y SHA-256.
+
+En una máquina apta y con el checkout M159 sincronizado ejecutar `bash scripts/build-archium2-m159.sh --java-only /ruta/chromium/src /ruta/evidencia`. Esta ruta ejecuta GN y Java sin enlazar el APK. Los reintentos usan el mismo checkout, commit, argumentos, manifest y DEPS, con recibo de entrada y logs por etapa. El estado incremental local permanece en el mismo volumen. Para esta primera fase, conservar la salida de Siso local después de un fallo, sin transportar binarios M157 ni crear un checkpoint remoto sin medir su tamaño y restauración.
+
+Para distribución futura, asignar una clave privada específica del producto bajo control del distribuidor y planificar la transición con Android antes de publicar. Una línea de rotación desde una clave de desarrollo pública no acredita exclusividad del titular original. Una instalación comercial con identidad privada puede requerir un package distinto y una migración de datos mediante mecanismos verificados de exportación e importación. Mantener los ensayos de actualización con la firma histórica en un canal privado.

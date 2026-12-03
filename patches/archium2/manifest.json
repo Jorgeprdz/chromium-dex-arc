@@ -47,7 +47,7 @@
           "before": null
         },
         "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java": {
-          "after": "547ed879e59ccb5c2618c32622534ffbb3e2f1e759ad3dc4193fb8c994e2756f",
+          "after": "670d18100b80e54484fa0bf59e81681b98130550d52b8819f3947cdf31f6d3af",
           "before": null
         },
         "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhonePalette.java": {
@@ -59,12 +59,12 @@
       "requires": [
         "10-mobile-controls.patch"
       ],
-      "sha256": "0220fa25eff716f4c709a7b7a5e677417f5c6e6c28909ff2757500e6f227625d"
+      "sha256": "ffd98c63c4ec64aa21e6c36c65e8b656d47f0041d0448374234075fd52d4d0b2"
     },
     {
       "files": {
         "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java": {
-          "after": "a87319b26500a449e9a4a5ce8804c33cbd8f9dba7d6fccf74d9f46df136d195e",
+          "after": "4263ba31243f949e223fa80c1163ad94151f326a11017b021654bf3094d57bed",
           "before": "f0ef3df4d63fff6094d4881ad5db3da4f7686f8d4f4048e6b3c189293f32d758"
         }
       },
@@ -73,12 +73,12 @@
         "10-mobile-controls.patch",
         "20-mobile-bottom-navigation.patch"
       ],
-      "sha256": "75f7ccdf296da128a14c368b28590e42c43113c57a75850347d967e2f3156e3a"
+      "sha256": "e664a7373ae0ae2d9135c93a824d3892871a6a6cbbf56a4975c8478a17d6adba"
     },
     {
       "files": {
         "chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java": {
-          "after": "4d6f8497f2f4569ff45b66cd67d2914bbca73f94e3bd630f44aec6d4d5eba130",
+          "after": "d2c7c15cd99a83e0f554159e4f66675a1a959e13281f05e88673422422b6cfc6",
           "before": "a5d5dd4cc43e0263f54e309bcb86cb22e8e83a73e76fa49912ec2db4a36ca2c9"
         },
         "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java": {
@@ -90,7 +90,25 @@
       "requires": [
         "30-browser-controls-integration.patch"
       ],
-      "sha256": "7e4b5b1422165ace8b8cb17bbfc161f49a98591a0115def4965fda6b883b866f"
+      "sha256": "7ee580d83eb0853f24694ec2bcd5020ac0967f1114fda8ad1742bde8bd2790e8"
+    },
+    {
+      "files": {
+        "chrome/browser/media/webrtc/desktop_media_picker_factory_impl.cc": {
+          "after": "2d693932611cdb0c7abeba11f43a83d87259d1465d9507322b943c2e7963ebc3",
+          "before": "a6863a16ef69d358bd382ae30011ca1a6b81d6a7dd8e2895e4712f0bfe34a949"
+        },
+        "chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc": {
+          "after": "8e0265fa3780cf26a3e797d4c5c6b7d3d6daa50933ec0d7265d9a9f4bdf1713c",
+          "before": "2b7e8f5602ebef567a014947e9d27dc0f3f17ef734f750bdc8d2a62c328b2c9e"
+        },
+        "content/public/common/features.gni": {
+          "after": "84795d4906a0e471e72a443c2f18b849c889542e7deba5a9d94e5a46f7aafea7",
+          "before": "a2519bb334d90af62a7b67e297cb1922e2d2720f9389886984c09e5a803bd70c"
+        }
+      },
+      "patch": "50-optional-screen-capture.patch",
+      "sha256": "43fc7d2b41eee34cbab7da831485b9911309ae40a1ff8007fef567596113f822"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

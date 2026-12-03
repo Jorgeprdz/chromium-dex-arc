@@ -21,3 +21,9 @@ Ejecutar `python3 scripts/archium2-mobile-patches.py --fetch --java-probe` con u
 El inventario registra las decisiones de portabilidad de R1.2 y marca el QA Android pendiente. `MediaCapturePickerDelegate` existe en M159 bajo `enable_screen_capture`. El invocador solicita un proveedor con `ServiceLoaderUtil.maybeCreate` y cancela al faltar el proveedor. La distribución pública requiere verificar un proveedor, su registro y el prompt de consentimiento en la variante de Archium. El fragmento y el bridge conservan la cancelación y el descarte de resultados tardíos.
 
 El delta R5 sigue en `patches/archium-desktop.patch` y permanece disponible para auditoría y recuperación.
+
+## R1.3 · Captura opcional y reanudación
+
+`50-optional-screen-capture.patch` agrega un opt-out Android que el candidato público activa con `enable_android_screen_capture = false`. GN excluye los componentes Java y C++ del picker. El dispatcher rechaza solicitud de pantalla aun si se habilita la feature de runtime. Las rutas de cámara y micrófono y las tres protecciones upstream del picker se preservan. La reactivación requiere demostrar un proveedor público `@ServiceImpl`, registro ServiceLoader y QA de consentimiento, rechazo, callbacks tardíos y recreación.
+
+`--apply` acepta una cadena completa ya aplicada tras verificar sus postimágenes y revalidar los módulos contra los objetos Git del pin. Un árbol intermedio o editado falla antes de aplicar cambios.

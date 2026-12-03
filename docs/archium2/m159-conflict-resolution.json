@@ -60,7 +60,7 @@
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java:1526\nerror: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java: patch does not apply",
     "category": "B",
     "decision": "PORT",
-    "reason_for_decision": "Expone las acciones R5 mediante los modelos, controlador de comandos y zoom de M159. Verificar las acciones en Android.",
+    "reason_for_decision": "Expone las acciones R5 mediante los modelos, controlador de comandos y zoom de M159. Verificar las acciones en Android. El host descarta pestañas en cierre o destruidas.",
     "android_qa": "NOT RUN"
   },
   {
@@ -69,8 +69,8 @@
     "chromium_159_sha256": "6f8160415cb0169287297d97bdc048b5ca093a7f456472171c5b1127f76e5413",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java:72\nerror: chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java: patch does not apply",
     "category": "B",
-    "decision": "REFINE",
-    "reason_for_decision": "Custom host visibility during folder selection requires bookmark dialog regression evidence before a mobile port."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Chromium conserva el selector de carpetas. La adaptación del host personalizado de R5 queda fuera de la ruta nativa de favoritos y requiere QA separado."
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java",
@@ -144,7 +144,7 @@
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java:36\nerror: chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java: patch does not apply",
     "category": "B",
     "decision": "REFINE",
-    "reason_for_decision": "Archium appearance controls currently bind the desktop appearance owner. Port a native Android theme/settings surface later."
+    "reason_for_decision": "Preferencias nativas activas. Superficie Archium de apariencia pendiente de Frost."
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java",
@@ -163,7 +163,7 @@
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java:143\nerror: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java: patch does not apply",
     "category": "A",
     "decision": "PORT",
-    "reason_for_decision": "Instala el delegado dentro de BOTTOM_APP_BAR. Coordina pestaña, diseño, foco, IME y fullscreen con el mecanismo de controles y el gesto de R1.1.",
+    "reason_for_decision": "Instala el delegado dentro de BOTTOM_APP_BAR. Coordina pestaña, diseño, foco, IME y fullscreen con el mecanismo de controles y el gesto de R1.1. Inicializa el estado IME y observa la posición nativa de la omnibox. Retira la capa Archium cuando la omnibox pasa abajo.",
     "android_qa": "NOT RUN"
   },
   {
@@ -172,8 +172,8 @@
     "chromium_159_sha256": "f7c4ecff260af3df9822f56bf9dcf8f1a4fa2c59fc6c417efb22dfda9d874620",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java:496\nerror: chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Old transparent status contrast and overlay helpers depend on phone glass. Retain native status color for the candidate and validate Frost independently."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "M159 conserva el contraste nativo. Los efectos de color y cristal de R5 quedan aplazados a Frost."
   },
   {
     "path": "chrome/android/junit/BUILD.gn",
@@ -191,7 +191,7 @@
     "reason": "error: patch failed: chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java:95\nerror: chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java: patch does not apply",
     "category": "F",
     "decision": "REFINE",
-    "reason_for_decision": "Dialog test assertions follow Arc split host visibility. Keep upstream tests; add coverage for phone modal and inset behavior."
+    "reason_for_decision": "QA Android de diálogos modales y teclado. El host dividido R5 queda fuera del candidato."
   },
   {
     "path": "chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java",
@@ -200,7 +200,7 @@
     "reason": "error: patch failed: chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java:10\nerror: chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java: patch does not apply",
     "category": "F",
     "decision": "REFINE",
-    "reason_for_decision": "Root coordinator fixture expects legacy toolbar/side UI ownership. Port tests following the mobile root rebase."
+    "reason_for_decision": "Pruebas de lifecycle y diseño del nuevo delegado en el target de tests M159 pendiente de checkout con dependencias."
   },
   {
     "path": "chrome/browser/android/BUILD.gn",
@@ -217,8 +217,8 @@
     "chromium_159_sha256": "e878d8e1bf95b7ef831ac9cdd9ff88867045ebd9ee32c64758fcad67c7ec2b47",
     "reason": "error: patch failed: chrome/browser/android/compositor/compositor_view.cc:31\nerror: chrome/browser/android/compositor/compositor_view.cc: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Native backdrop readback JNI is omitted for the first candidate. Verify compositor runtime and budget future blur."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Compositor M159 activo. JNI de readback y desenfoque correspondiente a Frost pendiente."
   },
   {
     "path": "chrome/browser/android/compositor/compositor_view.h",
@@ -226,8 +226,8 @@
     "chromium_159_sha256": "cc2c4df767ee136aa9b83c46e01ae8e4271f35fdace4f9691810b476bb6d1653",
     "reason": "error: patch failed: chrome/browser/android/compositor/compositor_view.h:52\nerror: chrome/browser/android/compositor/compositor_view.h: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "C++ declaration is the other side of the omitted backdrop JNI. Keep canonical compositor APIs."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Se conserva la API nativa del compositor. El header de readback R5 corresponde a Frost."
   },
   {
     "path": "chrome/browser/android/content/content_utils.cc",
@@ -271,8 +271,8 @@
     "chromium_159_sha256": "b5bc9af8b969c07cc265838b0e2ee5801a424774ac78f4fb6871fc048ff4e4a9",
     "reason": "error: patch failed: chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java:207\nerror: chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Custom consume-top override depended on floating overlay. Use native edge-to-edge state; Frost integration pending."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Se utilizan los insets y el mediador nativos. Validar geometría en dispositivo antes de Frost."
   },
   {
     "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java",
@@ -280,8 +280,8 @@
     "chromium_159_sha256": "bdf30d6459f9b8dbf4430651c2e45375c8f4e4d34997906a289801b0430e4f4f",
     "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java:229\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java: patch does not apply",
     "category": "B",
-    "decision": "REFINE",
-    "reason_for_decision": "Location layout mixed Frost affordances and desktop command interception. Keep native URL focus and navigation; plan narrowly scoped Frost hooks."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Omnibox de M159 y sus preferencias siguen activas. Los comandos y la apariencia específica de R5 quedan fuera del candidato."
   },
   {
     "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTablet.java",
@@ -325,8 +325,8 @@
     "chromium_159_sha256": "144647a26678c05d5641e305b65ba85afa8796da77d425d989390dd6a441e01e",
     "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java:82\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java: patch does not apply",
     "category": "B",
-    "decision": "REFINE",
-    "reason_for_decision": "Progress perimeter and colors depend on custom overlay ownership. Preserve M159 progress render and revisit with Frost."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Progreso nativo de M159. Perímetro visual de R5 pendiente de Frost."
   },
   {
     "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java",
@@ -435,8 +435,8 @@
     "chromium_159_sha256": "e016c52a93c200c8700ffee6e2621395d9ca29534331ae0cfe240dc42e781dfe",
     "reason": "error: patch failed: ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java:33\nerror: ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Custom icon contrast backing follows the Frost overlay. Preserve native M159 system-bar behavior until visual work."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Contraste del sistema M159 activo. El backing de Frost queda aplazado."
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java",
@@ -467,7 +467,31 @@
     "chromium_159_sha256": "23523076bfd406e8582808ca0950c2b68d19ededba132e1882121bcec549db89",
     "category": "E",
     "decision": "BLOCKED",
-    "reason_for_decision": "La interfaz se incluye en enable_screen_capture. Falta verificar un proveedor ServiceLoader para la variante pública y probar consentimiento, cancelación y destrucción de WebContents.",
+    "reason_for_decision": "Opcional aislada. El candidato configura enable_android_screen_capture=false y no registra el handler de pantalla. Proveedor público y QA de consentimiento pendientes para reactivar.",
+    "android_qa": "NOT RUN"
+  },
+  {
+    "path": "content/public/common/features.gni",
+    "chromium_159_sha256": "a2519bb334d90af62a7b67e297cb1922e2d2720f9389886984c09e5a803bd70c",
+    "category": "E",
+    "decision": "PORT",
+    "reason_for_decision": "Declara el opt-out de captura Android. Archium lo fija a false.",
+    "android_qa": "NOT RUN"
+  },
+  {
+    "path": "chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc",
+    "chromium_159_sha256": "2b7e8f5602ebef567a014947e9d27dc0f3f17ef734f750bdc8d2a62c328b2c9e",
+    "category": "E",
+    "decision": "PORT",
+    "reason_for_decision": "El handler requiere ENABLE_SCREEN_CAPTURE. Una solicitud display recibe NOT_SUPPORTED con la captura deshabilitada. Cámara y micrófono conservan sus handlers.",
+    "android_qa": "NOT RUN"
+  },
+  {
+    "path": "chrome/browser/media/webrtc/desktop_media_picker_factory_impl.cc",
+    "chromium_159_sha256": "a6863a16ef69d358bd382ae30011ca1a6b81d6a7dd8e2895e4712f0bfe34a949",
+    "category": "E",
+    "decision": "PORT",
+    "reason_for_decision": "El selector Android utiliza el feature real kUserMediaScreenCapturing cuando se incluye la captura.",
     "android_qa": "NOT RUN"
   }
 ]

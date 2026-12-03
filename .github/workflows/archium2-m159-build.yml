@@ -28,16 +28,15 @@ jobs:
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           RUNNER_LABEL: ${{ vars.ARCHIUM2_RUNNER_LABEL }}
-          DEPOT_TOOLS_SHA: ${{ vars.ARCHIUM2_DEPOT_TOOLS_SHA }}
         run: |
           set -euo pipefail
           test "$SOURCE_SHA" = "$(git rev-parse HEAD)"
           test -n "$RUNNER_LABEL"
-          [[ "$DEPOT_TOOLS_SHA" =~ ^[a-f0-9]{40}$ ]]
+          jq -e '.depot_tools_revision | test("^[a-f0-9]{40}$")' config/archium2-upstream.json
           jq -e '.prebuild == "PASS"' config/archium2-build-readiness.json
   build:
     needs: authorize
-    runs-on: ${{ vars.ARCHIUM2_RUNNER_LABEL || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.ARCHIUM2_RUNNER_LABEL }}
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -45,27 +44,43 @@ jobs:
           persist-credentials: false
       - name: Sync pinned Chromium for Android
         env:
-          DEPOT_TOOLS_SHA: ${{ vars.ARCHIUM2_DEPOT_TOOLS_SHA }}
           DEPOT_TOOLS_UPDATE: '0'
         run: |
           set -euo pipefail
+          diagnostics="$RUNNER_TEMP/archium2-output"
+          mkdir -p "$diagnostics"
           test "$(uname -s):$(uname -m)" = Linux:x86_64
+          {
+            df -Pk "$RUNNER_TEMP"
+            awk '/MemTotal:/ {print}' /proc/meminfo
+            if [[ -r /sys/fs/cgroup/memory.max ]]; then
+              printf 'cgroup memory.max: %s\n' "$(cat /sys/fs/cgroup/memory.max)"
+            fi
+          } | tee "$diagnostics/capacity.log"
           test "$(df -Pk "$RUNNER_TEMP" | awk 'NR == 2 {print $4}')" -ge 115343360
           test "$(awk '/MemTotal:/ {print $2}' /proc/meminfo)" -ge 15728640
+          if [[ -r /sys/fs/cgroup/memory.max ]]; then
+            memory_limit=$(cat /sys/fs/cgroup/memory.max)
+            if [[ "$memory_limit" != max ]]; then
+              test "$memory_limit" -ge 16106127360
+            fi
+          fi
           revision=$(jq -er .revision config/archium2-upstream.json)
+          depot_tools_revision=$(jq -er .depot_tools_revision config/archium2-upstream.json)
           tools="$RUNNER_TEMP/depot_tools"
           git init "$tools"
-          git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$DEPOT_TOOLS_SHA"
+          git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$depot_tools_revision"
           git -C "$tools" checkout --detach FETCH_HEAD
+          test "$(git -C "$tools" rev-parse HEAD)" = "$depot_tools_revision"
           export PATH="$tools:$PATH"
           echo "$tools" >> "$GITHUB_PATH"
           mkdir "$RUNNER_TEMP/archium2-chromium"
           cd "$RUNNER_TEMP/archium2-chromium"
           gclient config --name src https://chromium.googlesource.com/chromium/src.git
           echo "target_os = ['android']" >> .gclient
-          gclient sync --nohooks --no-history --revision "src@$revision"
+          gclient sync --nohooks --no-history --revision "src@$revision" 2>&1 | tee "$diagnostics/sync.log"
           test "$(git -C src rev-parse HEAD)" = "$revision"
-          gclient runhooks
+          gclient runhooks 2>&1 | tee "$diagnostics/hooks.log"
       - name: Validate mobile patch and compile
         env:
           DEPOT_TOOLS_UPDATE: '0'
@@ -76,4 +91,13 @@ jobs:
           name: archium2-m159-arm64
           path: ${{ runner.temp }}/archium2-output
           if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: archium2-m159-diagnostics
+          path: |
+            ${{ runner.temp }}/archium2-output/*.log
+            ${{ runner.temp }}/archium2-output/BUILD-STAGES.tsv
+          if-no-files-found: ignore
           retention-days: 7

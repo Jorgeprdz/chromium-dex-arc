@@ -56,7 +56,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNav
 new file mode 100644
 --- /dev/null
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
-@@ -0,0 +1,1152 @@
+@@ -0,0 +1,1160 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -169,6 +169,7 @@ new file mode 100644
 +    private boolean mTabbedHost = true;
 +    private boolean mBrowsing;
 +    private boolean mOmniboxFocused;
++    private boolean mTopOmnibox;
 +    private boolean mKeyboardObscuring;
 +    private boolean mDestroyed;
 +    private int mSafeLeft;
@@ -385,6 +386,12 @@ new file mode 100644
 +        refresh();
 +    }
 +
++    public void setTopOmnibox(boolean topOmnibox) {
++        mTopOmnibox = topOmnibox;
++        if (!topOmnibox) dismissMenu();
++        refresh();
++    }
++
 +    public void setOmniboxFocused(boolean focused) {
 +        mOmniboxFocused = focused;
 +        if (focused) dismissMenu();
@@ -435,7 +442,8 @@ new file mode 100644
 +            dismissMenu();
 +        // The tabbed container is controlled by BottomControlsMediator. The Hub can borrow
 +        // the same view, so hide that instance while the keyboard obscures the window.
-+        mBar.setVisibility(mHubActive && mKeyboardObscuring ? View.GONE : View.VISIBLE);
++        mBar.setVisibility(
++                !mTopOmnibox || (mHubActive && mKeyboardObscuring) ? View.GONE : View.VISIBLE);
 +        int nativeSurface = mHost.surface();
 +        mSurface = Color.luminance(nativeSurface) > .45 ? Color.WHITE : nativeSurface;
 +        mForeground = Color.luminance(mSurface) > .45 ? 0xff202124 : 0xfff1f3f4;
@@ -485,7 +493,7 @@ new file mode 100644
 +                mContext.getString(R.string.arc_phone_tabs) + ", " + count);
 +        boolean countChanged = !mCount.equals(count);
 +        mCount = count;
-+        boolean layerVisible = mTabbedHost && mBrowsing && !mOmniboxFocused;
++        boolean layerVisible = mTabbedHost && mBrowsing && mTopOmnibox && !mOmniboxFocused;
 +        if (mVisibility != null && mLayerVisible != layerVisible) {
 +            mLayerVisible = layerVisible;
 +            mVisibility.setBottomControlsVisible(layerVisible);

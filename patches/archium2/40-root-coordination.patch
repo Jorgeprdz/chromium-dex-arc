@@ -55,7 +55,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedAct
 +        return new ArcPhoneNavigation.Host() {
 +            private @Nullable Tab liveTab() {
 +                Tab tab = getActivityTab();
-+                return tab != null && !tab.isDestroyed() ? tab : null;
++                return tab != null && !tab.isClosing() && !tab.isDestroyed() ? tab : null;
 +            }
 +
 +            private @Nullable WebContents liveWebContents(@Nullable Tab tab) {

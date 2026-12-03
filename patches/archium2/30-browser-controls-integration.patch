@@ -25,7 +25,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
  import org.chromium.ui.base.WindowAndroid;
  import org.chromium.ui.modaldialog.ModalDialogManager;
  import org.chromium.ui.modelutil.PropertyModel;
-@@ -520,6 +523,12 @@
+@@ -520,6 +523,13 @@
      private boolean mIsDestroyed;
      private @Nullable SwipeRefreshHandler mPullRevealHandler;
      private boolean mPullRevealFullscreen;
@@ -33,12 +33,13 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
 +    private @Nullable ArcPhoneNavigation mArcPhoneNavigation;
 +    private final Callback<Integer> mArcPhoneTabCountObserver =
 +            count -> refreshArcPhoneNavigation();
++    private final Callback<Integer> mArcPhonePositionObserver = this::onArcPhonePositionChanged;
 +    private final KeyboardVisibilityListener mArcPhoneKeyboardListener =
 +            this::onArcPhoneKeyboardObscuringChanged;
 
      private final boolean mIsCustomTab;
      private final boolean mIsTablet;
-@@ -1460,6 +1469,7 @@
+@@ -1460,6 +1470,7 @@
                      @Override
                      public void onObservingDifferentTab(@Nullable Tab tab) {
                          bindPullReveal(tab);
@@ -46,7 +47,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                          // ActivityTabProvider will null out the tab passed to
                          // onObservingDifferentTab when the tab is non-interactive (e.g. when
                          // entering the TabSwitcher).
-@@ -1573,6 +1583,7 @@
+@@ -1573,6 +1584,7 @@
                      @Override
                      public void onContentChanged(Tab tab) {
                          bindPullReveal(tab);
@@ -54,7 +55,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                          mFormFieldFocusedSupplier.onWebContentsChanged(tab.getWebContents());
                          mLocationBarModel.notifyContentChanged();
                          checkIfNtpLoaded();
-@@ -1614,6 +1625,7 @@
+@@ -1614,6 +1626,7 @@
                      @Override
                      public void onDidFinishNavigationInPrimaryMainFrame(
                              Tab tab, NavigationHandle navigation) {
@@ -62,7 +63,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                          onBackPressStateChanged();
                          if (navigation.hasCommitted() && !navigation.isSameDocument()) {
                              String newUrl = navigation.getUrl().getSpec();
-@@ -1791,6 +1803,7 @@
+@@ -1791,6 +1804,7 @@
                      public void onEnterFullscreen(Tab tab, FullscreenOptions options) {
                          mPullRevealFullscreen = true;
                          bindPullReveal(null);
@@ -70,7 +71,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                          if (mFindToolbarManager != null) mFindToolbarManager.hideToolbar();
                          mFullscreenHairlineToken =
                                  setToolbarShadowVisibilityAndClearOldToken(
-@@ -2220,6 +2233,9 @@
+@@ -2220,6 +2234,9 @@
          mIsTabSwitcherFinishedShowingSupplier.set(
                  layoutType == LayoutType.HUB && !mInTabSwitcherTransition);
          mToolbar.setContentAttached(layoutType == LayoutType.BROWSING);
@@ -80,7 +81,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
      }
 
      private TopToolbarCoordinator createTopToolbarCoordinator(
-@@ -2574,13 +2590,18 @@
+@@ -2574,13 +2591,18 @@
          return ((LocationBarCoordinator) mLocationBar).getUrlBarViewRectProvider();
      }
 
@@ -102,7 +103,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          } else if (BottomBarConfigUtils.isEligibleForEducationDialog(mActivity)) {
              mBottomBarEducationDialogCoordinator =
                      new BottomBarEducationDialogCoordinator(
-@@ -2664,7 +2685,7 @@
+@@ -2664,7 +2686,7 @@
          }
      }
 
@@ -111,7 +112,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          View bottomAppBarContainer =
                  ((ViewStub) mActivity.findViewById(R.id.bottom_app_bar_container_stub)).inflate();
          assert mLayoutManager != null;
-@@ -2672,28 +2693,50 @@
+@@ -2672,28 +2694,52 @@
          var bottomBarContainerOneshotSupplier =
                  new OneshotSupplierImpl<BottomControlsContentDelegate>();
 
@@ -148,15 +149,17 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
 +            height = ArcPhoneNavigation.getReservedHeight(mActivity);
 +            navigation.setBrowsingLayout(mLayoutManager.isLayoutVisible(LayoutType.BROWSING));
 +            navigation.setOmniboxFocused(isUrlBarFocused());
++            onArcPhonePositionChanged(mToolbarPositionSupplier.get());
++            mToolbarPositionSupplier.addSyncObserver(mArcPhonePositionObserver);
 +            bottomBarContainerOneshotSupplier.set(navigation);
 +            if (mBottomBarHostManager != null) {
 +                mBottomBarHostManager.registerBottomBar(
 +                        navigation.getBottomBar(), navigation::attachBottomBarView);
 +            }
 +            mOverridableTabCount.getObservable().addSyncObserver(mArcPhoneTabCountObserver);
-+            mWindowAndroid
-+                    .getKeyboardDelegate()
-+                    .addKeyboardVisibilityListener(mArcPhoneKeyboardListener);
++            var keyboard = mWindowAndroid.getKeyboardDelegate();
++            keyboard.addKeyboardVisibilityListener(mArcPhoneKeyboardListener);
++            onArcPhoneKeyboardObscuringChanged(keyboard.isKeyboardObscuring(slot));
 +        } else {
 +            BottomBarContainerCoordinator bottomBarContainerCoordinator =
 +                    new BottomBarContainerCoordinator(
@@ -184,7 +187,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          }
 
          var bottomAppBarCoordinator =
-@@ -2708,9 +2751,7 @@
+@@ -2708,9 +2754,7 @@
                          mActivityTabProvider.asObservable(),
                          (ScrollingBottomViewResourceFrameLayout) bottomAppBarContainer,
                          LayerType.BOTTOM_APP_BAR,
@@ -195,12 +198,18 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                          bottomBarContainerOneshotSupplier,
                          mTabObscuringHandler,
                          mLayoutManager.getOverlayPanelManager().getPanelStateSupplier(),
-@@ -2723,6 +2764,19 @@
+@@ -2723,6 +2767,25 @@
              bottomAppBarCoordinator.initializeWithNative();
          }
          mBottomAppBarCoordinatorSupplier.set(bottomAppBarCoordinator);
 +        if (mLayoutStateProvider != null) {
 +            bottomAppBarCoordinator.setLayoutStateProvider(mLayoutStateProvider);
++        }
++    }
++
++    private void onArcPhonePositionChanged(@ControlsPosition int position) {
++        if (mArcPhoneNavigation != null) {
++            mArcPhoneNavigation.setTopOmnibox(position == ControlsPosition.TOP);
 +        }
 +    }
 +
@@ -215,7 +224,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
      }
 
      /**
-@@ -3086,6 +3140,7 @@
+@@ -3086,6 +3149,7 @@
                                  && tab.getWebContents() != null
                                  && !mIsTablet
                                  && !mPullRevealFullscreen
@@ -223,7 +232,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                                  && !mIsDestroyed
                          ? SwipeRefreshHandler.from(tab)
                          : null;
-@@ -3095,9 +3150,10 @@
+@@ -3095,9 +3159,10 @@
          var controls = mControlsVisibilityDelegate;
          if (next != null && controls != null) {
              next.setPullReveal(
@@ -237,7 +246,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
                      controls::showControlsTransient);
          }
      }
-@@ -3177,6 +3233,13 @@
+@@ -3177,6 +3242,14 @@
          }
 
          BottomControlsCoordinator bottomAppBarCoordinator = mBottomAppBarCoordinatorSupplier.get();
@@ -246,12 +255,13 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
 +                    .getKeyboardDelegate()
 +                    .removeKeyboardVisibilityListener(mArcPhoneKeyboardListener);
 +            mOverridableTabCount.getObservable().removeObserver(mArcPhoneTabCountObserver);
++            mToolbarPositionSupplier.removeObserver(mArcPhonePositionObserver);
 +            mArcPhoneNavigation = null;
 +        }
          if (bottomAppBarCoordinator != null) {
              bottomAppBarCoordinator.destroy();
              mBottomAppBarCoordinatorSupplier = null;
-@@ -3395,6 +3458,7 @@
+@@ -3395,6 +3468,7 @@
      @Override
      public void onUrlFocusChange(boolean hasFocus) {
          bindPullReveal(hasFocus ? null : mActivityTabProvider.get());

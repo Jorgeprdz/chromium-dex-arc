@@ -4,6 +4,7 @@ target_cpu = "arm64"
 is_desktop_android = false
 is_debug = false
 is_official_build = true
+android_static_analysis = "on"
 is_component_build = false
 symbol_level = 0
 blink_symbol_level = 0
@@ -13,3 +14,6 @@ use_remoteexec = false
 chrome_public_manifest_package = "app.archium.android"
 proprietary_codecs = true
 ffmpeg_branding = "Chrome"
+
+# The public candidate has no verified picker provider.
+enable_android_screen_capture = false
