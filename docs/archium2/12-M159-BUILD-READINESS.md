@@ -1,6 +1,6 @@
 # R1.1 · Preparación de compilación
 
-**NO-GO.** Se preparó un workflow manual, un target ARM64 y verificación de identidad. El gate de readiness falla antes de consumir un runner de compilación. Requiere cerrar 21 decisiones del inventario, validar la integración Java/JNI/GN y aprobar un runner con capacidad comprobada.
+**NO-GO.** Se preparó un workflow manual, un target ARM64 y verificación de identidad. El gate de readiness falla antes de consumir un runner de compilación. R1.2 añade preflight textual para cinco módulos. La compatibilidad Java/JNI/GN, la instalación, el QA Android y la disponibilidad de un proveedor de captura en la variante pública siguen pendientes.
 
 ## Identidad comercial
 

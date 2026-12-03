@@ -1,0 +1,236 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+@@ -22,6 +22,7 @@
+ import android.content.Intent;
+ import android.content.pm.ShortcutManager;
+ import android.content.res.Configuration;
++import android.graphics.Bitmap;
+ import android.net.Uri;
+ import android.os.BaseBundle;
+ import android.os.Build;
+@@ -108,6 +109,7 @@
+ import org.chromium.chrome.browser.app.tabmodel.TabModelOrchestrator;
+ import org.chromium.chrome.browser.app.tabmodel.TabbedModeTabModelOrchestrator;
+ import org.chromium.chrome.browser.app.tabwindow.TabWindowManagerSingleton;
++import org.chromium.chrome.browser.arc.ArcPhoneNavigation;
+ import org.chromium.chrome.browser.autofill.settings.SettingsNavigationHelper;
+ import org.chromium.chrome.browser.auxiliary_search.AuxiliarySearchController;
+ import org.chromium.chrome.browser.auxiliary_search.AuxiliarySearchController.AuxiliarySearchHostType;
+@@ -281,6 +283,7 @@
+ import org.chromium.chrome.browser.tab.TabCreationState;
+ import org.chromium.chrome.browser.tab.TabDelegateFactory;
+ import org.chromium.chrome.browser.tab.TabDestroyStatus;
++import org.chromium.chrome.browser.tab.TabFavicon;
+ import org.chromium.chrome.browser.tab.TabId;
+ import org.chromium.chrome.browser.tab.TabLaunchType;
+ import org.chromium.chrome.browser.tab.TabLaunchTypeUtils;
+@@ -390,8 +393,10 @@
+ import org.chromium.chrome.browser.util.DefaultBrowserInfo;
+ import org.chromium.chrome.browser.xr.scenecore.XrModule;
+ import org.chromium.components.bookmarks.BookmarkId;
++import org.chromium.components.browser_ui.accessibility.PageZoomUtils;
+ import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
+ import org.chromium.components.browser_ui.share.ShareParams;
++import org.chromium.components.browser_ui.styles.SemanticColorUtils;
+ import org.chromium.components.browser_ui.util.BrowserControlsVisibilityDelegate;
+ import org.chromium.components.browser_ui.util.ComposedBrowserControlsVisibilityDelegate;
+ import org.chromium.components.browser_ui.util.FirstDrawDetector;
+@@ -416,6 +421,7 @@
+ import org.chromium.components.tab_group_sync.TabGroupUiActionHandler;
+ import org.chromium.components.user_prefs.UserPrefs;
+ import org.chromium.components.webapps.ShortcutSource;
++import org.chromium.content_public.browser.HostZoomMap;
+ import org.chromium.content_public.browser.LoadUrlParams;
+ import org.chromium.content_public.browser.NavigationHandle;
+ import org.chromium.content_public.browser.WebContents;
+@@ -1519,6 +1525,164 @@
+         } else {
+             showOverview();
+         }
++    }
++
++    /** Supplies tab state and actions to the navigation delegate owned by the root toolbar. */
++    public ArcPhoneNavigation.Host createArcPhoneNavigationHost() {
++        return new ArcPhoneNavigation.Host() {
++            private @Nullable Tab liveTab() {
++                Tab tab = getActivityTab();
++                return tab != null && !tab.isDestroyed() ? tab : null;
++            }
++
++            private @Nullable WebContents liveWebContents(@Nullable Tab tab) {
++                WebContents contents = tab == null ? null : tab.getWebContents();
++                return contents != null && !contents.isDestroyed() ? contents : null;
++            }
++
++            @Override
++            public @Nullable Object pageToken() {
++                Tab tab = liveTab();
++                WebContents contents = liveWebContents(tab);
++                return contents != null ? contents : tab;
++            }
++
++            @Override
++            public String pageUrl() {
++                Tab tab = liveTab();
++                return tab == null ? "" : tab.getUrl().getSpec();
++            }
++
++            @Override
++            public String domain() {
++                String domain = android.net.Uri.parse(pageUrl()).getHost();
++                return domain == null ? getString(R.string.app_name) : domain;
++            }
++
++            @Override
++            public @Nullable Bitmap favicon() {
++                Tab tab = liveTab();
++                return tab == null ? null : TabFavicon.getBitmap(tab);
++            }
++
++            @Override
++            public int tabCount() {
++                return getCurrentTabModel().getCount();
++            }
++
++            @Override
++            public boolean webPage() {
++                Tab tab = liveTab();
++                if (tab == null || liveWebContents(tab) == null) return false;
++                String scheme = tab.getUrl().getScheme();
++                return "http".equals(scheme) || "https".equals(scheme);
++            }
++
++            @Override
++            public boolean homePage() {
++                Tab tab = liveTab();
++                return tab != null && UrlUtilities.isNtpUrl(tab.getUrl());
++            }
++
++            @Override
++            public int pageColor() {
++                var toolbar = getToolbarManager();
++                return toolbar == null
++                        ? android.graphics.Color.TRANSPARENT
++                        : toolbar.getPrimaryColor();
++            }
++
++            @Override
++            public boolean favorite() {
++                Tab tab = liveTab();
++                BookmarkModel model = mBookmarkModelSupplier.get();
++                return tab != null
++                        && model != null
++                        && model.isBookmarkModelLoaded()
++                        && model.getUserBookmarkIdForTab(tab) != null;
++            }
++
++            @Override
++            public boolean pinned() {
++                Tab tab = liveTab();
++                return tab != null && tab.getIsPinned();
++            }
++
++            @Override
++            public boolean desktopSite() {
++                var contents = liveWebContents(liveTab());
++                return contents != null
++                        && contents.getNavigationController().getUseDesktopUserAgent();
++            }
++
++            @Override
++            public int zoomPercent() {
++                var contents = liveWebContents(liveTab());
++                return contents == null
++                        ? 100
++                        : (int)
++                                PageZoomUtils.getReadableZoomLevel(
++                                        HostZoomMap.getZoomLevel(contents));
++            }
++
++            @Override
++            public int surface() {
++                return getCurrentTabModel().isIncognito()
++                        ? 0xff202124
++                        : SemanticColorUtils.getDefaultBgColor(ChromeTabbedActivity.this);
++            }
++
++            @Override
++            public void zoom(int direction) {
++                if (!webPage()) return;
++                var contents = liveWebContents(liveTab());
++                if (contents == null) return;
++                double current = HostZoomMap.getZoomLevel(contents);
++                double next =
++                        HostZoomMap.AVAILABLE_ZOOM_FACTORS[
++                                PageZoomUtils.getNextIndex(direction < 0, current)];
++                if (current != next) HostZoomMap.setZoomLevel(contents, next);
++            }
++
++            @Override
++            public void action(int action) {
++                switch (action) {
++                    case ArcPhoneNavigation.HOME -> dispatch(R.id.homepage_menu_id);
++                    case ArcPhoneNavigation.NEW_TAB ->
++                            dispatch(
++                                    getCurrentTabModel().isIncognito()
++                                            ? R.id.new_incognito_tab_menu_id
++                                            : R.id.new_tab_menu_id);
++                    case ArcPhoneNavigation.TABS -> onTabSwitcherClicked();
++                    case ArcPhoneNavigation.PIN -> {
++                        Tab tab = liveTab();
++                        TabModel model = getCurrentTabModel();
++                        if (!webPage() || tab == null || model.getTabById(tab.getId()) != tab)
++                            return;
++                        if (tab.getIsPinned()) model.unpinTab(tab.getId());
++                        else model.pinTab(tab.getId(), /* showUngroupDialog= */ true);
++                    }
++                    case ArcPhoneNavigation.FIND -> dispatchForPage(R.id.find_in_page_id);
++                    case ArcPhoneNavigation.SHARE -> dispatchForPage(R.id.share_menu_id);
++                    case ArcPhoneNavigation.FAVORITE -> dispatchForPage(R.id.bookmark_this_page_id);
++                    case ArcPhoneNavigation.DESKTOP_SITE ->
++                            dispatchForPage(R.id.request_desktop_site_id);
++                    case ArcPhoneNavigation.SITE_INFO -> dispatchForPage(R.id.info_menu_id);
++                    case ArcPhoneNavigation.DOWNLOADS -> dispatch(R.id.downloads_menu_id);
++                    case ArcPhoneNavigation.MORE -> dispatch(R.id.show_menu);
++                    default -> {}
++                }
++            }
++
++            private void dispatchForPage(int id) {
++                if (webPage()) dispatch(id);
++            }
++
++            private void dispatch(int id) {
++                getMenuOrKeyboardActionController()
++                        .onMenuOrKeyboardAction(id, /* fromMenu= */ false);
++            }
++        };
+     }
+
+     private void initializeToolbarManager() {
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+@@ -108,6 +108,7 @@
+ import org.chromium.chrome.browser.data_sharing.InstantMessageDelegateFactory;
+ import org.chromium.chrome.browser.data_sharing.InstantMessageDelegateImpl;
+ import org.chromium.chrome.browser.desktop_site.DesktopSiteSettingsIphController;
++import org.chromium.chrome.browser.ChromeTabbedActivity;
+ import org.chromium.chrome.browser.dragdrop.ChromeTabbedOnDragListener;
+ import org.chromium.chrome.browser.ephemeraltab.EphemeralTabCoordinator;
+ import org.chromium.chrome.browser.extensions.ExtensionsUrlOverrideRegistryManagerFactory;
+@@ -1439,7 +1440,12 @@
+         if (!DeviceFormFactor.isNonMultiDisplayContextOnTablet(mActivity)) {
+             // mToolbarManager is initialized in initializeToolbar() which happens during
+             // inflation.
+-            assumeNonNull(mToolbarManager).enableBottomControls();
++            if (mActivity instanceof ChromeTabbedActivity tabbedActivity) {
++                assumeNonNull(mToolbarManager)
++                        .enableBottomControls(tabbedActivity.createArcPhoneNavigationHost());
++            } else {
++                assumeNonNull(mToolbarManager).enableBottomControls();
++            }
+         }
+
+         SupplierUtils.waitForAll(

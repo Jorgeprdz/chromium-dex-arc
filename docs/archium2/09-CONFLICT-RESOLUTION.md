@@ -12,6 +12,12 @@ El [inventario por ruta](m159-conflict-resolution.json) conserva los hashes junt
 
 El candidato tiene cinco rutas modificadas en total incluyendo marca, GN, código de gesto nuevo, SwipeRefreshHandler y ToolbarManager. El preflight verificó cinco preimágenes y postimágenes, con cero conflictos de aplicabilidad en ese subconjunto. Quedan 21 decisiones abiertas para el conjunto definitivo. Las 199 coincidencias de R0 son información de migración, sin adopción automática.
 
-Los módulos tienen orden determinista en `patches/archium2/manifest.json`. Cada uno tiene SHA-256 de diff y de archivos antes/después, con entradas nulas para archivos nuevos. Se validan aplicando el conjunto completo a un árbol disperso. Para regenerar proporcionar dos árboles dispersos, uno con los archivos M159 originales y otro con los archivos revisados, a `python3 scripts/archium2-mobile-patches.py ORIGINAL --regenerate-from MODIFICADO`. Repetir con snapshots oficiales y comparar los archivos generados con Git. Se requiere un checkout en el commit fijado para `--apply`.
+## R1.2 · Cadena de módulos
+
+El manifiesto conserva marca y Pull to Reveal, seguidos por navegación inferior, browser controls y coordinación raíz. Los módulos dependientes fijan preimágenes desde la salida del módulo anterior cuando comparten un archivo. El preflight descarga cada original una vez por ruta y verifica el SHA-256 del diff, las rutas y las preimágenes y postimágenes por módulo.
+
+Ejecutar `python3 scripts/archium2-mobile-patches.py --fetch --java-probe` con un JDK. Para reproducir un módulo nuevo desde los dos árboles dispersos, ejecutar `python3 scripts/archium2-mobile-patches.py ORIGINAL --regenerate-from MODIFICADO --module NOMBRE.patch`. Regenerar en orden de manifiesto. `--apply` verifica el checkout exacto antes de aplicar el conjunto.
+
+El inventario registra las decisiones de portabilidad de R1.2 y marca el QA Android pendiente. `MediaCapturePickerDelegate` existe en M159 bajo `enable_screen_capture`. El invocador solicita un proveedor con `ServiceLoaderUtil.maybeCreate` y cancela al faltar el proveedor. La distribución pública requiere verificar un proveedor, su registro y el prompt de consentimiento en la variante de Archium. El fragmento y el bridge conservan la cancelación y el descarte de resultados tardíos.
 
 El delta R5 sigue en `patches/archium-desktop.patch` y permanece disponible para auditoría y recuperación.

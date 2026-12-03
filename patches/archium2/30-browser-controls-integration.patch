@@ -1,0 +1,261 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+@@ -31,6 +31,7 @@
+ import android.view.View.OnLayoutChangeListener;
+ import android.view.View.OnLongClickListener;
+ import android.view.ViewGroup;
++import android.widget.FrameLayout;
+ import android.view.ViewStub;
+
+ import androidx.activity.BackEventCompat;
+@@ -69,6 +70,7 @@
+ import org.chromium.chrome.browser.ActivityTabProvider.ActivityTabTabObserver;
+ import org.chromium.chrome.browser.IntentHandler;
+ import org.chromium.chrome.browser.SwipeRefreshHandler;
++import org.chromium.chrome.browser.arc.ArcPhoneNavigation;
+ import org.chromium.chrome.browser.back_press.BackPressManager;
+ import org.chromium.chrome.browser.back_press.BackPressMetrics;
+ import org.chromium.chrome.browser.back_press.BackPressMetrics.NavigationDirection;
+@@ -298,6 +300,7 @@
+ import org.chromium.ui.base.ActivityWindowAndroid;
+ import org.chromium.ui.base.BackGestureEventSwipeEdge;
+ import org.chromium.ui.base.DeviceFormFactor;
++import org.chromium.ui.KeyboardVisibilityDelegate.KeyboardVisibilityListener;
+ import org.chromium.ui.base.WindowAndroid;
+ import org.chromium.ui.modaldialog.ModalDialogManager;
+ import org.chromium.ui.modelutil.PropertyModel;
+@@ -520,6 +523,12 @@
+     private boolean mIsDestroyed;
+     private @Nullable SwipeRefreshHandler mPullRevealHandler;
+     private boolean mPullRevealFullscreen;
++    private boolean mArcPhoneKeyboardObscuring;
++    private @Nullable ArcPhoneNavigation mArcPhoneNavigation;
++    private final Callback<Integer> mArcPhoneTabCountObserver =
++            count -> refreshArcPhoneNavigation();
++    private final KeyboardVisibilityListener mArcPhoneKeyboardListener =
++            this::onArcPhoneKeyboardObscuringChanged;
+
+     private final boolean mIsCustomTab;
+     private final boolean mIsTablet;
+@@ -1460,6 +1469,7 @@
+                     @Override
+                     public void onObservingDifferentTab(@Nullable Tab tab) {
+                         bindPullReveal(tab);
++                        refreshArcPhoneNavigation();
+                         // ActivityTabProvider will null out the tab passed to
+                         // onObservingDifferentTab when the tab is non-interactive (e.g. when
+                         // entering the TabSwitcher).
+@@ -1573,6 +1583,7 @@
+                     @Override
+                     public void onContentChanged(Tab tab) {
+                         bindPullReveal(tab);
++                        refreshArcPhoneNavigation();
+                         mFormFieldFocusedSupplier.onWebContentsChanged(tab.getWebContents());
+                         mLocationBarModel.notifyContentChanged();
+                         checkIfNtpLoaded();
+@@ -1614,6 +1625,7 @@
+                     @Override
+                     public void onDidFinishNavigationInPrimaryMainFrame(
+                             Tab tab, NavigationHandle navigation) {
++                        if (navigation.hasCommitted()) refreshArcPhoneNavigation();
+                         onBackPressStateChanged();
+                         if (navigation.hasCommitted() && !navigation.isSameDocument()) {
+                             String newUrl = navigation.getUrl().getSpec();
+@@ -1791,6 +1803,7 @@
+                     public void onEnterFullscreen(Tab tab, FullscreenOptions options) {
+                         mPullRevealFullscreen = true;
+                         bindPullReveal(null);
++                        if (mArcPhoneNavigation != null) mArcPhoneNavigation.dismissMenu();
+                         if (mFindToolbarManager != null) mFindToolbarManager.hideToolbar();
+                         mFullscreenHairlineToken =
+                                 setToolbarShadowVisibilityAndClearOldToken(
+@@ -2220,6 +2233,9 @@
+         mIsTabSwitcherFinishedShowingSupplier.set(
+                 layoutType == LayoutType.HUB && !mInTabSwitcherTransition);
+         mToolbar.setContentAttached(layoutType == LayoutType.BROWSING);
++        if (mArcPhoneNavigation != null && layoutType != LayoutType.TOOLBAR_SWIPE) {
++            mArcPhoneNavigation.setBrowsingLayout(layoutType == LayoutType.BROWSING);
++        }
+     }
+
+     private TopToolbarCoordinator createTopToolbarCoordinator(
+@@ -2574,13 +2590,18 @@
+         return ((LocationBarCoordinator) mLocationBar).getUrlBarViewRectProvider();
+     }
+
+-    /** Enable the bottom controls. */
++    /** Enable the bottom controls for the tabbed layout. */
+     public void enableBottomControls() {
++        enableBottomControls(null);
++    }
++
++    /** Uses Archium navigation as the content of the standard bottom app bar when supplied. */
++    public void enableBottomControls(ArcPhoneNavigation.@Nullable Host navigationHost) {
+         enableTabGroupUiControls();
+         BottomBarMetrics.maybeRecordEnabledState(mActivity);
+         // Use the state from activity creation; the activity recreates if it changes later.
+-        if (mBottomBarHostManager != null) {
+-            enableBottomBar();
++        if (navigationHost != null || mBottomBarHostManager != null) {
++            enableBottomBar(navigationHost);
+         } else if (BottomBarConfigUtils.isEligibleForEducationDialog(mActivity)) {
+             mBottomBarEducationDialogCoordinator =
+                     new BottomBarEducationDialogCoordinator(
+@@ -2664,7 +2685,7 @@
+         }
+     }
+
+-    private void enableBottomBar() {
++    private void enableBottomBar(ArcPhoneNavigation.@Nullable Host navigationHost) {
+         View bottomAppBarContainer =
+                 ((ViewStub) mActivity.findViewById(R.id.bottom_app_bar_container_stub)).inflate();
+         assert mLayoutManager != null;
+@@ -2672,28 +2693,50 @@
+         var bottomBarContainerOneshotSupplier =
+                 new OneshotSupplierImpl<BottomControlsContentDelegate>();
+
+-        BottomBarContainerCoordinator bottomBarContainerCoordinator =
+-                new BottomBarContainerCoordinator(
+-                        (ViewGroup) bottomAppBarContainer,
+-                        mBottomControlsStacker::requestLayerUpdate,
+-                        assumeNonNull(mActionRegistry),
+-                        mCurrentTabSupplier,
+-                        mAppThemeColorProvider,
+-                        mHomepageEnabledSupplier,
+-                        mProfileSupplier,
+-                        mOmniboxFocusStateSupplier,
+-                        mAppMenuCoordinatorSupplier,
+-                        mLayoutManager,
+-                        mToolbarPositionSupplier,
+-                        mBrowserControlsSizer,
+-                        mScrimManager,
+-                        mControlContainer);
+-        bottomBarContainerOneshotSupplier.set(bottomBarContainerCoordinator);
+-
+-        if (mBottomBarHostManager != null) {
+-            mBottomBarHostManager.registerBottomBar(
+-                    bottomBarContainerCoordinator.getBottomBar(),
+-                    bottomBarContainerCoordinator::attachBottomBarView);
++        int height =
++                BottomBarUtils.getBottomBarHeight(
++                        mActivity, mToolbarPositionSupplier.get() == ControlsPosition.BOTTOM);
++        if (navigationHost != null) {
++            FrameLayout slot = bottomAppBarContainer.findViewById(R.id.bottom_container_slot);
++            assert slot != null;
++            var navigation = new ArcPhoneNavigation(slot, mBottomSheetController, navigationHost);
++            mArcPhoneNavigation = navigation;
++            height = ArcPhoneNavigation.getReservedHeight(mActivity);
++            navigation.setBrowsingLayout(mLayoutManager.isLayoutVisible(LayoutType.BROWSING));
++            navigation.setOmniboxFocused(isUrlBarFocused());
++            bottomBarContainerOneshotSupplier.set(navigation);
++            if (mBottomBarHostManager != null) {
++                mBottomBarHostManager.registerBottomBar(
++                        navigation.getBottomBar(), navigation::attachBottomBarView);
++            }
++            mOverridableTabCount.getObservable().addSyncObserver(mArcPhoneTabCountObserver);
++            mWindowAndroid
++                    .getKeyboardDelegate()
++                    .addKeyboardVisibilityListener(mArcPhoneKeyboardListener);
++        } else {
++            BottomBarContainerCoordinator bottomBarContainerCoordinator =
++                    new BottomBarContainerCoordinator(
++                            (ViewGroup) bottomAppBarContainer,
++                            mBottomControlsStacker::requestLayerUpdate,
++                            assumeNonNull(mActionRegistry),
++                            mCurrentTabSupplier,
++                            mAppThemeColorProvider,
++                            mHomepageEnabledSupplier,
++                            mProfileSupplier,
++                            mOmniboxFocusStateSupplier,
++                            mAppMenuCoordinatorSupplier,
++                            mLayoutManager,
++                            mToolbarPositionSupplier,
++                            mBrowserControlsSizer,
++                            mScrimManager,
++                            mControlContainer);
++            bottomBarContainerOneshotSupplier.set(bottomBarContainerCoordinator);
++
++            if (mBottomBarHostManager != null) {
++                mBottomBarHostManager.registerBottomBar(
++                        bottomBarContainerCoordinator.getBottomBar(),
++                        bottomBarContainerCoordinator::attachBottomBarView);
++            }
+         }
+
+         var bottomAppBarCoordinator =
+@@ -2708,9 +2751,7 @@
+                         mActivityTabProvider.asObservable(),
+                         (ScrollingBottomViewResourceFrameLayout) bottomAppBarContainer,
+                         LayerType.BOTTOM_APP_BAR,
+-                        BottomBarUtils.getBottomBarHeight(
+-                                mActivity,
+-                                mToolbarPositionSupplier.get() == ControlsPosition.BOTTOM),
++                        height,
+                         bottomBarContainerOneshotSupplier,
+                         mTabObscuringHandler,
+                         mLayoutManager.getOverlayPanelManager().getPanelStateSupplier(),
+@@ -2723,6 +2764,19 @@
+             bottomAppBarCoordinator.initializeWithNative();
+         }
+         mBottomAppBarCoordinatorSupplier.set(bottomAppBarCoordinator);
++        if (mLayoutStateProvider != null) {
++            bottomAppBarCoordinator.setLayoutStateProvider(mLayoutStateProvider);
++        }
++    }
++
++    private void onArcPhoneKeyboardObscuringChanged(boolean obscuring) {
++        mArcPhoneKeyboardObscuring = obscuring;
++        if (mArcPhoneNavigation != null) mArcPhoneNavigation.setKeyboardObscuring(obscuring);
++        bindPullReveal(obscuring ? null : mActivityTabProvider.get());
++    }
++
++    private void refreshArcPhoneNavigation() {
++        if (mArcPhoneNavigation != null) mArcPhoneNavigation.refresh();
+     }
+
+     /**
+@@ -3086,6 +3140,7 @@
+                                 && tab.getWebContents() != null
+                                 && !mIsTablet
+                                 && !mPullRevealFullscreen
++                                && !mArcPhoneKeyboardObscuring
+                                 && !mIsDestroyed
+                         ? SwipeRefreshHandler.from(tab)
+                         : null;
+@@ -3095,9 +3150,10 @@
+         var controls = mControlsVisibilityDelegate;
+         if (next != null && controls != null) {
+             next.setPullReveal(
+-                    () -> mBrowserControlsSizer.getControlsPosition() == ControlsPosition.TOP
+-                            && mBrowserControlsSizer.getTopControlOffset() < 0
+-                            && !isUrlBarFocused(),
++                    () ->
++                            mBrowserControlsSizer.getControlsPosition() == ControlsPosition.TOP
++                                    && mBrowserControlsSizer.getTopControlOffset() < 0
++                                    && !isUrlBarFocused(),
+                     controls::showControlsTransient);
+         }
+     }
+@@ -3177,6 +3233,13 @@
+         }
+
+         BottomControlsCoordinator bottomAppBarCoordinator = mBottomAppBarCoordinatorSupplier.get();
++        if (mArcPhoneNavigation != null) {
++            mWindowAndroid
++                    .getKeyboardDelegate()
++                    .removeKeyboardVisibilityListener(mArcPhoneKeyboardListener);
++            mOverridableTabCount.getObservable().removeObserver(mArcPhoneTabCountObserver);
++            mArcPhoneNavigation = null;
++        }
+         if (bottomAppBarCoordinator != null) {
+             bottomAppBarCoordinator.destroy();
+             mBottomAppBarCoordinatorSupplier = null;
+@@ -3395,6 +3458,7 @@
+     @Override
+     public void onUrlFocusChange(boolean hasFocus) {
+         bindPullReveal(hasFocus ? null : mActivityTabProvider.get());
++        if (mArcPhoneNavigation != null) mArcPhoneNavigation.setOmniboxFocused(hasFocus);
+         // Detect and report Omnibox sessions originating from CCT.
+         // This is important to reduce CCT ActivityType bleeding into Chrome Browser.
+         if (UmaActivityObserver.getCurrentActivityType() == ActivityType.CUSTOM_TAB) {

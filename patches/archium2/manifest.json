@@ -31,6 +31,66 @@
       },
       "patch": "10-mobile-controls.patch",
       "sha256": "0b315b45cbce72555579e22f4548d30955f04fc9a84c70a2f16eb307f6770602"
+    },
+    {
+      "files": {
+        "chrome/android/chrome_java_resources.gni": {
+          "after": "c9e5faf77f0677906d7ed625a0438600f785f71aa431c999f7bf1aa4578f4db7",
+          "before": "2de3c90f3d8630e5b87cbf4c7060c4741c172f58b1435b8336c361ccf00920fd"
+        },
+        "chrome/android/chrome_java_sources.gni": {
+          "after": "538f02d9b3db5f6b153665f793bab979ef968bbfc3e610d7ae775b8c92d33f9c",
+          "before": "58934fc844b0b5d981a061d84b7e6bfd20c444662faddce0abc20965ed11f37a"
+        },
+        "chrome/android/java/res/values/archium_phone_navigation_strings.xml": {
+          "after": "489ec73d2374afeaf2ef82b87e826298cf455db7fec6b19a400796fc78ff8f9f",
+          "before": null
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java": {
+          "after": "547ed879e59ccb5c2618c32622534ffbb3e2f1e759ad3dc4193fb8c994e2756f",
+          "before": null
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhonePalette.java": {
+          "after": "e4cbec75ab22756af5e2a51a5e6a615679fa8efe20b63a47e9c8010e79826cfe",
+          "before": null
+        }
+      },
+      "patch": "20-mobile-bottom-navigation.patch",
+      "requires": [
+        "10-mobile-controls.patch"
+      ],
+      "sha256": "0220fa25eff716f4c709a7b7a5e677417f5c6e6c28909ff2757500e6f227625d"
+    },
+    {
+      "files": {
+        "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java": {
+          "after": "a87319b26500a449e9a4a5ce8804c33cbd8f9dba7d6fccf74d9f46df136d195e",
+          "before": "f0ef3df4d63fff6094d4881ad5db3da4f7686f8d4f4048e6b3c189293f32d758"
+        }
+      },
+      "patch": "30-browser-controls-integration.patch",
+      "requires": [
+        "10-mobile-controls.patch",
+        "20-mobile-bottom-navigation.patch"
+      ],
+      "sha256": "75f7ccdf296da128a14c368b28590e42c43113c57a75850347d967e2f3156e3a"
+    },
+    {
+      "files": {
+        "chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java": {
+          "after": "4d6f8497f2f4569ff45b66cd67d2914bbca73f94e3bd630f44aec6d4d5eba130",
+          "before": "a5d5dd4cc43e0263f54e309bcb86cb22e8e83a73e76fa49912ec2db4a36ca2c9"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java": {
+          "after": "7d4348b2e50804ef414db9951a902f7b8fc70acfa1ad044fecbcf36c6c430da9",
+          "before": "dce012586f0dbe748ba9efe0ff682d9ab08683f89e0e4958c328755bb42d9233"
+        }
+      },
+      "patch": "40-root-coordination.patch",
+      "requires": [
+        "30-browser-controls-integration.patch"
+      ],
+      "sha256": "7e4b5b1422165ace8b8cb17bbfc161f49a98591a0115def4965fda6b883b866f"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

@@ -28,8 +28,33 @@ def bytes_at(root, name):
     return path.read_bytes() if path.is_file() else None
 
 
-def generate(manifest, source, modified):
+def upstream_files(manifest):
+    files = {}
     for module in manifest["modules"]:
+        for name, hashes in module["files"].items():
+            path = Path(name)
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError(f"Unsafe path: {name}")
+            files.setdefault(name, hashes["before"])
+    return files
+
+
+def generate(manifest, source, modified, selected=None):
+    modules = manifest["modules"]
+    if selected is None:
+        if len(upstream_files(manifest)) != sum(len(m["files"]) for m in modules):
+            raise ValueError("Select --module when patches share source paths")
+    else:
+        names = [module["patch"] for module in modules]
+        if selected not in names:
+            raise ValueError(f"Unknown module: {selected}")
+        index = names.index(selected)
+        if index:
+            predecessor = {"modules": modules[:index]}
+            checked_patches(predecessor, source, output=source)
+        modules = [modules[index]]
+
+    for module in modules:
         sections = []
         for name in sorted(module["files"]):
             before = bytes_at(source, name)
@@ -59,55 +84,66 @@ def generate(manifest, source, modified):
 
 def fetch_preimages(manifest, source):
     base = f"https://raw.githubusercontent.com/chromium/chromium/{manifest['revision']}/"
-    for module in manifest["modules"]:
-        for name, hashes in module["files"].items():
-            path = Path(name)
-            if path.is_absolute() or ".." in path.parts:
-                raise ValueError(f"Unsafe path: {name}")
-            try:
-                with urlopen(base + name, timeout=30) as response:
-                    data = response.read()
-            except HTTPError as error:
-                if error.code == 404 and hashes["before"] is None:
-                    continue
-                raise
-            if digest(data) != hashes["before"]:
-                raise ValueError(f"Unexpected upstream source: {name}")
-            destination = source / path
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(data)
+    for name, expected in upstream_files(manifest).items():
+        try:
+            with urlopen(base + name, timeout=30) as response:
+                data = response.read()
+        except HTTPError as error:
+            if error.code == 404 and expected is None:
+                continue
+            raise
+        if digest(data) != expected:
+            raise ValueError(f"Unexpected upstream source: {name}")
+        destination = source / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
 
 
-def checked_patches(manifest, source, *, java_probe=False):
-    names = set()
-    combined = b""
+def checked_patches(manifest, source, *, java_probe=False, output=None):
+    originals = upstream_files(manifest)
+    staged = set()
+    patches = []
     with tempfile.TemporaryDirectory(prefix="archium2-patch-check-") as directory:
         scratch = Path(directory).resolve()
+        for name in originals:
+            before = bytes_at(source, name)
+            if before is not None:
+                fixture = scratch / name
+                fixture.parent.mkdir(parents=True, exist_ok=True)
+                fixture.write_bytes(before)
+
         for module in manifest["modules"]:
-            data = (PATCHES / module["patch"]).read_bytes()
+            patch = module["patch"]
+            if Path(patch).name != patch or patch in staged:
+                raise ValueError(f"Unsafe or duplicate module: {patch}")
+            if not set(module.get("requires", [])).issubset(staged):
+                raise ValueError(f"{patch}: unsatisfied dependencies")
+            data = (PATCHES / patch).read_bytes()
             if digest(data) != module["sha256"]:
-                raise ValueError(f"Unexpected patch bytes: {module['patch']}")
+                raise ValueError(f"Unexpected patch bytes: {patch}")
+
+            stats = subprocess.check_output(
+                ["git", "apply", "--numstat", "-z", "-"], cwd=scratch, input=data
+            )
+            records = [entry.split(b"\t", 2) for entry in stats.rstrip(b"\0").split(b"\0")]
+            if (
+                any(len(record) != 3 for record in records)
+                or [record[2].decode() for record in records] != sorted(module["files"])
+            ):
+                raise ValueError(f"{patch}: applied paths differ from manifest")
+
             for name, hashes in module["files"].items():
-                path = Path(name)
-                if path.is_absolute() or ".." in path.parts or name in names:
-                    raise ValueError(f"Unsafe or duplicate path: {name}")
-                names.add(name)
-                before = bytes_at(source, name)
+                before = bytes_at(scratch, name)
                 if (digest(before) if before is not None else None) != hashes["before"]:
-                    raise ValueError(f"Unexpected preimage: {name}")
-                if before is not None:
-                    fixture = scratch / name
-                    fixture.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(source / name, fixture)
-            combined += data
-        subprocess.run(["git", "apply", "-"], cwd=scratch, input=combined, check=True)
-        actual = {p.relative_to(scratch).as_posix() for p in scratch.rglob("*") if p.is_file()}
-        if actual != names:
-            raise ValueError("Applied paths differ from manifest")
-        for module in manifest["modules"]:
+                    raise ValueError(f"{patch}: Unexpected preimage: {name}")
+
+            subprocess.run(["git", "apply", "-"], cwd=scratch, input=data, check=True)
             for name, hashes in module["files"].items():
                 if digest((scratch / name).read_bytes()) != hashes["after"]:
-                    raise ValueError(f"Unexpected output: {name}")
+                    raise ValueError(f"{patch}: Unexpected output: {name}")
+            staged.add(patch)
+            patches.append(data)
+
         if java_probe:
             implementation = next(scratch.rglob("ArcPhonePullReveal.java"))
             probe = ROOT / "tests/java/archium2/ArcPhonePullRevealProbe.java"
@@ -117,19 +153,27 @@ def checked_patches(manifest, source, *, java_probe=False):
                 check=True,
             )
             print("M159_PULL_REVEAL_JAVA_PROBE=PASS")
-    print(f"M159_MOBILE_PATCH_CHECK=PASS modules={len(manifest['modules'])} files={len(names)}")
-    return combined
+        if output is not None:
+            for name in originals:
+                destination = output / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(scratch / name, destination)
+    print(f"M159_MOBILE_PATCH_CHECK=PASS modules={len(patches)} files={len(originals)}")
+    return b"".join(patches)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, nargs="?")
     parser.add_argument("--java-probe", action="store_true")
+    parser.add_argument("--module", help="Regenerate one module against its verified predecessors")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--regenerate-from", type=Path)
     mode.add_argument("--apply", action="store_true")
     mode.add_argument("--fetch", action="store_true")
     args = parser.parse_args()
+    if args.module and not args.regenerate_from:
+        parser.error("--module requires --regenerate-from")
     manifest_file = PATCHES / "manifest.json"
     manifest = json.loads(manifest_file.read_text())
     lock = json.loads((ROOT / "config/archium2-upstream.json").read_text())
@@ -147,7 +191,15 @@ def main():
         parser.error("source is required unless --fetch is used")
     source = args.source.resolve()
     if args.regenerate_from:
-        generate(manifest, source, args.regenerate_from.resolve())
+        with tempfile.TemporaryDirectory(prefix="archium2-regenerate-") as directory:
+            scratch = Path(directory).resolve()
+            for name in upstream_files(manifest):
+                before = bytes_at(source, name)
+                if before is not None:
+                    destination = scratch / name
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(before)
+            generate(manifest, scratch, args.regenerate_from.resolve(), args.module)
         manifest_file.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     patch = checked_patches(manifest, source, java_probe=args.java_probe)
     if args.apply:

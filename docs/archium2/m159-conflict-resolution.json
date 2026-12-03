@@ -59,8 +59,9 @@
     "chromium_159_sha256": "a5d5dd4cc43e0263f54e309bcb86cb22e8e83a73e76fa49912ec2db4a36ca2c9",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java:1526\nerror: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java: patch does not apply",
     "category": "B",
-    "decision": "REFINE",
-    "reason_for_decision": "Activity mixes phone menu actions and desktop key routing. Restore only phone actions after native lifecycle validation."
+    "decision": "PORT",
+    "reason_for_decision": "Expone las acciones R5 mediante los modelos, controlador de comandos y zoom de M159. Verificar las acciones en Android.",
+    "android_qa": "NOT RUN"
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java",
@@ -77,8 +78,9 @@
     "chromium_159_sha256": "43c6884d826270beccfce31fd551e1649b6db2901d59a1125bfe44cdcaf58b9d",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java:31\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Backdrop readback JNI hooks are coupled to Frost. Preserve M159 native compositor; defer a capability-budgeted blur implementation."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "La capa inferior usa el resource manager y el scene layer nativos. Frost queda fuera de R1.2.",
+    "android_qa": "NOT RUN"
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java",
@@ -86,8 +88,9 @@
     "chromium_159_sha256": "784f3006a24f04dec04a1f2d9d82af368db062e64c0d7abf0e86288cc8834f69",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java:833\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "A mixed owner for split surface, touch and obscured viewport. The candidate uses upstream compositor and avoids these overrides. Validate phone viewport and insets."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Aplica las alturas y offsets de BrowserControlsManager al viewport móvil.",
+    "android_qa": "NOT RUN"
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java",
@@ -113,8 +116,8 @@
     "chromium_159_sha256": "f3a7fcb14a04ccc1fb6cf1dfb48964e483062f0e048dd052a21ba52e712283f7",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java: patch does not apply",
     "category": "E",
-    "decision": "BLOCKED",
-    "reason_for_decision": "Late-result consent guard overlaps upstream pending-request handling. Audit delegate lifecycle before bringing back unbranded screen sharing."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Conserva un prompt pendiente por ventana y cancela al destruir la Activity excepto durante recreación. Consentimiento en dispositivo pendiente."
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java",
@@ -122,8 +125,8 @@
     "chromium_159_sha256": "af56c6cb292fb8531115d437141aa37c671e898c37c2a709947ee69bd752bb1c",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java: patch does not apply",
     "category": "E",
-    "decision": "BLOCKED",
-    "reason_for_decision": "External Android MediaProjection picker fallback is not equivalent to upstream unbranded cancellation. Verify permissions and requester constraints separately."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Conserva la verificación de consentimiento, solicitante vigente y filtro de pestaña. Cancela cuando ServiceLoader no suministra un proveedor."
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java",
@@ -131,8 +134,8 @@
     "chromium_159_sha256": "320955f8d854079cab23ec95df85ccef2dff24e955cbc666b250443e4d3e5127",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java: patch does not apply",
     "category": "E",
-    "decision": "BLOCKED",
-    "reason_for_decision": "Native lifetime checks overlap upstream MediaCapturePickerBridge changes. Validate cancellation, tab destruction and late callbacks."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Ignora resultados cuando se destruyó la solicitud nativa, incluida la destrucción de WebContents."
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java",
@@ -149,8 +152,9 @@
     "chromium_159_sha256": "dce012586f0dbe748ba9efe0ff682d9ab08683f89e0e4958c328755bb42d9233",
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java:883\nerror: chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Mixed desktop side UI and legacy header ownership. Keep root coordinator native for the controls candidate; phone navigation host and Android QA remain pending."
+    "decision": "PORT",
+    "reason_for_decision": "Inyecta el host de navegación en la inicialización existente de controles inferiores para teléfonos.",
+    "android_qa": "NOT RUN"
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java",
@@ -159,7 +163,8 @@
     "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java:143\nerror: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java: patch does not apply",
     "category": "A",
     "decision": "PORT",
-    "reason_for_decision": "Rebased lifecycle and focus callbacks onto M159. Binds native visibility delegate and keeps compositor offsets under Chromium ownership."
+    "reason_for_decision": "Instala el delegado dentro de BOTTOM_APP_BAR. Coordina pestaña, diseño, foco, IME y fullscreen con el mecanismo de controles y el gesto de R1.1.",
+    "android_qa": "NOT RUN"
   },
   {
     "path": "chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java",
@@ -338,8 +343,9 @@
     "chromium_159_sha256": "dabf09e55a1c52d6be7238593e7f26118498d9ac18a456711c31cf7d3bc2bf11",
     "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java:101\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Override intercepts touch based on floating toolbar area. Native touch routing is retained until bounded Frost geometry is tested."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "La vista superior mantiene el despacho táctil M159. El delegado inferior recibe entrada dentro de su fila.",
+    "android_qa": "NOT RUN"
   },
   {
     "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java",
@@ -419,8 +425,9 @@
     "chromium_159_sha256": "e690e0d417152629ea4de7f9ab75989a93818deadf34e89062d25f8485410130",
     "reason": "error: patch failed: ui/android/java/src/org/chromium/ui/insets/InsetObserver.java:634\nerror: ui/android/java/src/org/chromium/ui/insets/InsetObserver.java: patch does not apply",
     "category": "A",
-    "decision": "REFINE",
-    "reason_for_decision": "Custom top safe area publishing is coupled to legacy overlay. Keep upstream inset observer and compare IME, rotation and multiwindow in QA."
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Mantiene el reparto de insets de Chromium. El delegado lee los laterales para mantener los botones dentro del área segura.",
+    "android_qa": "NOT RUN"
   },
   {
     "path": "ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java",
@@ -430,5 +437,37 @@
     "category": "A",
     "decision": "REFINE",
     "reason_for_decision": "Custom icon contrast backing follows the Frost overlay. Preserve native M159 system-bar behavior until visual work."
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java",
+    "chromium_159_sha256": "c1cba669fda8697ea367e83ad111e06c50fc3a20add1a3be39f307d8c2a69c1d",
+    "category": "A",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Recibe altura y offsets del stack de controles.",
+    "android_qa": "NOT RUN"
+  },
+  {
+    "path": "chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java",
+    "chromium_159_sha256": "b3a3da86a4520140d52f9e1cbd4d09d17c9ee6e165a61f7d680a04dc785f4efc",
+    "category": "A",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Calcula la altura y orden de BOTTOM_APP_BAR junto a las otras capas de Chromium.",
+    "android_qa": "NOT RUN"
+  },
+  {
+    "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java",
+    "chromium_159_sha256": "50eb7cabf26f4e437ad972f75c19f6103d27bee0aaa6fc22280372113ddd8263",
+    "category": "A",
+    "decision": "UPSTREAM",
+    "reason_for_decision": "Posee la capa de compositor, la altura de la fila y la destrucción del delegado.",
+    "android_qa": "NOT RUN"
+  },
+  {
+    "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerDelegate.java",
+    "chromium_159_sha256": "23523076bfd406e8582808ca0950c2b68d19ededba132e1882121bcec549db89",
+    "category": "E",
+    "decision": "BLOCKED",
+    "reason_for_decision": "La interfaz se incluye en enable_screen_capture. Falta verificar un proveedor ServiceLoader para la variante pública y probar consentimiento, cancelación y destrucción de WebContents.",
+    "android_qa": "NOT RUN"
   }
 ]
