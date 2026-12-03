@@ -7,6 +7,7 @@ This is deliberately a binary overlay outside the UTF-8-only Chromium patch.
 """
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -276,20 +277,20 @@ def safe_target(checkout, relative):
     return target
 
 
-def overlay(checkout, *, check=False, verify=False):
+def overlay(checkout, *, check=False, verify=False, revision=REVISION):
     checkout = Path(checkout).resolve()
     def git(*args):
         return subprocess.check_output(["git", "-C", str(checkout), *args],
                                        stderr=subprocess.STDOUT)
     if Path(os.fsdecode(git("rev-parse", "--show-toplevel")).strip()).resolve() != checkout:
         raise ValueError("Not a Chromium checkout root")
-    if git("rev-parse", "HEAD").decode().strip() != REVISION:
+    if git("rev-parse", "HEAD").decode().strip() != revision:
         raise ValueError("Launcher overlay requires pinned Chromium revision")
     resources = expected_resources()
     previous = {}
     for relative, desired in resources.items():
         path = safe_target(checkout, relative)
-        original = git("show", REVISION + ":" + relative)
+        original = git("show", revision + ":" + relative)
         actual = path.read_bytes()
         if actual not in (original, desired):
             raise ValueError("Unrecognized checkout resource; preserving it: " + relative)
@@ -318,7 +319,7 @@ def overlay(checkout, *, check=False, verify=False):
             for relative in reversed(changed):
                 (checkout / relative).write_bytes(previous[relative])
             raise
-        overlay(checkout, verify=True)
+        overlay(checkout, verify=True, revision=revision)
     print("ARCHIUM_PORTAL_RESOURCES=" + ("VERIFIED" if verify else "PREFLIGHT" if check else "INSTALLED")
           + f" paths={len(resources)}")
 
@@ -326,11 +327,16 @@ def overlay(checkout, *, check=False, verify=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
+    parser.add_argument("--archium2", action="store_true",
+                        help="Use the pinned Archium 2 Chromium revision")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--verify", action="store_true")
     args = parser.parse_args()
-    overlay(args.checkout, check=args.check, verify=args.verify)
+    revision = REVISION
+    if args.archium2:
+        revision = json.loads((ROOT / "config/archium2-upstream.json").read_text())["revision"]
+    overlay(args.checkout, check=args.check, verify=args.verify, revision=revision)
 
 
 if __name__ == "__main__":

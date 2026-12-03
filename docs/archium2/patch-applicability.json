@@ -1,0 +1,1746 @@
+{
+  "target": {
+    "version": "159.0.8154.58",
+    "revision": "dddaafb376caed960222ec039fe068737c3bb2db",
+    "platform": "Android",
+    "channel": "Stable"
+  },
+  "baseline": "cfd94726b7b5fb48aedcc32662f2f3fbdbadec35",
+  "counts": {
+    "PASS": 199,
+    "FAIL": 48,
+    "BLOCKED": 0
+  },
+  "whole_patch": null,
+  "files": [
+    {
+      "path": "chrome/android/aapt2.config",
+      "chromium_157_sha256": "bef6fb84d20ee92cca00731a4a1dfbd33f50c5c5777430028699b2ab40f6c572",
+      "chromium_159_sha256": "bef6fb84d20ee92cca00731a4a1dfbd33f50c5c5777430028699b2ab40f6c572",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/chrome_java_resources.gni",
+      "chromium_157_sha256": "850858efadb5d9d107ed0088b0c5c185149c2e011806ab11087c77af3d9ae217",
+      "chromium_159_sha256": "2de3c90f3d8630e5b87cbf4c7060c4741c172f58b1435b8336c361ccf00920fd",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/chrome_java_sources.gni",
+      "chromium_157_sha256": "30ef96fa909faf5f8409bf35e5cd6e81ec9499301f63c27d3824c0760d9e55bd",
+      "chromium_159_sha256": "7b79e11cae958dfc22cf7113cd622621039cc02383e25aa97fdc297d18c031f0",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/res/values/dimens.xml",
+      "chromium_157_sha256": "fd109acbf1628e2f86777604a0c38b15e755702cc75e368c658493e995c3fbe1",
+      "chromium_159_sha256": "36f581b82b1776bbbd18a32738e7ad95b6f33c4327caec9df0e2babbf9007b22",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/NestedLayoutDelegate.java",
+      "chromium_157_sha256": "49309597ea2ada9e262c8373cee1d50312e570f003b4cdea77b94b093563c099",
+      "chromium_159_sha256": "3d11f0dd10d905c833a201070fd0917f31353c11c67e27577638d726bf4a3cf2",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/NestedLayoutDelegate.java:76\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/NestedLayoutDelegate.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java",
+      "chromium_157_sha256": "299dd8840ab9504fbd0f188722c11ac2ac9aaf256647f23b92cf4c2f8e84d5d3",
+      "chromium_159_sha256": "0eadd525eb1cfedcaa7162459f95dd0df1d472d61e24d1efafbfb2250b5a9016",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java:375\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabProperties.java",
+      "chromium_157_sha256": "6a4fc1e3141363155fa842dad478baf08aa9aa77529bff104f33e7b19deea665",
+      "chromium_159_sha256": "6a4fc1e3141363155fa842dad478baf08aa9aa77529bff104f33e7b19deea665",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java",
+      "chromium_157_sha256": "e3b1f579ed0ebbdc1ed3d091a1d8786c7c02e77d0d5f21ccf8f9a5e6bf7f6fd9",
+      "chromium_159_sha256": "1f03d737ce231bf557cc829b6b30e0ca2bb5fcea6f139c8d37cff20812f874fa",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java:239\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinderUnitTest.java",
+      "chromium_157_sha256": "206a5cbdc4949c720fc461b1eb7464c2ecc55e4075ecf85b295daf327fc19b97",
+      "chromium_159_sha256": "3d557720daf11a42a4478918039a38c0c81d19dbebb5435bdfe8c8906cb61693",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalPinnedTabListRecyclerView.java",
+      "chromium_157_sha256": "1417aafa80e31f7c6dc3acfc41cf3899b265e8467e7725bace19019de2a79d03",
+      "chromium_159_sha256": "1417aafa80e31f7c6dc3acfc41cf3899b265e8467e7725bace19019de2a79d03",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalPinnedTabListRecyclerViewUnitTest.java",
+      "chromium_157_sha256": "b9bdb7b3bb15749d565c7e5408625beb42a85f64b005215d52cc569d908d5740",
+      "chromium_159_sha256": "b1378045003523d55d217ab2ff41c097cdf8afdaa2664157fcfb63ff323e2b22",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListCoordinator.java",
+      "chromium_157_sha256": "6c6278d6b6457916985cdd1340a0097299100e730a1079a3a8f7f338f4a2ebe1",
+      "chromium_159_sha256": "b1f78b3fcdcd7b90c37aa656e2d5ae4081fa3248b1dbc43869e71f341f730a54",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListCoordinator.java:131\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListCoordinator.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListCoordinatorUnitTest.java",
+      "chromium_157_sha256": "2f0ff3fc403d3d1519b9b295e8340e267ea50c9acf20c4743723e2dd558f9a29",
+      "chromium_159_sha256": "5a3b09f81ce164829b26b047f632602ab68b31074b51b5c0a61250cad9ad2228",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListItemTouchHelperCallback.java",
+      "chromium_157_sha256": "4ee697feaa3a495ded9dfd2b1398d0af23f5cd5f49eaee9ef6e65b521c28fd53",
+      "chromium_159_sha256": "3566451f24c657ad8274de50c6ede744cacfeb01e5ae8660a94c04d61d8babb2",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListItemTouchHelperCallback.java:495\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListItemTouchHelperCallback.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabListViewBinder.java",
+      "chromium_157_sha256": "1a27410bc0400f7cdd8b23c6724461fe06e1b6701333999a1b784f31359d982a",
+      "chromium_159_sha256": "5692a865618cfa258efc5b860ef39f2d7105ebd1152db6043f9fbaa7af00b220",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabRailLayout.java",
+      "chromium_157_sha256": "e4200ed0f1c4aecb23c640d8975829400e48cbb75c45b76cef71e80a9c7e2889",
+      "chromium_159_sha256": "a1698762dd70bd978623ced3ba73d49b4eca4e994f57fe8b3c06ed01d3af7c86",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabRailLayout.java:282\nerror: chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabRailLayout.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabsSideUiCoordinator.java",
+      "chromium_157_sha256": "56bb984af792e7aba16224cb1093a0504dd86f1fca129ba27dbb523253d38349",
+      "chromium_159_sha256": "d64769edd51c4e37d071d8d5f6e102e08c1d9f3f571b559a8b8d95d0947f21b8",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/VerticalTabsSideUiCoordinatorUnitTest.java",
+      "chromium_157_sha256": "50d9db0193c0cb4582e5e0c2cd141108e79fd77bc6f17016eca7f97f14fa0a23",
+      "chromium_159_sha256": "c985b7d1777d63d1856bb72dd631f7cc0fcdca9c62c032c5b3d0f5de493c48b0",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/AndroidManifest.xml",
+      "chromium_157_sha256": "8a7a55bd29b314f673b4549e6098404916eb4628224c4286e82785f16a17628f",
+      "chromium_159_sha256": "cb4e43f8ac5f258f1f615c636998263939dd30131574cb7dfce0c1b3f631a0ed",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/res_chromium_base/values/channel_constants.xml",
+      "chromium_157_sha256": "bfbe36ebd7f5a4737cf059abd48c0a4df0b84b4dd277350fb55e4b925561beb6",
+      "chromium_159_sha256": "bfbe36ebd7f5a4737cf059abd48c0a4df0b84b4dd277350fb55e4b925561beb6",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java",
+      "chromium_157_sha256": "00a376101c2b0ace0c3bfb290f4708f12de8ad3e22035b547bb13c1af1042f4e",
+      "chromium_159_sha256": "a5d5dd4cc43e0263f54e309bcb86cb22e8e83a73e76fa49912ec2db4a36ca2c9",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java:1526\nerror: chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java",
+      "chromium_157_sha256": "479f0b00e1ca0baa859bc40c528132b942b20aae99b3cd19050a58a4a041f912",
+      "chromium_159_sha256": "b090c77043f7ffd02521069f4db47247ed99849a394e3d2ea027932064fbe900",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkEditActivity.java",
+      "chromium_157_sha256": "4a58058a216ece1c2103e4610d211eaa548831de7fecb7a22843578cb30d73ca",
+      "chromium_159_sha256": "75b96efca1da40cc71759898e81fa7c33f88bc0af0cde5cd1fc980109593d835",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java",
+      "chromium_157_sha256": "d94c743bb2533d4220ddf3cf7f587d3f0cb624c484f2067ca8707c5c6beeef04",
+      "chromium_159_sha256": "6f8160415cb0169287297d97bdc048b5ca093a7f456472171c5b1127f76e5413",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java:72\nerror: chrome/android/java/src/org/chromium/chrome/browser/app/bookmarks/BookmarkFolderPickerActivity.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java",
+      "chromium_157_sha256": "ee334b77364957bfcd93b4ce659705867efdc0cad61151792a7b2b97dd9e9fca",
+      "chromium_159_sha256": "d38c32530b2fe891d759f29fa84eece838e01ff78b6fe3f3af8c93507f3d17a6",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java",
+      "chromium_157_sha256": "cf73c4f603c6cc236d2055fa3faf98e2ef8c7e5b4e1512dd74f40756ce030606",
+      "chromium_159_sha256": "43c6884d826270beccfce31fd551e1649b6db2901d59a1125bfe44cdcaf58b9d",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java:31\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java",
+      "chromium_157_sha256": "d97a75b795091ef8d4535c758d42ecd43d9a989049c26cc3502ec11747e6dac4",
+      "chromium_159_sha256": "784f3006a24f04dec04a1f2d9d82af368db062e64c0d7abf0e86288cc8834f69",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java:833\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java",
+      "chromium_157_sha256": "2e1c9a108eb9192ae389f1eda36cb7a7eade6a7a3a302fa86972e545ff0e7433",
+      "chromium_159_sha256": "9fa277f984e0f486ef21430f50122d89d3d76027b73b6ca9db9c5fec7313ca8a",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java:374\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java",
+      "chromium_157_sha256": "7a07dec781ba5dccb4f6a1ff7a13b0ee830e19715ed0cd93d7661b8daae7450b",
+      "chromium_159_sha256": "5dd8a6f16b5edefb5f8e0f40b65c2589556e81878fe030930cc5f15c05a735aa",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java:712\nerror: chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/compositor/scene_layer/StaticTabSceneLayer.java",
+      "chromium_157_sha256": "50ce6f74ea2bcea895060f31b365bf05bd2ecc287ab67257e6eadb47b68e62fa",
+      "chromium_159_sha256": "50ce6f74ea2bcea895060f31b365bf05bd2ecc287ab67257e6eadb47b68e62fa",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java",
+      "chromium_157_sha256": "d7afaec7438efe8582c7fd05a1c75cc8d896ee40ad483024bf4c5bc400820e68",
+      "chromium_159_sha256": "89c1a4c08cf5c5c3a2479505acde7c98ce4d2ddb82bd795d488911d8fa7a73d8",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java",
+      "chromium_157_sha256": "7a0573e437a25a531dda929e9fbf8d96f24d8dccad166ef09909ba2e10e23a3a",
+      "chromium_159_sha256": "c1cba669fda8697ea367e83ad111e06c50fc3a20add1a3be39f307d8c2a69c1d",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java",
+      "chromium_157_sha256": "9153b2a68ef9b373a70fd80f389fc0ff25a7c175f3611a833e787b11df472d5a",
+      "chromium_159_sha256": "f3a7fcb14a04ccc1fb6cf1dfb48964e483062f0e048dd052a21ba52e712283f7",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerHeadlessFragment.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java",
+      "chromium_157_sha256": "1604f47da66133186d2b3a5b6a5130bde23a1635153ed0fb023486a7a1d76978",
+      "chromium_159_sha256": "af56c6cb292fb8531115d437141aa37c671e898c37c2a709947ee69bd752bb1c",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerInvoker.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManager.java",
+      "chromium_157_sha256": "57f7d1e3b427ce966de21b2889f330ede3c40e8ad6c6fceb233f99a2e0405071",
+      "chromium_159_sha256": "badd6a48e2cae83afac4b47338b860bb767211c1d4e6fd8d30cc08bd0911d755",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java",
+      "chromium_157_sha256": "39df48caad1282a78eb37d771b80469d7802cb20abf4f1e105d736d35819d2c8",
+      "chromium_159_sha256": "320955f8d854079cab23ec95df85ccef2dff24e955cbc666b250443e4d3e5127",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java:84\nerror: chrome/android/java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java",
+      "chromium_157_sha256": "db48f93621edbe71342ef7b803b17a844c0972598557e2d60e0fca6797310627",
+      "chromium_159_sha256": "c2fbf4da54900990c841349c07e66a636ce478893c7dc30d8f590e25af3bddcc",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java",
+      "chromium_157_sha256": "b0875738519be1f5f9e301f6e676919aa027738174087d353c901525ff352348",
+      "chromium_159_sha256": "1a7877a6295eff489bdc3103f8a4a0614ce249210e5817e6b667a7e829a6f427",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java:36\nerror: chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/tab/TabWebContentsDelegateAndroidImpl.java",
+      "chromium_157_sha256": "c2c49994544fe08b30a751b8930567d68a84560703d91c87e4a401d61f142c92",
+      "chromium_159_sha256": "477ea644e9e7ddb99a6c2265d30841b1a0c40ebd2cf50fdfd7b5f8cb39f132ba",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java",
+      "chromium_157_sha256": "df443b67fcd9ef61433f21dc19b1147478f3312c822d881a5b5a486bea6bea2d",
+      "chromium_159_sha256": "dce012586f0dbe748ba9efe0ff682d9ab08683f89e0e4958c328755bb42d9233",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java:883\nerror: chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java",
+      "chromium_157_sha256": "e3bac8038982a4233e23128e6c183fbcbd9e15c425cd43d88f61d99a00f91a1a",
+      "chromium_159_sha256": "a62469bece0541498e3408ff9d3144c3a932dc311d42b670e2ac99423e80d45a",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java:143\nerror: chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java",
+      "chromium_157_sha256": "58a3c85d3ba516542066309e53f31a600cf3e1a2b50adef9691c7bf3c95453fc",
+      "chromium_159_sha256": "f7c4ecff260af3df9822f56bf9dcf8f1a4fa2c59fc6c417efb22dfda9d874620",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java:496\nerror: chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/junit/BUILD.gn",
+      "chromium_157_sha256": "23046180f6133aaec2758147881f9b9008aab03eb12cb86f1ffdd17722758c83",
+      "chromium_159_sha256": "edf03b59d5c3cf58343934944c2d271926de5fc9b4444f0ad4eaba499c8e6cc6",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/junit/BUILD.gn:431\nerror: chrome/android/junit/BUILD.gn: patch does not apply"
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java",
+      "chromium_157_sha256": "5d464bd275e1975ad8eaa96e6e4d25ad9aca53f3cfa215db51e8fcbe1fab856b",
+      "chromium_159_sha256": "486b571d5e9062d389a8d9af681ad8f085db97b361272a277df41c0694ee2118",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java:95\nerror: chrome/android/junit/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenterUnitTest.java: patch does not apply"
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java",
+      "chromium_157_sha256": "0deb0f369a28729565cd7b88516ec70427098601e21c0fa26dbcfc68a43d12dc",
+      "chromium_159_sha256": "7a738eea9fd5f1a0bee07663914465fe60d15ef39f5c6abd324e4ae63320ee10",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java:10\nerror: chrome/android/junit/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinatorUnitTest.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/BUILD.gn",
+      "chromium_157_sha256": "4d06881a2c2a111fef61e304b367b7131e6fea6d0936e0c50bb010287a348e61",
+      "chromium_159_sha256": "f2012686b24132527e7264c291b6ff020d44e9a72211d26a84af6bfed2daba90",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/android/BUILD.gn",
+      "chromium_157_sha256": "d11bd252d2fb0cbb8c204f5a936e06558a81b03926b1fa6d0b1b191582798e89",
+      "chromium_159_sha256": "ede082a4598e1815d3c7b6d66a21ea873f7fb64a5937168e826be81c22e7de6a",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/android/BUILD.gn:638\nerror: chrome/browser/android/BUILD.gn: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/android/compositor/compositor_view.cc",
+      "chromium_157_sha256": "f73a4755ab1e13fd538ef4ea0be27a328b79a5e06cebbc7e2b7f40fcd01b7fe8",
+      "chromium_159_sha256": "e878d8e1bf95b7ef831ac9cdd9ff88867045ebd9ee32c64758fcad67c7ec2b47",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/android/compositor/compositor_view.cc:31\nerror: chrome/browser/android/compositor/compositor_view.cc: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/android/compositor/compositor_view.h",
+      "chromium_157_sha256": "d8afd22e7c1917a968466da5b342d8a316fbcb99fdb4edf7fcfff2314050f452",
+      "chromium_159_sha256": "cc2c4df767ee136aa9b83c46e01ae8e4271f35fdace4f9691810b476bb6d1653",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/android/compositor/compositor_view.h:52\nerror: chrome/browser/android/compositor/compositor_view.h: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/android/compositor/scene_layer/static_tab_scene_layer.cc",
+      "chromium_157_sha256": "c1bb83808b4dd80af09ff8a3cd8d7282c1285250f63c0a9b9cb520ed88043caa",
+      "chromium_159_sha256": "125d5fd92fc47e0c82454afa68f8704c5519899a1bcdcbb1e19b5150e39d6a8d",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/android/compositor/scene_layer/static_tab_scene_layer.h",
+      "chromium_157_sha256": "15cafa6223f83953d7ac784079027accbac5e3b15173e415b3603997edeb9907",
+      "chromium_159_sha256": "15cafa6223f83953d7ac784079027accbac5e3b15173e415b3603997edeb9907",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/android/content/BUILD.gn",
+      "chromium_157_sha256": "2b6796d26334efbce3cf3897065ef662229e6fde492fd8a56fd798de96953f0e",
+      "chromium_159_sha256": "2b6796d26334efbce3cf3897065ef662229e6fde492fd8a56fd798de96953f0e",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/android/content/content_utils.cc",
+      "chromium_157_sha256": "42b858df324b4a8b19921a94d8a3d0b874cda8317bfcf774028824a7b2b9827c",
+      "chromium_159_sha256": "8e5b978b1498058147989cc61f2bc46f2d2b081d5fbddccf7fb453996d6a0e7a",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/android/content/content_utils.cc:3\nerror: chrome/browser/android/content/content_utils.cc: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/android/content/java/src/org/chromium/chrome/browser/content/ContentUtils.java",
+      "chromium_157_sha256": "2500055b5d29c9aa90d0a132b9fc9f90957b609512e4a08d84453e15712b56f3",
+      "chromium_159_sha256": "2500055b5d29c9aa90d0a132b9fc9f90957b609512e4a08d84453e15712b56f3",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/autofill/android/BUILD.gn",
+      "chromium_157_sha256": "185f8cc78ff078b3cbf64118f95f5aa5279db9e6a379c937e7b51174fdd6db31",
+      "chromium_159_sha256": "673d17e82421550deda53a620b3e0e73b20074e6f14def99697fc5f02b93a772",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/AutofillClientProviderUtils.java",
+      "chromium_157_sha256": "d529bafece94a1ee9cebf8cdffb6390ecc71193f072e19c14ed2bd76bdc54dce",
+      "chromium_159_sha256": "d529bafece94a1ee9cebf8cdffb6390ecc71193f072e19c14ed2bd76bdc54dce",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks/TabBookmarker.java",
+      "chromium_157_sha256": "127e137d35ae58f2ba2daf3bb650a382c1cdfc5909fe8b147fea6764d1c12fc7",
+      "chromium_159_sha256": "98441a0f0baed2e74661a36127ffeecd18d1abbe12e4b5c1f03d2609420d1615",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/browser_process_impl.cc",
+      "chromium_157_sha256": "e2e9f2234b2009f0aace7834aa40907bf0440cf61b6a13e148b8c7c16006a52e",
+      "chromium_159_sha256": "55e146a255257e7da0e5272b11d1cb2d155a012cefbe1d7eeeed08605b4ac90a",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/chrome_content_browser_client.cc",
+      "chromium_157_sha256": "cbbf0e71d50b47b8867d3744f343ba7c7761a637a441130469c82df5f3873dd9",
+      "chromium_159_sha256": "dc9295de461dcb735ca2af9eaf571a958bf7a673af7f34c74df92f6318bb134f",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/chrome_content_browser_client.cc:4669\nerror: chrome/browser/chrome_content_browser_client.cc: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/content_settings/BUILD.gn",
+      "chromium_157_sha256": "e56db28044675be76b8d9b3f5bab0aff64832689ffeb0c9995c16001340699d1",
+      "chromium_159_sha256": "4ef6c2aa51c01dadc2b82583cc37d8805518809466608c11c4707e7cb18c378e",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/content_settings/request_desktop_site_web_contents_observer_android.cc",
+      "chromium_157_sha256": "5e0ddfb4f882e5871e45ae7d5fce047b2fda665fc991b40d7d5d523560f4e5c4",
+      "chromium_159_sha256": "5e0ddfb4f882e5871e45ae7d5fce047b2fda665fc991b40d7d5d523560f4e5c4",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/content_settings/request_desktop_site_web_contents_observer_android.h",
+      "chromium_157_sha256": "9d343f30b3fa3e091dcba03c652890338366a3d043034a926c08b3b75cbdf246",
+      "chromium_159_sha256": "a687e7f8ac466a644ed8185502d3c0e1b47a7465cc56c1c6217b0e0a9ad58acd",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/media/webrtc/desktop_media_picker.cc",
+      "chromium_157_sha256": "9d1618764e6ce1f6f6d940368f0dbafadfa2d1129d2df93449ca49654ec87c81",
+      "chromium_159_sha256": "9d1618764e6ce1f6f6d940368f0dbafadfa2d1129d2df93449ca49654ec87c81",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/BUILD.gn",
+      "chromium_157_sha256": "9cc25b885788a53943fb38b10e82642106988ee55e2962150f6d12d56efc3aaa",
+      "chromium_159_sha256": "150a93ea30f1dd292dbd66082c28e244ce2fe0f41cc3df6a8445b5b6e95f0ae1",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/BUILD.gn",
+      "chromium_157_sha256": "70616a3dd29419d7ed1f5cb86aae9553f8a31b43abe18eff89c864b39681c1aa",
+      "chromium_159_sha256": "93e690728d5358d0573a490fbd8beb64d6e94abdeb2c3da1d8303ff0dec684a0",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/password_manager_android_util.cc",
+      "chromium_157_sha256": "0242c75713a389efcb9c840e5f78e6cc0c75d7d909871088329660aa3c11c3bd",
+      "chromium_159_sha256": "0242c75713a389efcb9c840e5f78e6cc0c75d7d909871088329660aa3c11c3bd",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/password_manager_android_util.h",
+      "chromium_157_sha256": "e02a833892af437f522064f20660fd1904ec2ec3b3f716600fe6c123ae8996a1",
+      "chromium_159_sha256": "e02a833892af437f522064f20660fd1904ec2ec3b3f716600fe6c123ae8996a1",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/chrome_password_manager_client.cc",
+      "chromium_157_sha256": "7f733ca72014891ee7cb31ec6cd0fba15adaaa67228635e0ba12b11847abe180",
+      "chromium_159_sha256": "116b35e9ba7d45a6dcd6419c126cf9fb55b00e77cac5443345ad49f7b26f5fa9",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/password_manager/chrome_password_manager_client.cc:110\nerror: chrome/browser/password_manager/chrome_password_manager_client.cc: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/password_manager/chrome_password_manager_client_unittest.cc",
+      "chromium_157_sha256": "f66c74cbf7cc7a3464048a36c4575906fa0212223e90db631b67523a5ad67c41",
+      "chromium_159_sha256": "a1da703a37a87ec153432e7787a1ecf34ac3cab00ec89e525cd2bce8c50ac232",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/factories/password_manager_settings_service_factory.cc",
+      "chromium_157_sha256": "ff5d16f8a2d9db94df445be385c0e4d7891e398c9907962d4cb0fe087d92a88a",
+      "chromium_159_sha256": "ff5d16f8a2d9db94df445be385c0e4d7891e398c9907962d4cb0fe087d92a88a",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/factories/password_store_backend_factory.cc",
+      "chromium_157_sha256": "4fc2eecddcaf6384aa55e2ecaf8efbf00bf7076473bad26480fc7d2bef041a1f",
+      "chromium_159_sha256": "4fc2eecddcaf6384aa55e2ecaf8efbf00bf7076473bad26480fc7d2bef041a1f",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/factories/profile_password_store_factory.cc",
+      "chromium_157_sha256": "ade620e99596c844c8262e945b015f078c526b91c963bea178b82877681ae2ec",
+      "chromium_159_sha256": "c83d57747c5f3a0eaf51fd63db883f0d21d1e0a8811526efdb91a77027b94e48",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/password_manager/factories/profile_password_store_factory.cc:47\nerror: chrome/browser/password_manager/factories/profile_password_store_factory.cc: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/prefs/browser_prefs.cc",
+      "chromium_157_sha256": "d69052094bd0d29d332906ca88d715dab9cfd3a3be299573240e1d69446dd6fb",
+      "chromium_159_sha256": "0b4b47efc89c8fba8042ca6ddf98ad60a2a2dff4802b31fa5663c280d528df3a",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/sync/BUILD.gn",
+      "chromium_157_sha256": "d5e0cd499203dc7eeb30f6bcf9cedec75fe3d59b600ae0ef7e28a764f6193792",
+      "chromium_159_sha256": "ef8679f3707f45d4da20eeb85c0ea1190427021e304c1baa8a7a70a10ede2e49",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/sync/sync_service_factory.cc",
+      "chromium_157_sha256": "2aa8e3c60c9efa1bf66aa61f77462b24c5dca994b9bcc7296158bee5a0531ce8",
+      "chromium_159_sha256": "fd6fabcf5cd7338a261b27c1a542eecae8a002d4c589ade120531efe010f347c",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java",
+      "chromium_157_sha256": "7adb0fcffdb005a27c75084e1093065bc8669fc3e50c315e1e56824cdbb23c97",
+      "chromium_159_sha256": "587c32fdbb2d38421b41a9d049689a0330dfbfdae35516ac88eaf56c8ed69b8f",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/desktop_site/BUILD.gn",
+      "chromium_157_sha256": "b9ba4f1f4968154a766751c9d357e9d46778a3ad50e7877e1d3063c6cde68ed3",
+      "chromium_159_sha256": "b9ba4f1f4968154a766751c9d357e9d46778a3ad50e7877e1d3063c6cde68ed3",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome/browser/desktop_site/DesktopSiteUtils.java",
+      "chromium_157_sha256": "949d502a911244c66843e2fe948406591d1be42c7e4285d551b798141150c1b9",
+      "chromium_159_sha256": "949d502a911244c66843e2fe948406591d1be42c7e4285d551b798141150c1b9",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java",
+      "chromium_157_sha256": "3690f1bec41825b83cb5507832d9a4e75272bbdf10e8141b2184c73379237cbf",
+      "chromium_159_sha256": "b5bc9af8b969c07cc265838b0e2ee5801a424774ac78f4fb6871fc048ff4e4a9",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java:207\nerror: chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/edge_to_edge/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeController.java",
+      "chromium_157_sha256": "89d4803935517da2eb9f3a382f02178d405831734d4f1402dc59cc3544cd49df",
+      "chromium_159_sha256": "f00f1fb995618ffa827c1cd016a4be3b0d57736087061925b9c61bfdd7c0b0a8",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java",
+      "chromium_157_sha256": "2b9a1b96a2474230ea6cd53d424b62cdfdafb4740564161336be97add06744ab",
+      "chromium_159_sha256": "bdf30d6459f9b8dbf4430651c2e45375c8f4e4d34997906a289801b0430e4f4f",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java:229\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarLayout.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarMediator.java",
+      "chromium_157_sha256": "012cff0e99e4d41e068b7b7f1de26505d6a195cdd665c235c5714ad35965851f",
+      "chromium_159_sha256": "9c49b18c9a0c9a3dad5d62971ffaa2a15a2ce1eefa1cf2f872aa854b6494b70b",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarMediatorUnitTest.java",
+      "chromium_157_sha256": "f7aa5bef8249bafe4e0c7adf001d657fee917cd3e29cb9f9bc9b22d3be806d05",
+      "chromium_159_sha256": "28c1f346b5797080f8dbb4e15b0dbd9b8eafbacda3cdfe59182f62bf996b9956",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTablet.java",
+      "chromium_157_sha256": "a16d80976d720b197310296173a6975f6426524e3216dd08c56c2f76bf850df5",
+      "chromium_159_sha256": "180fb509b3cae30770a936c9c837983367321bf307b60b14fa1005c4d8a60b10",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTablet.java:112\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTablet.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTabletUnitTest.java",
+      "chromium_157_sha256": "8b7446fafdf5eb37d460b5e768624a4aad16a8c547218eef0b44cfa948ff250f",
+      "chromium_159_sha256": "7ba5a9687c506fa59e042b71602e1174a406c33b9839f3cf4f914ca166ef0dfa",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTabletUnitTest.java:808\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarTabletUnitTest.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java",
+      "chromium_157_sha256": "3761f53bf6332c0bbb55bb69ee5e8a4e120adc1f1cf63e87ae6c31536eb789a9",
+      "chromium_159_sha256": "1f10cf1660415ea4b3bb15701e9c3b95bf37a728ea943a975354231356270d2f",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java:434\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImpl.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImplUnitTest.java",
+      "chromium_157_sha256": "63101a1b9952c406bde224bd19c2552d15320b2a70f6b73daba82a6468c1971a",
+      "chromium_159_sha256": "0c2762c1bcb40b94a3ded595750daa1217479c81acbd46084498c7f390da72b9",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImplUnitTest.java:44\nerror: chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/OmniboxSuggestionsDropdownEmbedderImplUnitTest.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/OmniboxSuggestionsContainer.java",
+      "chromium_157_sha256": "b7932bbf6eeb36975757e2c00f488ade638cceaa659c56cf9e7a242de1449c9b",
+      "chromium_159_sha256": "016b79ef831ed68c99df57bc32868c4366140d840ca3aaa946d7f3d18c43f061",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/suggestions/OmniboxSuggestionsDropdown.java",
+      "chromium_157_sha256": "450bb10b96cee6ada40981a48a9b985fc08f3c60662db52a546fcce00e47c839",
+      "chromium_159_sha256": "feab20657fdc11b05586cd5ef70019ee9d8eb80c54e84bff3e1324420d50a849",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/tabstrip/java/src/org/chromium/chrome/browser/tabstrip/TabStripTopControlLayer.java",
+      "chromium_157_sha256": "aedc58b2ca4b7769e637626fd03a02d552d708b65a3abcc845cd8ac230382c24",
+      "chromium_159_sha256": "98e6762a5056cac161d6e450589d10ab77a707397cfe9bbd048c70736905f8f9",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/tabstrip/java/src/org/chromium/chrome/browser/tabstrip/TabStripTopControlLayerUnitTest.java",
+      "chromium_157_sha256": "009750d1d382ae0ed69ce0ea9f6ae512d7391578ade499d70ead1295e17a1802",
+      "chromium_159_sha256": "009750d1d382ae0ed69ce0ea9f6ae512d7391578ade499d70ead1295e17a1802",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/theme/java/src/org/chromium/chrome/browser/theme/ToolbarThemeColorProvider.java",
+      "chromium_157_sha256": "732882d4a6b558be802217e5b1ddd3f211fbac68eb159f16abbc7efb4cf55c97",
+      "chromium_159_sha256": "732882d4a6b558be802217e5b1ddd3f211fbac68eb159f16abbc7efb4cf55c97",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java",
+      "chromium_157_sha256": "ecd8755617fa5ead7086f0f8b0f004b7c57f34f58ddbcfab4fcc02df0b70edaa",
+      "chromium_159_sha256": "144647a26678c05d5641e305b65ba85afa8796da77d425d989390dd6a441e01e",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java:82\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java",
+      "chromium_157_sha256": "cfa1e41789e36c68770e05d53958a06e71c1458a7627c228a17764cd942355e6",
+      "chromium_159_sha256": "50eb7cabf26f4e437ad972f75c19f6103d27bee0aaa6fc22280372113ddd8263",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java",
+      "chromium_157_sha256": "b1375b203a574b55e3d530308521d14c35a009b59b42fde87617dbd8254f838e",
+      "chromium_159_sha256": "c4784962099f3510dd6103bfe7308a640850bcad4dcb791074427d455dc683c1",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java",
+      "chromium_157_sha256": "c56c2c73fe23ad653b82e5000db7653fcf474ade2bf784928864e61c41605b1d",
+      "chromium_159_sha256": "0af323f36a0dbe703cb8c5817a6bfb34211c2b23748816d11d0e4fa87c3a5908",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java:108\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java",
+      "chromium_157_sha256": "865852e9ae198668de0037318b24f2f36173faac2f7a295803489312402d8259",
+      "chromium_159_sha256": "602707e97cf9d36e243fe3d655f54edb992b78580a3556ba49e576bf0d3672dc",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java",
+      "chromium_157_sha256": "9502ad91d5e87e23fd4753061d6792cf7c8f6058d766d5b642137ee44ed00050",
+      "chromium_159_sha256": "dabf09e55a1c52d6be7238593e7f26118498d9ac18a456711c31cf7d3bc2bf11",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java:101\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarLayout.java",
+      "chromium_157_sha256": "6a711c7fdf457f6dc1218f696f7410b767bf2426ee564063bbfbcaf9d2b114a5",
+      "chromium_159_sha256": "e5e28633ec927638d2857cc1d46d6abe5259affea5db269034fc5aba0ccd18e2",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java",
+      "chromium_157_sha256": "b6bc0f8ecb9c0e01f71fcba10570b6f21b397db17139a113930ccb00b4a979d4",
+      "chromium_159_sha256": "90d5df14f89bcd20a15a820907abe8637ed7a9d1374edb42dab1b5b62c30cd97",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java",
+      "chromium_157_sha256": "b337f4d66b713deb79629d1048f84a795c0fc56b9977f04d20aa5ad6edee5b3f",
+      "chromium_159_sha256": "0a113019c74aea40aef798c2316365290d031802d7fae3ebc8cc20b66aea6d3b",
+      "status": "FAIL",
+      "reason": "error: patch failed: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java:12\nerror: chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java: patch does not apply"
+    },
+    {
+      "path": "chrome/browser/ui/vertical_tabs/BUILD.gn",
+      "chromium_157_sha256": "86df0c943df87a0c91d7a134c4adb77fe2a60ada21d96b9c56ff48de813a3d63",
+      "chromium_159_sha256": "86df0c943df87a0c91d7a134c4adb77fe2a60ada21d96b9c56ff48de813a3d63",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/vertical_tabs/android/java/src/org/chromium/chrome/browser/ui/vertical_tabs/VerticalTabUtils.java",
+      "chromium_157_sha256": "10d4abef6f5940c4b59fa8114d0ad6b9253c04a391a152d1bdafe37d99288c54",
+      "chromium_159_sha256": "bbea8301c5bf18447717b26bc18aabce331c8ece9df32b1a0647e76dbb56eb27",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/browser_ui/widget/android/java/src/org/chromium/components/browser_ui/widget/ContextMenuDialog.java",
+      "chromium_157_sha256": "1fd546576474a7953b79a117a42999e33df867d089a5e4b0552772f1b8cf8a96",
+      "chromium_159_sha256": "edb73e5782cc08da1bf3a3e24edc9418d302e1822880b9980fcddacd94e4e4d4",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/embedder_support/android/delegate/web_contents_delegate_android.cc",
+      "chromium_157_sha256": "dece00a67b4585483a6a354cde49b5a34816a03b2aa594ee89249b3d165d4b10",
+      "chromium_159_sha256": "0f6e85cb25b750343a6426efab61fb98498c39878368524e28d27eb148c0671c",
+      "status": "FAIL",
+      "reason": "error: patch failed: components/embedder_support/android/delegate/web_contents_delegate_android.cc:134\nerror: components/embedder_support/android/delegate/web_contents_delegate_android.cc: patch does not apply"
+    },
+    {
+      "path": "components/javascript_dialogs/android/java/src/org/chromium/components/javascript_dialogs/JavascriptModalDialog.java",
+      "chromium_157_sha256": "f36141512519edab50eb3f272f69833056445f79f9f0c5d2164994bb985d785b",
+      "chromium_159_sha256": "f36141512519edab50eb3f272f69833056445f79f9f0c5d2164994bb985d785b",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/page_info/android/java/src/org/chromium/components/page_info/PageInfoDialog.java",
+      "chromium_157_sha256": "42dd0c925136e3be003902e74e93286bd7ea768c7b7c08e11140e6c5c0cd02ce",
+      "chromium_159_sha256": "42dd0c925136e3be003902e74e93286bd7ea768c7b7c08e11140e6c5c0cd02ce",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/BUILD.gn",
+      "chromium_157_sha256": "f6a13b033b668c620188f19cf022c7253cac498cd2327b7c138b1ca6529ef1fc",
+      "chromium_159_sha256": "4fbead1bcc6c9616a555202e017164c821d809c6385f134294c6d1b861bc7489",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/buildflags.gni",
+      "chromium_157_sha256": "9c46011b5756c088c2414cae2b6615f45f2a8136ecb6e8010d20870ec3c4c490",
+      "chromium_159_sha256": "9c46011b5756c088c2414cae2b6615f45f2a8136ecb6e8010d20870ec3c4c490",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/import/BUILD.gn",
+      "chromium_157_sha256": "f2f974365a7a4a17ca1d1c1e439692b433ef9691d23e0888c0bccad86085b116",
+      "chromium_159_sha256": "67529750721ddd4a51176f2eab4ca2c205bd02da253c3c5e6d43b93cd2957797",
+      "status": "FAIL",
+      "reason": "error: patch failed: components/password_manager/core/browser/import/BUILD.gn:3\nerror: components/password_manager/core/browser/import/BUILD.gn: patch does not apply"
+    },
+    {
+      "path": "components/password_manager/core/browser/password_manager_constants.cc",
+      "chromium_157_sha256": "f535aaf5f3dfed468a03ede710d8cbffd268f5587411caa583c584087b162ca9",
+      "chromium_159_sha256": "f535aaf5f3dfed468a03ede710d8cbffd268f5587411caa583c584087b162ca9",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_manager_constants.h",
+      "chromium_157_sha256": "0a1b9df73690b667de10fe52be7dc705da5efab4f795e46bc809a3893cb19e24",
+      "chromium_159_sha256": "0a1b9df73690b667de10fe52be7dc705da5efab4f795e46bc809a3893cb19e24",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/BUILD.gn",
+      "chromium_157_sha256": "eff09d8fc85e9f079b38be5052883902ae349c0557890daaf76d7d320078eb19",
+      "chromium_159_sha256": "9a2382fb55ff0c2810a1774e3bed83b0a525f625cd8e8ac45f0bdf74c988dc8c",
+      "status": "FAIL",
+      "reason": "error: patch failed: components/password_manager/core/browser/password_store/BUILD.gn:114\nerror: components/password_manager/core/browser/password_store/BUILD.gn: patch does not apply"
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/login_database.cc",
+      "chromium_157_sha256": "3f5ec601991ffa0d01fea4903df34d8a667337fae44a4f5f9df4961365136b30",
+      "chromium_159_sha256": "875539cee95c4d4eb64a507e33b9a04c1b6ecc99eefc8376db8def060b87a9ab",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/login_database.h",
+      "chromium_157_sha256": "6f4a9f80c50839e836c3ef6a3da4bb3dc31543b230983e5e8a390e6b6f01a38d",
+      "chromium_159_sha256": "6f4a9f80c50839e836c3ef6a3da4bb3dc31543b230983e5e8a390e6b6f01a38d",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/login_database_async_helper.cc",
+      "chromium_157_sha256": "5d50ae5fb87cfa4d3c93b2532f74d5b6a34997bda2ef4bf027a7f35bda46286a",
+      "chromium_159_sha256": "5d50ae5fb87cfa4d3c93b2532f74d5b6a34997bda2ef4bf027a7f35bda46286a",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/login_database_async_helper.h",
+      "chromium_157_sha256": "7e858e17a929f36ca5541edd937c31d6a5b5e026641ceb9024ec94a9822c7fb5",
+      "chromium_159_sha256": "7e858e17a929f36ca5541edd937c31d6a5b5e026641ceb9024ec94a9822c7fb5",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/login_database_posix.cc",
+      "chromium_157_sha256": "edd594484b53feae720e9fb5cafb30ff3f2a4883f2a1f53b710cae88befa93b9",
+      "chromium_159_sha256": "edd594484b53feae720e9fb5cafb30ff3f2a4883f2a1f53b710cae88befa93b9",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store.cc",
+      "chromium_157_sha256": "4bacbf390c3652178c8c3d144cae3bfbf38b23d9bf15829bc09d0f93f2f04c4d",
+      "chromium_159_sha256": "4bacbf390c3652178c8c3d144cae3bfbf38b23d9bf15829bc09d0f93f2f04c4d",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store.h",
+      "chromium_157_sha256": "b3993f387e64599d04673b824764822186bf1a1d7ab7d2c7cc9bfd76e9a94068",
+      "chromium_159_sha256": "b3993f387e64599d04673b824764822186bf1a1d7ab7d2c7cc9bfd76e9a94068",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store_backend.h",
+      "chromium_157_sha256": "3365ba5adc1f2567eec505cd45f5b812fad20175b79955a3492664a2773f444e",
+      "chromium_159_sha256": "3365ba5adc1f2567eec505cd45f5b812fad20175b79955a3492664a2773f444e",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store_built_in_backend.cc",
+      "chromium_157_sha256": "eac65cdad51cf29b8e72cef8e57994ade6003cef1cf76662e4a1ee431340aa70",
+      "chromium_159_sha256": "3b327371cbbc68b0d762ed017c72cbac02c24da1b3bd3cb0cdd1151f5bdcdc0e",
+      "status": "FAIL",
+      "reason": "error: patch failed: components/password_manager/core/browser/password_store/password_store_built_in_backend.cc:86\nerror: components/password_manager/core/browser/password_store/password_store_built_in_backend.cc: patch does not apply"
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store_built_in_backend.h",
+      "chromium_157_sha256": "93c0fb32c3c89a3e57016810338cf3569dffedab556789f4d670110a614f6da3",
+      "chromium_159_sha256": "a1542e15537d06988ebca5f45b14680a368d686d8ccc28bf786b8d2a741d2df7",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store_interface.h",
+      "chromium_157_sha256": "354894dba0fdab491b760972dc6eabe5c4d4666b37fbde0ef921d8367684fc18",
+      "chromium_159_sha256": "354894dba0fdab491b760972dc6eabe5c4d4666b37fbde0ef921d8367684fc18",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store_factory_util.cc",
+      "chromium_157_sha256": "2fe8d877de8a6ea1006ae99cc5acbed7512b4c55168bb781091b4e62b2503ad4",
+      "chromium_159_sha256": "2fe8d877de8a6ea1006ae99cc5acbed7512b4c55168bb781091b4e62b2503ad4",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store_factory_util.h",
+      "chromium_157_sha256": "5335d9b97892db088b8dc67061013329ebd697f1ccf9bc4bd7c14f07958f95d4",
+      "chromium_159_sha256": "5335d9b97892db088b8dc67061013329ebd697f1ccf9bc4bd7c14f07958f95d4",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/ui/saved_passwords_presenter.cc",
+      "chromium_157_sha256": "43d178d6dd88daf569012d15a075aaeb070605dcd5060e93598c5ce7acbb38b1",
+      "chromium_159_sha256": "f887957bf20021e415b369b4b1144c56275b29eea437157c4212ce63d8ad20aa",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/ui/saved_passwords_presenter.h",
+      "chromium_157_sha256": "c96965660d6b0603257036ee0cdb270da0dcb3be351a138dcc002d9ff0d8c01d",
+      "chromium_159_sha256": "131173800c727449f58f79ab7fa73902d7f359a74db6a83200b116255c0cf1e1",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/prefs/android/pref_service_android.cc",
+      "chromium_157_sha256": "2e3b234b4f06cb52c841efa5539b29ccb790a168254c3176eb797f02c755ffaa",
+      "chromium_159_sha256": "af56046f815279c2f673d9557b05df66432ff0fbe752d2a1ecf3976055c02ff9",
+      "status": "FAIL",
+      "reason": "error: patch failed: components/prefs/android/pref_service_android.cc:130\nerror: components/prefs/android/pref_service_android.cc: patch does not apply"
+    },
+    {
+      "path": "components/signin/public/android/java/src/org/chromium/components/signin/NullAccountManagerDelegate.java",
+      "chromium_157_sha256": "add06fd34e11906f980abae66c786e8996d82bb3b4cb065a9387db3cdb28c32c",
+      "chromium_159_sha256": "add06fd34e11906f980abae66c786e8996d82bb3b4cb065a9387db3cdb28c32c",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "content/public/common/content_features.cc",
+      "chromium_157_sha256": "686a58c8129ba2be1efcbd11bddbe953d9519b5005f28ef738b59fcb60893d2e",
+      "chromium_159_sha256": "ed6ed8fd1079c5b6b14e7fd3f0e9630d68d7e9ac118649f445be7763f05e5ae0",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc",
+      "chromium_157_sha256": "63b497d17d9346cd7a5f394c4a143e212507552a89dbd24daf8a609e3e8526fe",
+      "chromium_159_sha256": "63b497d17d9346cd7a5f394c4a143e212507552a89dbd24daf8a609e3e8526fe",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/public/common/web_preferences/web_preferences.h",
+      "chromium_157_sha256": "30f1dbd44ebcff06436597fcd31d56dad10a7a34934a46f535820326580cf27b",
+      "chromium_159_sha256": "cffecd75570bb024c9d10526d273d53d1c30f50968565b34a42db01ea03e2782",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h",
+      "chromium_157_sha256": "a85da34aebc26aef4e838dca1eaac4c83269fe1be7ca0dc5b1ff50ca05c0a14d",
+      "chromium_159_sha256": "c5551ed2e4604f7a6bd88fb65295370708ca0840616368fb51fffbb7f8aa124e",
+      "status": "FAIL",
+      "reason": "error: patch failed: third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h:21\nerror: third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h: patch does not apply"
+    },
+    {
+      "path": "third_party/blink/public/mojom/webpreferences/web_preferences.mojom",
+      "chromium_157_sha256": "f63cf8168c7fb37484e391d7d329cfc78ec2cd19f789011856394d43f8ab379e",
+      "chromium_159_sha256": "f63cf8168c7fb37484e391d7d329cfc78ec2cd19f789011856394d43f8ab379e",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/public/web/modules/mediastream/media_stream_video_source.h",
+      "chromium_157_sha256": "6c2f50e9d4380f40c3e21e5de024d75f19ac297c1fbba26137efb6aa4ecfad0b",
+      "chromium_159_sha256": "6c2f50e9d4380f40c3e21e5de024d75f19ac297c1fbba26137efb6aa4ecfad0b",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/core/BUILD.gn",
+      "chromium_157_sha256": "d6f5e04b5cda7c37fcd9f6793bb6ae20045ea3518af6ea6ec5d7e9e82dcb4fa2",
+      "chromium_159_sha256": "dc17542a165237c32e50231c691e859d503c69b525b30cfac98e33efad7bd134",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/core/exported/web_view_impl.cc",
+      "chromium_157_sha256": "908c834c6db510e9d7c72383b7930236e86819f04d1c8ced0107ed8e940fa034",
+      "chromium_159_sha256": "a0b4a135e111e1efbded17adc06d594862c9653eb1f68f9eed4694f7948a9287",
+      "status": "FAIL",
+      "reason": "error: patch failed: third_party/blink/renderer/core/exported/web_view_impl.cc:1616\nerror: third_party/blink/renderer/core/exported/web_view_impl.cc: patch does not apply"
+    },
+    {
+      "path": "third_party/blink/renderer/core/frame/navigator_id.cc",
+      "chromium_157_sha256": "54f7a3074ed8bcb783b6870c27423438d4ae9f9f1e53132a29754b7bfc6130ac",
+      "chromium_159_sha256": "54f7a3074ed8bcb783b6870c27423438d4ae9f9f1e53132a29754b7bfc6130ac",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/modules/mediastream/media_stream_video_capturer_source.cc",
+      "chromium_157_sha256": "110d9e5b8205a2c146ebf9fc6d39441ccb111e0109e6c547f81a22ed6746a929",
+      "chromium_159_sha256": "110d9e5b8205a2c146ebf9fc6d39441ccb111e0109e6c547f81a22ed6746a929",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/modules/mediastream/media_stream_video_source.cc",
+      "chromium_157_sha256": "5dccfeda54e1ed8a9c2953336cec4fbd60473aba3c5b1d56aadcdd1cca068eb3",
+      "chromium_159_sha256": "9e660abb0c9cf76c08b41dd83b54514cb2d2f0fb9c30dfbc360701aab478a794",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/modules/mediastream/video_track_adapter.cc",
+      "chromium_157_sha256": "5f09e8fc7be185d1dfce575abc0ca05374dd5200896eda163570dc4cda23246f",
+      "chromium_159_sha256": "e5fd927c420cadc524807303adff06a3c05206475ea8d402d80ecaa14306f047",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/modules/mediastream/video_track_adapter.h",
+      "chromium_157_sha256": "ed5c1eef206ca83609bfb5943e21d90d8e9a5687a9f7c9ddfb894a057cf3bddc",
+      "chromium_159_sha256": "ed5c1eef206ca83609bfb5943e21d90d8e9a5687a9f7c9ddfb894a057cf3bddc",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/platform/BUILD.gn",
+      "chromium_157_sha256": "53ca9b723d4ada14d060a5e57cc58cf73db6d111b5a8f906996a65fff47e9e9c",
+      "chromium_159_sha256": "74f6d6b9b81511bb8b00ddd908ea60eac59ce02c10acf316589ad844061d6832",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/platform/runtime_enabled_features.json5",
+      "chromium_157_sha256": "0f4b774542bafe6be31cafb68e6a1fc6c757fedbd03ed66b5af5b3e86021e694",
+      "chromium_159_sha256": "7daf2ef026677a54bcc04ce032e3856b5492811b646d30a932d5ecfe23b782dc",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "ui/android/java/res/values/ids.xml",
+      "chromium_157_sha256": "e9d53ac04a87b8397e8ba4b26761a1dac97d2cf478bee0b38d0acafef1684c05",
+      "chromium_159_sha256": "e9d53ac04a87b8397e8ba4b26761a1dac97d2cf478bee0b38d0acafef1684c05",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "ui/android/java/src/org/chromium/ui/base/ViewUtils.java",
+      "chromium_157_sha256": "cb00101dfdaeceb042d257df0f75b5f6a795b097aa571f896c46e4e6e2250b8d",
+      "chromium_159_sha256": "cb00101dfdaeceb042d257df0f75b5f6a795b097aa571f896c46e4e6e2250b8d",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "ui/android/java/src/org/chromium/ui/insets/InsetObserver.java",
+      "chromium_157_sha256": "5e1fd7f588079c55b7edffb0dba59eedcac6c32c5873bee135e4dcdfeded9e69",
+      "chromium_159_sha256": "e690e0d417152629ea4de7f9ab75989a93818deadf34e89062d25f8485410130",
+      "status": "FAIL",
+      "reason": "error: patch failed: ui/android/java/src/org/chromium/ui/insets/InsetObserver.java:634\nerror: ui/android/java/src/org/chromium/ui/insets/InsetObserver.java: patch does not apply"
+    },
+    {
+      "path": "ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java",
+      "chromium_157_sha256": "306e7ab9806b2ded72aefb572067aed0b9faaf2bb04d47c78a65136a3fff2480",
+      "chromium_159_sha256": "e016c52a93c200c8700ffee6e2621395d9ca29534331ae0cfe240dc42e781dfe",
+      "status": "FAIL",
+      "reason": "error: patch failed: ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java:33\nerror: ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/EdgeToEdgeSystemBarColorHelper.java: patch does not apply"
+    },
+    {
+      "path": "ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/layout/EdgeToEdgeBaseLayout.java",
+      "chromium_157_sha256": "0da56409e78386ffc38cf8c7cca5f5c79f1110ee7d7d38547748e39151132a37",
+      "chromium_159_sha256": "0da56409e78386ffc38cf8c7cca5f5c79f1110ee7d7d38547748e39151132a37",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/layout/EdgeToEdgeLayoutCoordinator.java",
+      "chromium_157_sha256": "f28380a94b3cce28b39478720840d6261faa614cd6b66f5195f4868f61ca4b44",
+      "chromium_159_sha256": "084a0a61d56afd4bc9c2758947deff45c1d76b35b5840c1f5fdf9e84e268480b",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/res/values/arc_strings.xml",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcAboutDialog.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcAppearanceDialog.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcCameraControls.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcCollectionsController.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcCollectionsView.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcColorDraft.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcColorPicker.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcCommandBar.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcCompactOmnibox.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcDesktopCoordinator.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcDesktopIcons.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcDesktopMaterial.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcDesktopMaterialDialog.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcDesktopWindowFrame.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcDesktopWindowObserver.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcFrameDispatch.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcNativeTabSession.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcNavigationControls.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcOmniboxPlacement.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneGlass.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhonePalette.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhonePullReveal.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneStatusFade.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSidebarProfiles.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSidebarState.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSidebarStore.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitContentHost.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitDividerView.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitFrameView.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitGeometry.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitLinkRouter.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitPairStore.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitResizePolicy.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitState.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitSwapAnimator.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitViewCoordinator.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcSplitViewportPolicy.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcTabActions.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcAboutDialogTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcCollectionsFocusTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcColorPickerTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcCommandBarTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcCompactOmniboxTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcDesktopMaterialTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcFrameDispatchTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcNavigationControlsTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcOmniboxPlacementTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcPhoneGlassTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcPhoneNavigationTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcPhonePullRevealTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcPhoneStatusFadeTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcSplitContentHostTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcSplitControlsTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcSplitStateTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcSplitViewCoordinatorTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/arc/ArcSplitViewportPolicyTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/ArcTabSelectionTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/toolbar/top/ArcToolbarReparentingTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/android/junit/src/org/chromium/chrome/browser/ui/vertical_tabs/ArcDesktopAppearanceTest.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/android/content/arc_camera_orientation.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/android/content/java/src/org/chromium/chrome/browser/content/ArcDesktopPolicyBridge.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/ArchiumAutofillPolicy.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/desktop_policy/android/BUILD.gn",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/desktop_policy/android/java/src/org/chromium/chrome/browser/desktop_policy/ArchiumWindowClass.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/desktop_policy/android/java/src/org/chromium/chrome/browser/desktop_policy/ArchiumWindowMetrics.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_local_password_manager.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_local_password_manager.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_local_password_manager_unittest.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_password_key_provider.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_password_key_provider.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_password_key_provider_unittest.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_password_manager_bridge.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_password_manager_bridge.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/archium_password_manager_bridge_unittest.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/java/src/org/chromium/chrome/browser/password_manager/ArchiumPasswordCsv.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/java/src/org/chromium/chrome/browser/password_manager/ArchiumPasswordKey.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/java/src/org/chromium/chrome/browser/password_manager/ArchiumPasswordKeyBridge.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/java/src/org/chromium/chrome/browser/password_manager/ArchiumPasswordManagerBridge.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/password_manager/android/java/src/org/chromium/chrome/browser/password_manager/ArchiumPasswordSettingsFragment.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/vertical_tabs/android/java/src/org/chromium/chrome/browser/ui/vertical_tabs/ArcDesktopAppearance.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/vertical_tabs/android/java/src/org/chromium/chrome/browser/ui/vertical_tabs/ArcDesktopPolicy.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/vertical_tabs/android/java/src/org/chromium/chrome/browser/ui/vertical_tabs/ArcSplitPairProjection.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "chrome/browser/ui/vertical_tabs/android/java/src/org/chromium/chrome/browser/ui/vertical_tabs/ArcSplitPairVisuals.java",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/import/archium_password_import_preview.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/import/archium_password_import_preview.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/import/archium_password_import_preview_unittest.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/archium_login_database_unittest.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/archium_password_import_snapshot.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store_backend.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "components/password_manager/core/browser/password_store/password_store_interface.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/core/page/arc_camera_page_policy.cc",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/core/page/arc_camera_page_policy.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/platform/mediastream/arc_camera_orientation_policy.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "path": "third_party/blink/renderer/platform/mediastream/arc_camera_orientation_state.h",
+      "chromium_157_sha256": null,
+      "chromium_159_sha256": null,
+      "status": "PASS",
+      "reason": ""
+    }
+  ]
+}

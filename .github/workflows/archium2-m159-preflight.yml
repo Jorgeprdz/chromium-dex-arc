@@ -1,0 +1,29 @@
+name: Archium 2 Chromium 159 preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archium2-m159-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  patch-check:
+    if: github.ref == 'refs/heads/feat/archium-2-mobile'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/archium2-preflight.py --report archium2-m159-patch-check.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: archium2-m159-patch-check
+          path: archium2-m159-patch-check.json
+          if-no-files-found: ignore
+          retention-days: 7

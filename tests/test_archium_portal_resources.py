@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Host-side resource gate; not a claim that an APK or desktop was tested."""
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -71,9 +72,16 @@ class ArchiumPortalResourcesTest(unittest.TestCase):
                 self.assertGreaterEqual(portal.png_size(resources[f"{base}/{name}"]), 16)
 
     def test_installer_is_fail_closed_and_idempotent(self):
+        self.assert_overlay_at_revision(portal.REVISION)
+
+    def test_installer_accepts_the_archium2_pin(self):
+        lock = json.loads((ROOT / "config/archium2-upstream.json").read_text())
+        self.assert_overlay_at_revision(lock["revision"])
+
+    def assert_overlay_at_revision(self, revision):
         resources = portal.expected_resources()
         with tempfile.TemporaryDirectory() as temp:
-            checkout = Path(temp)
+            checkout = Path(temp).resolve()
             for path in resources:
                 p = checkout / path
                 p.parent.mkdir(parents=True, exist_ok=True)
@@ -84,20 +92,20 @@ class ArchiumPortalResourcesTest(unittest.TestCase):
                 if args == ["rev-parse", "--show-toplevel"]:
                     return str(checkout).encode() + b"\n"
                 if args == ["rev-parse", "HEAD"]:
-                    return portal.REVISION.encode() + b"\n"
-                if args[0] == "show" and args[1].startswith(portal.REVISION + ":"):
+                    return revision.encode() + b"\n"
+                if args[0] == "show" and args[1].startswith(revision + ":"):
                     path = args[1].split(":", 1)[1]
                     return b"pinned upstream resource: " + path.encode()
                 raise AssertionError(args)
             with mock.patch.object(portal.subprocess, "check_output", side_effect=fake_git):
-                portal.overlay(checkout, check=True)
-                portal.overlay(checkout)
-                portal.overlay(checkout, verify=True)
-                portal.overlay(checkout)
+                portal.overlay(checkout, check=True, revision=revision)
+                portal.overlay(checkout, revision=revision)
+                portal.overlay(checkout, verify=True, revision=revision)
+                portal.overlay(checkout, revision=revision)
                 path = next(iter(resources))
                 (checkout / path).write_bytes(b"unknown concurrent change")
                 with self.assertRaisesRegex(ValueError, "Unrecognized checkout resource"):
-                    portal.overlay(checkout)
+                    portal.overlay(checkout, revision=revision)
 
     def test_builder_integration_and_no_new_manifest_package(self):
         build = (ROOT / "scripts/build-archium-recovery.sh").read_text()

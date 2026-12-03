@@ -1,0 +1,15 @@
+# Candidate for //chrome/android:chrome_public_apk at the Archium 2 pin.
+target_os = "android"
+target_cpu = "arm64"
+is_desktop_android = false
+is_debug = false
+is_official_build = true
+is_component_build = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+chrome_pgo_phase = 0
+use_remoteexec = false
+chrome_public_manifest_package = "app.archium.android"
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
