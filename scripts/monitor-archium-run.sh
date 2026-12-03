@@ -26,9 +26,9 @@ snapshot_filter='[.id, (.path | split("@")[0] | split("/") | last), .head_branch
     .status, (.conclusion // "-"), .html_url,
     (try (((if .status == "completed" then (.updated_at | fromdateiso8601) else now end)
       - ((.run_started_at // .created_at) | fromdateiso8601)) | floor | if . < 0 then 0 else . end) catch 0), (.name // "-")] | @tsv'
-jobs_filter='def label: ascii_upcase | gsub("_"; " ");
-    .jobs[]? | ("\(.name): \((.conclusion // .status) | label)"),
-    (.steps[]? | "  \(.number). \(.name): \((.conclusion // .status) | label)")'
+jobs_filter='def status_text: ascii_upcase | gsub("_"; " ");
+    .jobs[]? | ("\(.name): \((.conclusion // .status) | status_text)"),
+    (.steps[]? | "  \(.number). \(.name): \((.conclusion // .status) | status_text)")'
 
 retry_delay=30
 errors=0

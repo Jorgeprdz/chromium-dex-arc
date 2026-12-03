@@ -76,10 +76,11 @@ case "$1 $2" in
       printf '{"id":123,"status":"completed","conclusion":"failure"}\n'
     fi ;;
   'api repos/Jorgeprdz/chromium-dex-arc/actions/runs/123/jobs?per_page=100')
+    jobs='{"jobs":[{"name":"Java","conclusion":"failure","steps":[{"number":4,"name":"Capacity gate","conclusion":"failure"}]},{"name":"Inventory","conclusion":"skipped","steps":null}]}'
     if [[ "$*" == *--jq* ]]; then
-      printf 'Java: FAILURE\n'
+      printf '%s\n' "$jobs" | jq -r "${!#}"
     else
-      printf '{"jobs":[{"name":"Java","conclusion":"failure"}]}\n'
+      printf '%s\n' "$jobs"
     fi ;;
   'api repos/Jorgeprdz/chromium-dex-arc/actions/runs/123/artifacts?per_page=100')
     printf '{"artifacts":[]}\n' ;;
@@ -95,7 +96,9 @@ esac
                 env=env, capture_output=True, text=True, timeout=15,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("FAILURE", result.stdout)
+            self.assertIn("Java: FAILURE", result.stdout)
+            self.assertIn("4. Capacity gate: FAILURE", result.stdout)
+            self.assertIn("Inventory: SKIPPED", result.stdout)
             with ZipFile(temporary / "ARCHIUM-M159-RUN-123.zip") as report:
                 self.assertIsNone(report.testzip())
                 self.assertTrue({"run.json", "jobs.json", "summary.txt", "failed-jobs.log",

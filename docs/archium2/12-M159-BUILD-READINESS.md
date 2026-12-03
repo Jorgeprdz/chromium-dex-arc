@@ -45,3 +45,15 @@ El job mide disco, inodes, volumen, CPU, RAM y toolchains. Ante espacio insufici
 Se reutiliza el formato histórico de gzip en partes con un manifiesto y SHA-256. El checkpoint M159 agrega DEPS, depot_tools, parámetros GN, ABI, toolchains, rutas absolutas, imagen del runner, módulos y etapa. Se restaura sólo con SHA de manifiesto explícito, mismo commit e imagen, capacidad local y verificación antes de extraer. El primer run parte sin checkpoint certificado. El empaquetado es manual y sólo después de una validación satisfactoria y si existe capacidad de staging. Un timeout deja el recibo disponible, sin sobrescribir un checkpoint anterior. La reanudación entre commits requerirá acreditar la compatibilidad del grafo y los objetos.
 
 `scripts/monitor-archium-run.sh` sigue un Run ID autenticado desde macOS. Las consultas son de lectura, cada 30 segundos, con espera mayor ante errores temporales. Al concluir genera `~/Downloads/ARCHIUM-M159-RUN-<id>.zip` con identidad, jobs, inventario de artifacts, logs de fallo filtrados y hashes. Los APK y checkpoints quedan fuera de ese ZIP.
+
+### Medición del runner en el run 47147058874
+
+| Métrica | Valor |
+| --- | --- |
+| Imagen y CPU | Ubuntu 24.04, imagen 20261129.29.1, 4 CPU lógicas |
+| Libre antes de limpieza | 90 944 958 464 bytes (84.70 GiB) |
+| Libre después de limpieza | 97 687 666 688 bytes (90.98 GiB) |
+| Gate | 118 111 600 640 bytes (110 GiB) |
+| RAM efectiva | 16 760 320 000 bytes (15.61 GiB) |
+
+El gate falló por disco antes del sync. GN, Java, JNI y APK quedaron en NOT RUN. El déficit medido fue de 20 423 933 952 bytes (19.02 GiB). En esa imagen, el SDK Android preinstalado y la caché de herramientas sumaban aproximadamente 16.47 GiB. Aun recuperando el total contabilizado, el runner habría quedado por debajo del gate. [Run y diagnóstico](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/47147058874)
