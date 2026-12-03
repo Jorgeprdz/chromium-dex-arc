@@ -1,5 +1,5 @@
 name: Chromium builder resource inventory
-run-name: ${{ github.ref == 'refs/heads/feat/archium-2-mobile' && format('Archium M159 Java and JNI · {0}', github.sha) || 'Chromium builder resource inventory' }}
+run-name: ${{ inputs.capacity_only && 'Archium M159 · Storage census' || github.ref == 'refs/heads/feat/archium-2-mobile' && format('Archium M159 Java and JNI · {0}', github.sha) || 'Chromium builder resource inventory' }}
 
 on:
   workflow_dispatch:
@@ -7,6 +7,10 @@ on:
       source_sha:
         description: Optional exact M159 commit to validate under the registered workflow
         type: string
+      capacity_only:
+        description: Measure hosted storage without syncing or compiling Chromium
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -14,7 +18,7 @@ permissions:
 
 jobs:
   inventory:
-    if: github.ref != 'refs/heads/feat/archium-2-mobile' && inputs.source_sha == ''
+    if: inputs.capacity_only || (github.ref != 'refs/heads/feat/archium-2-mobile' && inputs.source_sha == '')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -23,10 +27,26 @@ jobs:
         with:
           persist-credentials: false
       - name: Measure resources without downloading Chromium
+        if: "!inputs.capacity_only"
         run: bash scripts/probe-runner.sh
+      - name: Measure occupied storage and filesystem reserves
+        if: inputs.capacity_only
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/archium-storage-census"
+          mkdir -p "$report"
+          bash scripts/probe-runner.sh --storage-detail | tee "$report/storage-census.log"
+          (cd "$report" && sha256sum storage-census.log > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.capacity_only && always()
+        with:
+          name: archium-m159-storage-census
+          path: ${{ runner.temp }}/archium-storage-census
+          if-no-files-found: warn
+          retention-days: 7
 
   m159-java:
-    if: github.ref == 'refs/heads/feat/archium-2-mobile'
+    if: github.ref == 'refs/heads/feat/archium-2-mobile' && !inputs.capacity_only
     uses: ./.github/workflows/archium2-m159-java.yml
     with:
       source_sha: ${{ inputs.source_sha || github.sha }}
