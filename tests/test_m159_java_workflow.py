@@ -13,6 +13,53 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class JavaWorkflowTest(unittest.TestCase):
+    def run_retry_fixture(self, messages):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            pause = work / "sleep"
+            pause.write_text("#!/bin/sh\nexit 0\n")
+            pause.chmod(0o755)
+            attempt = work / "attempt"
+            command = (
+                'import json, pathlib, sys; p = pathlib.Path(sys.argv[1]); '
+                'index = int(p.read_text()) if p.exists() else 0; '
+                'p.write_text(str(index + 1)); '
+                'message = json.loads(sys.argv[2])[index]; '
+                'print(message or "success"); sys.exit(7 if message else 0)'
+            )
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts/retry-archium-network.sh"),
+                 str(work / "stage.log"), "python3", "-c", command,
+                 str(attempt), json.dumps(messages)],
+                env={**os.environ, "PATH": f"{work}:{os.environ['PATH']}"},
+                capture_output=True, text=True, timeout=10,
+            )
+            log_path = work / "stage.log"
+            return result, (attempt.read_text() if attempt.exists() else "0"), (
+                log_path.read_text() if log_path.exists() else ""
+            )
+
+    def test_transient_download_failure_retries_and_recovers(self):
+        result, attempts, log = self.run_retry_fixture(
+            ["fatal: HTTP 429 Too Many Requests", "Connection reset by peer", None]
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(attempts, "3")
+        self.assertIn("HTTP 429", log)
+        self.assertIn("success", log)
+
+    def test_transient_failure_stops_after_two_retries(self):
+        result, attempts, _ = self.run_retry_fixture(["HTTP 503 Service Unavailable"] * 3)
+        self.assertEqual(result.returncode, 7, result.stderr)
+        self.assertEqual(attempts, "3")
+
+    def test_permanent_failure_stops_before_retry(self):
+        result, attempts, _ = self.run_retry_fixture(
+            ["HTTP 429 Too Many Requests\nfatal: No space left on device"]
+        )
+        self.assertEqual(result.returncode, 7, result.stderr)
+        self.assertEqual(attempts, "1")
+
     def test_unhosted_capacity_check_stops_before_cleanup_or_sync(self):
         with tempfile.TemporaryDirectory() as directory:
             temporary = Path(directory)

@@ -76,7 +76,8 @@ elif [[ "$mode" == sync ]]; then
         test ! -e "$tools"
         test ! -e "$sync_root"
         git init -q "$tools"
-        git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$depot"
+        bash "$root/scripts/retry-archium-network.sh" "$out/depot-fetch.log" \
+            git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$depot"
         git -C "$tools" checkout --detach FETCH_HEAD
         test "$(git -C "$tools" rev-parse HEAD)" = "$depot"
         export PATH="$tools:$PATH"
@@ -93,7 +94,8 @@ solutions = [{
 }]
 target_os = ["android"]
 GCLIENT
-        gclient sync --no-history --nohooks --revision "src@$chromium" 2>&1 | tee "$out/deps-sync.log"
+        bash "$root/scripts/retry-archium-network.sh" "$out/deps-sync.log" \
+            gclient sync --no-history --nohooks --revision "src@$chromium"
         test "$(git -C "$checkout" rev-parse HEAD)" = "$chromium"
     fi
     test "$(git -C "$tools" rev-parse HEAD)" = "$depot"
@@ -104,7 +106,7 @@ GCLIENT
     export ANDROID_SDK_ROOT="$ANDROID_HOME"
     ./build/install-build-deps.sh --no-prompt --android 2>&1 | tee "$out/install-build-deps.log"
     if [[ ! -f "$work/READY" ]]; then
-        gclient runhooks 2>&1 | tee "$out/hooks.log"
+        bash "$root/scripts/retry-archium-network.sh" "$out/hooks.log" gclient runhooks
     fi
     {
         "$checkout/buildtools/linux64/gn" --version
