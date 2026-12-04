@@ -9,34 +9,45 @@ diff --git a/chrome/browser/media/webrtc/desktop_media_picker_factory_impl.cc b/
  #include "base/no_destructor.h"
  #include "build/build_config.h"
  #include "chrome/browser/media/webrtc/current_tab_desktop_media_list.h"
-@@ -13,6 +14,7 @@
+@@ -13,6 +14,8 @@
  #include "chrome/browser/media/webrtc/native_desktop_media_list.h"
  #include "chrome/browser/media/webrtc/tab_desktop_media_list.h"
  #include "content/public/browser/desktop_capture.h"
++#include "content/public/common/buildflags.h"
 +#include "content/public/common/content_features.h"
 
  #if BUILDFLAG(IS_CHROMEOS)
  #include "chrome/browser/media/webrtc/desktop_media_list_ash.h"
-@@ -80,7 +82,7 @@
+@@ -80,7 +83,8 @@
  #if defined(TOOLKIT_VIEWS)
    return DesktopMediaPicker::Create(request);
  #elif BUILDFLAG(IS_ANDROID)
 -  if (base::FeatureList::IsEnabled(kAndroidMediaPicker)) {
-+  if (base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
++  if (BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE) &&
++      base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
      return DesktopMediaPicker::Create(request);
    }
    return nullptr;
 diff --git a/chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc b/chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc
 --- a/chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc
 +++ b/chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc
-@@ -77,15 +77,17 @@
+@@ -36,6 +36,7 @@
+ #include "content/public/browser/render_frame_host.h"
+ #include "content/public/browser/render_process_host.h"
+ #include "content/public/browser/web_contents.h"
++#include "content/public/common/buildflags.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "media/base/media_switches.h"
+ #include "third_party/blink/public/common/features.h"
+@@ -77,15 +78,18 @@
        media_stream_capture_indicator_(new MediaStreamCaptureIndicator()) {
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M161);
 
 +#if BUILDFLAG(ENABLE_SCREEN_CAPTURE)
  #if BUILDFLAG(IS_ANDROID)
 -  if (base::FeatureList::IsEnabled(kAndroidMediaPicker)) {
-+  if (base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
++  if (BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE) &&
++      base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
      media_access_handlers_.push_back(
          std::make_unique<DisplayMediaAccessHandler>());
    }
@@ -50,37 +61,38 @@ diff --git a/chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc b/c
 
  #if BUILDFLAG(ENABLE_EXTENSIONS)
  #if BUILDFLAG(IS_CHROMEOS)
-@@ -134,7 +136,8 @@
+@@ -134,7 +138,8 @@
    // bypassing blink side checks.
    if (request.video_type ==
            blink::mojom::MediaStreamType::DISPLAY_VIDEO_CAPTURE &&
 -      !base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
-+      (!BUILDFLAG(ENABLE_SCREEN_CAPTURE) ||
++      (!BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE) ||
 +       !base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing))) {
      std::move(callback).Run(
          blink::mojom::StreamDevicesSet(),
          blink::mojom::MediaStreamRequestResult::NOT_SUPPORTED, nullptr);
+diff --git a/content/public/common/BUILD.gn b/content/public/common/BUILD.gn
+--- a/content/public/common/BUILD.gn
++++ b/content/public/common/BUILD.gn
+@@ -24,6 +24,7 @@
+     "ENABLE_DEVTOOLS_FRONTEND=$enable_devtools_frontend",
+     "ENABLE_PLUGINS=$enable_plugins",
+     "ENABLE_SCREEN_CAPTURE=$enable_screen_capture",
++    "ENABLE_ANDROID_SCREEN_CAPTURE=$enable_android_screen_capture",
+     "LOAD_WEBUI_FROM_DISK=$load_webui_from_disk",
+   ]
+ }
 diff --git a/content/public/common/features.gni b/content/public/common/features.gni
 --- a/content/public/common/features.gni
 +++ b/content/public/common/features.gni
-@@ -17,13 +17,18 @@
+@@ -17,6 +17,10 @@
 
    # Enables separate renderer binary.
    enable_separate_renderer_binary = false
 +
-+  # Embedders without a verified Android picker provider can omit screen
-+  # capture.
++  # Embedders without a verified picker can disable Android display requests
++  # while retaining the shared screen capture build dependencies.
 +  enable_android_screen_capture = true
  }
 
  # Screen capture is enabled on most platforms. Currently, screen capture
- # is only enabled for desktop Android, but should be enabled on all Android
- # at some point once the feature is stable. See crbug.com/40418135.
--enable_screen_capture = is_linux || is_chromeos || (is_apple && use_blink) ||
--                        is_win || is_android || is_fuchsia
-+enable_screen_capture =
-+    is_linux || is_chromeos || (is_apple && use_blink) || is_win ||
-+    (is_android && enable_android_screen_capture) || is_fuchsia
-
- assert(
-     !enable_separate_renderer_binary || is_win || is_mac || is_linux,

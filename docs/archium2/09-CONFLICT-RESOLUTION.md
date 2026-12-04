@@ -24,6 +24,6 @@ El delta R5 sigue en `patches/archium-desktop.patch` y permanece disponible para
 
 ## R1.3 · Captura opcional y reanudación
 
-`50-optional-screen-capture.patch` agrega un opt-out Android que el candidato público activa con `enable_android_screen_capture = false`. GN excluye los componentes Java y C++ del picker. El dispatcher rechaza solicitud de pantalla aun si se habilita la feature de runtime. Las rutas de cámara y micrófono y las tres protecciones upstream del picker se preservan. La reactivación requiere demostrar un proveedor público `@ServiceImpl`, registro ServiceLoader y QA de consentimiento, rechazo, callbacks tardíos y recreación.
+`50-optional-screen-capture.patch` agrega un opt-out Android que el candidato público activa con `enable_android_screen_capture = false`. El flag general de Chromium mantiene las dependencias de Java y JNI, incluido el toolbar de compartir pestaña. La buildflag del candidato bloquea el registro del handler y la selección de pantalla en el navegador aunque se active la feature de runtime. Las rutas de cámara y micrófono y las tres protecciones upstream del picker se preservan. La reactivación requiere demostrar un proveedor público `@ServiceImpl`, registro ServiceLoader y QA de consentimiento, rechazo, callbacks tardíos y recreación.
 
 `--apply` acepta una cadena completa ya aplicada tras verificar sus postimágenes y revalidar los módulos contra los objetos Git del pin. Un árbol intermedio o editado falla antes de aplicar cambios.

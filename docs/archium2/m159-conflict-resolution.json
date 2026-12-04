@@ -493,5 +493,13 @@
     "decision": "PORT",
     "reason_for_decision": "El selector Android utiliza el feature real kUserMediaScreenCapturing cuando se incluye la captura.",
     "android_qa": "NOT RUN"
+  },
+  {
+    "path": "content/public/common/BUILD.gn",
+    "chromium_159_sha256": "21b01ef557ed3e14f9d4cf8e5f8fd2286c55054ea6d9b8d9972089cca4c3c72d",
+    "category": "E",
+    "decision": "PORT",
+    "reason_for_decision": "Exporta ENABLE_ANDROID_SCREEN_CAPTURE al dispatcher y selector sin excluir clases Java de M159.",
+    "android_qa": "NOT RUN"
   }
 ]

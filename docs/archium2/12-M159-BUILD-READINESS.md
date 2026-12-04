@@ -73,3 +73,7 @@ La preparación ahora registra el SHA-256 del binario Siso instalado por el sync
 ### Validación del toolchain, run 47182616419
 
 El runner pasó el gate de disco. Terminó el sync y los hooks y registró el SHA-256 local de Siso. El chequeo posterior esperaba un ejecutable Clang dentro del NDK. El índice ZIP del paquete CIPD fijado por DEPS confirmó el sysroot y la ausencia de ese ejecutable y de `source.properties`. Chromium obtiene Clang por separado en `third_party/llvm-build/Release+Asserts`. La verificación y el recibo de checkpoint usan ahora el compilador propio y un header del sysroot del NDK. GN generation, Java, JNI y APK quedaron en NOT RUN. [Resultado del run](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/47182616419)
+
+### Primera compilación Java, run 47236263543
+
+Se completaron capacidad, sync, parches y Portal, generación GN, ambos chequeos GN y el target de headers JNI. `chrome_java` falló al resolver `TabSharingToolbarUiCoordinator`: R1.3 había deshabilitado el flag general que incluye esa clase, aunque `RootUiCoordinator` la referencia de forma incondicional. La corrección conserva las dependencias generales de Chromium y aplica el opt-out del candidato en el dispatcher nativo y el selector. Java y la compilación con el nuevo grafo requieren otro run. [Ver ejecución](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/47236263543)

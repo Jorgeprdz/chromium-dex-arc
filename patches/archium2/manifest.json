@@ -95,20 +95,24 @@
     {
       "files": {
         "chrome/browser/media/webrtc/desktop_media_picker_factory_impl.cc": {
-          "after": "2d693932611cdb0c7abeba11f43a83d87259d1465d9507322b943c2e7963ebc3",
+          "after": "ea4b7e53653d3b90adf72e75f433b88c89f68c9792fb437a85e31f84f4fe2ba0",
           "before": "a6863a16ef69d358bd382ae30011ca1a6b81d6a7dd8e2895e4712f0bfe34a949"
         },
         "chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc": {
-          "after": "8e0265fa3780cf26a3e797d4c5c6b7d3d6daa50933ec0d7265d9a9f4bdf1713c",
+          "after": "cc7d614fa8018594ba5bf002d456c8716813ee97189503da533df95c54f2e094",
           "before": "2b7e8f5602ebef567a014947e9d27dc0f3f17ef734f750bdc8d2a62c328b2c9e"
         },
+        "content/public/common/BUILD.gn": {
+          "after": "f96bb15cd7e3e924f35c2d681ff24946425d7846613c4b5b80bb7a3b2eecbf3f",
+          "before": "21b01ef557ed3e14f9d4cf8e5f8fd2286c55054ea6d9b8d9972089cca4c3c72d"
+        },
         "content/public/common/features.gni": {
-          "after": "84795d4906a0e471e72a443c2f18b849c889542e7deba5a9d94e5a46f7aafea7",
+          "after": "4af47e6c085333e7ccdcf75391232fad169483d89457e5e1675b9d6520de3432",
           "before": "a2519bb334d90af62a7b67e297cb1922e2d2720f9389886984c09e5a803bd70c"
         }
       },
       "patch": "50-optional-screen-capture.patch",
-      "sha256": "43fc7d2b41eee34cbab7da831485b9911309ae40a1ff8007fef567596113f822"
+      "sha256": "037b32f7e436f02f9de59cdff3c2110b71d5df22706d53353c2e4428dbee3546"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"
