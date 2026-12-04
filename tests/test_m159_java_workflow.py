@@ -136,13 +136,26 @@ case "$1 $2" in
 esac
 """)
             gh.chmod(0o755)
+            uname = temporary / "uname"
+            uname.write_text("#!/bin/sh\nprintf 'Darwin\n'\n")
+            uname.chmod(0o755)
+            notification = temporary / "notification"
+            osascript = temporary / "osascript"
+            osascript.write_text(
+                '#!/bin/sh\ncat > /dev/null\nprintf "%s\n" "$@" > "$NOTIFICATION_RECEIPT"\n'
+            )
+            osascript.chmod(0o755)
             env = {**os.environ, "PATH": f"{temporary}:{os.environ['PATH']}",
-                   "ARCHIUM_REPORT_DIR": str(temporary)}
+                   "ARCHIUM_REPORT_DIR": str(temporary), "CLICOLOR_FORCE": "1",
+                   "NO_COLOR": "", "ARCHIUM_NOTIFY": "1",
+                   "NOTIFICATION_RECEIPT": str(notification)}
             result = subprocess.run(
                 ["bash", str(ROOT / "scripts/monitor-archium-run.sh"), "123"],
                 env=env, capture_output=True, text=True, timeout=15,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("\x1b[31m", result.stdout)
+            self.assertEqual(notification.read_text().splitlines(), ["-", "FAILURE", "123"])
             self.assertIn("Java: FAILURE", result.stdout)
             self.assertIn("4. Capacity gate: FAILURE", result.stdout)
             self.assertIn("Inventory: SKIPPED", result.stdout)
@@ -151,8 +164,20 @@ esac
                 self.assertTrue({"run.json", "jobs.json", "summary.txt", "failed-jobs.log",
                                  "artifacts.json", "identity.json", "SHA256SUMS"} <= set(report.namelist()))
                 self.assertEqual(json.loads(report.read("identity.json"))["run_id"], 123)
+                self.assertNotIn(b"\x1b", report.read("summary.txt"))
                 self.assertIn(b"[REDACTED]", report.read("failed-jobs.log"))
                 self.assertNotIn(b"ghp_", report.read("failed-jobs.log"))
+
+            gh.write_text(gh.read_text().replace("failure", "success"))
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts/monitor-archium-run.sh"), "123"],
+                env=env, capture_output=True, text=True, timeout=15,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("\x1b[32m", result.stdout)
+            self.assertEqual(notification.read_text().splitlines(), ["-", "SUCCESS", "123"])
+            with ZipFile(temporary / "ARCHIUM-M159-RUN-123.zip") as report:
+                self.assertNotIn("failed-jobs.log", report.namelist())
 
 
 if __name__ == "__main__":

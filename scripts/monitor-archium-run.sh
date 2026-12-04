@@ -66,15 +66,39 @@ while :; do
     fi
     jobs=$(gh api "$jobs_api" --hostname github.com --paginate --jq "$jobs_filter" 2>/dev/null) ||
         jobs='Listado de jobs temporalmente no disponible.'
+    heading=$(printf '%s | %s | %02d:%02d:%02d' "$(date -u +%FT%TZ)" "$label" \
+        "$((elapsed / 3600))" "$((elapsed / 60 % 60))" "$((elapsed % 60))")
     {
-        printf '%s | %s | %02d:%02d:%02d\n' "$(date -u +%FT%TZ)" "$label" \
-            "$((elapsed / 3600))" "$((elapsed / 60 % 60))" "$((elapsed % 60))"
+        printf '%s\n' "$heading"
         printf 'Workflow %s (%s)\nRama %s\nCommit %s\n%s\n' "${title:--}" "$workflow" "$branch" "$sha" "$url"
         printf '%s\n' "${jobs:-Aún no hay jobs registrados.}"
-    } | tee "$report/summary.txt"
+    } > "$report/summary.txt"
+    if [[ -z "${NO_COLOR:-}" ]] &&
+        { [[ "${CLICOLOR_FORCE:-}" == 1 ]] || [[ -t 1 && "${TERM:-dumb}" != dumb ]]; }; then
+        case "$conclusion" in
+            success) color=32 ;;
+            failure|timed_out|startup_failure|action_required) color=31 ;;
+            *) color=33 ;;
+        esac
+        printf '\033[%sm%s\033[0m\n' "$color" "$heading"
+        sed '1d' "$report/summary.txt"
+    else
+        cat "$report/summary.txt"
+    fi
     [[ "$status" == completed ]] && break
     sleep 30
 done
+
+# Notify at completion even if GitHub's log download or report generation is slow.
+if [[ "${ARCHIUM_NOTIFY:-1}" != 0 && "$(uname -s)" == Darwin ]] && command -v osascript >/dev/null; then
+    osascript - "$label" "$run_id" >/dev/null 2>&1 <<'APPLESCRIPT' || true
+on run argv
+    set runStatus to item 1 of argv
+    set runID to item 2 of argv
+    display notification (runStatus & " · Run " & runID) with title "Archium M159"
+end run
+APPLESCRIPT
+fi
 
 # Fetch terminal metadata once. The report keeps a valid receipt if an endpoint is unavailable.
 save_json() {
