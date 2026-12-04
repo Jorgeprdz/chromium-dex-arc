@@ -114,8 +114,21 @@ GCLIENT
         siso="$checkout/third_party/siso/cipd/siso"
         test -x "$siso"
         sha256sum "$siso"
-        test -s "$checkout/third_party/android_sdk/public/platforms/android-37.2/android.jar"
-        test -x "$checkout/third_party/android_toolchain/ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+        # Chromium uses its own Clang; the DEPS NDK package provides the sysroot.
+        clang="$checkout/third_party/llvm-build/Release+Asserts/bin/clang"
+        android_jar="$checkout/third_party/android_sdk/public/platforms/android-37.2/android.jar"
+        ndk_header="$checkout/third_party/android_toolchain/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/android/api-level.h"
+        if [[ ! -x "$clang" ]]; then
+            printf 'Missing executable Chromium Clang: %s\n' "$clang" >&2
+            exit 1
+        fi
+        for file in "$android_jar" "$ndk_header"; do
+            if [[ ! -s "$file" ]]; then
+                printf 'Missing Android toolchain file: %s\n' "$file" >&2
+                exit 1
+            fi
+        done
+        sha256sum "$clang" "$android_jar" "$ndk_header"
     } 2>&1 | tee "$out/toolchain.log"
     printf '%s\n' "$depot" > "$work/READY"
 else

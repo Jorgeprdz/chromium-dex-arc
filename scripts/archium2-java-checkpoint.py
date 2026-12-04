@@ -59,7 +59,9 @@ def prepared_identity(workspace):
                 "third_party/jdk/current/bin/javac",
                 "third_party/siso/cipd/siso",
                 "third_party/android_sdk/public/platforms/android-37.2/android.jar",
-                "third_party/android_toolchain/ndk/source.properties",
+                "third_party/llvm-build/Release+Asserts/bin/clang",
+                "third_party/android_toolchain/ndk/toolchains/llvm/prebuilt/linux-x86_64/"
+                "sysroot/usr/include/android/api-level.h",
             )
         },
     }

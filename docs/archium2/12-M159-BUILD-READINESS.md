@@ -69,3 +69,7 @@ La lista de limpieza del runner desechable incluye el SDK Android de la imagen, 
 La limpieza dejó 112.33 GiB libres y el gate de 110 GiB aprobó. El sync de Chromium y DEPS, la instalación de dependencias y los hooks terminaron. La comprobación `siso version` consultó Gitiles para obtener metadatos del binario CIPD y recibió HTTP 429. GN generation, Java, JNI y APK quedaron en NOT RUN.
 
 La preparación ahora registra el SHA-256 del binario Siso instalado por el sync fijado en DEPS mediante una comprobación local. También agrega depot_tools al PATH antes del bootstrap para que gsutil encuentre luci-auth. [Resultado del run](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/47179435382)
+
+### Validación del toolchain, run 47182616419
+
+El runner pasó el gate de disco. Terminó el sync y los hooks y registró el SHA-256 local de Siso. El chequeo posterior esperaba un ejecutable Clang dentro del NDK. El índice ZIP del paquete CIPD fijado por DEPS confirmó el sysroot y la ausencia de ese ejecutable y de `source.properties`. Chromium obtiene Clang por separado en `third_party/llvm-build/Release+Asserts`. La verificación y el recibo de checkpoint usan ahora el compilador propio y un header del sysroot del NDK. GN generation, Java, JNI y APK quedaron en NOT RUN. [Resultado del run](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/47182616419)
