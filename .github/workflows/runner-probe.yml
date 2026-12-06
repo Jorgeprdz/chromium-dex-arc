@@ -1,11 +1,17 @@
 name: Chromium builder resource inventory
-run-name: ${{ inputs.capacity_only && 'Archium M159 · Storage census' || github.ref == 'refs/heads/feat/archium-2-mobile' && format('Archium M159 Java and JNI · {0}', github.sha) || 'Chromium builder resource inventory' }}
+run-name: ${{ inputs.capacity_only && 'Archium M159 · Storage census' || github.ref == 'refs/heads/feat/archium-2-mobile' && format('ARCHIUM M159 One Pass · {0}', github.sha) || 'Chromium builder resource inventory' }}
 
 on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Optional exact M159 commit to validate under the registered workflow
+        description: Exact M159 commit to build under the registered workflow
+        type: string
+      checkpoint_run:
+        description: Optional compatible M159 checkpoint run
+        type: string
+      checkpoint_sha256:
+        description: SHA-256 of the checkpoint manifest
         type: string
       capacity_only:
         description: Measure hosted storage without syncing or compiling Chromium
@@ -45,8 +51,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  m159-java:
+  m159-apk:
     if: github.ref == 'refs/heads/feat/archium-2-mobile' && !inputs.capacity_only
-    uses: ./.github/workflows/archium2-m159-java.yml
+    uses: ./.github/workflows/archium2-m159-build.yml
     with:
       source_sha: ${{ inputs.source_sha || github.sha }}
+      checkpoint_run: ${{ inputs.checkpoint_run }}
+      checkpoint_sha256: ${{ inputs.checkpoint_sha256 }}

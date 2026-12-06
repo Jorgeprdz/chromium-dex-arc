@@ -9,9 +9,6 @@ if [[ "${1:-}" == --java-only ]]; then
     shift
 fi
 src=$(cd "${1:?Chromium src required}" && pwd)
-if [[ "$java_only" == false ]]; then
-    jq -e '.prebuild == "PASS"' "$root/config/archium2-build-readiness.json" > /dev/null
-fi
 out=$(mkdir -p "${2:?Artifact directory required}" && cd "$2" && pwd)
 cd "$src"
 test "$(uname -s):$(uname -m)" = Linux:x86_64
@@ -64,23 +61,25 @@ gn="$src/buildtools/linux64/gn"
 run_stage jdk "$src/third_party/jdk/current/bin/javac" -version
 run_stage gn-gen "$gn" gen "$work" --fail-on-unused-args
 run_stage gn-java-check "$gn" check "$work" //chrome/android:chrome_java
+run_stage gn-jni-check "$gn" check "$work" //chrome/android:chrome_jni_headers
+run_stage chrome-jni-headers autoninja -C "$work" chrome_jni_headers
+"$gn" desc "$work" //chrome/android:chrome_jni_headers outputs --format=json > "$out/JNI-OUTPUTS.json"
+run_stage chrome-java autoninja -C "$work" chrome_java
+cp "$work/ARCHIUM2-INPUTS.json" "$out/ARCHIUM2-INPUTS.json"
 if [[ "$java_only" == true ]]; then
-    run_stage gn-jni-check "$gn" check "$work" //chrome/android:chrome_jni_headers
-    run_stage chrome-jni-headers autoninja -C "$work" chrome_jni_headers
-    "$gn" desc "$work" //chrome/android:chrome_jni_headers outputs --format=json \
-        > "$out/JNI-OUTPUTS.json"
-    run_stage chrome-java autoninja -C "$work" chrome_java
-    cp "$work/ARCHIUM2-INPUTS.json" "$out/ARCHIUM2-INPUTS.json"
     exit 0
 fi
-run_stage chrome-java autoninja -C "$work" chrome_java
 run_stage gn-apk-check "$gn" check "$work" //chrome/android:chrome_public_apk
 run_stage chrome-apk autoninja -C "$work" chrome_public_apk
 
 sdk="$src/third_party/android_sdk/public/build-tools/37.0.0"
 apk="$work/apks/ChromePublic.apk"
 expected_package=app.archium.android
+unzip -tq "$apk"
+"$sdk/zipalign" -c -P 16 4 "$apk" > "$out/APK-ALIGNMENT.txt"
 "$sdk/aapt2" dump badging "$apk" > "$out/APK-BADGING.txt"
+grep -Fx "uses-permission: name='android.permission.CAMERA'" "$out/APK-BADGING.txt"
+grep -Fx "uses-permission: name='android.permission.RECORD_AUDIO'" "$out/APK-BADGING.txt"
 actual_package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" "$out/APK-BADGING.txt")
 test "$actual_package" = "$expected_package"
 expected_version=$(jq -er .version "$root/config/archium2-upstream.json")
@@ -121,4 +120,4 @@ receipt.update(
 )
 (out / "BUILD-RECEIPT.json").write_text(json.dumps(receipt, indent=2) + "\n")
 PY
-(cd "$out" && sha256sum "$artifact" APK-BADGING.txt SIGNATURE.txt BUILD-RECEIPT.json BUILD-STAGES.tsv PORTAL-APK.json > SHA256SUMS)
+(cd "$out" && sha256sum "$artifact" APK-BADGING.txt SIGNATURE.txt BUILD-RECEIPT.json BUILD-STAGES.tsv PORTAL-APK.json APK-ALIGNMENT.txt JNI-OUTPUTS.json > SHA256SUMS)

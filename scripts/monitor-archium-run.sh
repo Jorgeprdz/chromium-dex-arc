@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only handoff for the M159 Java workflow. Compatible with macOS Bash 3.2.
+# Monitor for M159 workflows and artifact downloads. Compatible with macOS Bash 3.2.
 set -euo pipefail
 umask 077
 
@@ -27,8 +27,15 @@ snapshot_filter='[.id, (.path | split("@")[0] | split("/") | last), .head_branch
     (try (((if .status == "completed" then (.updated_at | fromdateiso8601) else now end)
       - ((.run_started_at // .created_at) | fromdateiso8601)) | floor | if . < 0 then 0 else . end) catch 0), (.name // "-")] | @tsv'
 jobs_filter='def status_text: ascii_upcase | gsub("_"; " ");
-    .jobs[]? | ("\(.name): \((.conclusion // .status) | status_text)"),
-    (.steps[]? | "  \(.number). \(.name): \((.conclusion // .status) | status_text)")'
+    def duration:
+      if .started_at then
+        " · " + (try (((.completed_at // (now | todateiso8601) | fromdateiso8601)
+            - (.started_at | fromdateiso8601)) | floor | tostring) catch "?") + "s"
+      else "" end;
+    .jobs[]? | ( "\(.name): \((.conclusion // .status) | status_text)" ),
+    ((.steps // []) as $steps | $steps[] |
+       "  \(.number). \(.name): \((.conclusion // .status) | status_text)\(duration)" +
+       (if .status == "in_progress" then " · etapa \(.number) de \($steps | map(.number) | max)" else "" end))'
 
 retry_delay=30
 errors=0
@@ -55,7 +62,7 @@ while :; do
           "$event" != workflow_dispatch || "$url" != "https://github.com/$repo/actions/runs/$run_id" ||
           ! "$sha" =~ ^[0-9a-f]{40}$ || ! "$elapsed" =~ ^[0-9]+$ ||
           ! "$status" =~ ^[a-z_]+$ || ! "$conclusion" =~ ^([a-z_]+|-)$ ||
-          ( "$workflow" != archium2-m159-java.yml && "$workflow" != runner-probe.yml ) ||
+          ( "$workflow" != archium2-m159-java.yml && "$workflow" != runner-probe.yml && "$workflow" != archium2-m159-build.yml ) ||
           ( -n "${ARCHIUM_RUN_EXPECTED_SHA:-}" && "$sha" != "$ARCHIUM_RUN_EXPECTED_SHA" ) ]]; then
         printf 'La identidad del run no corresponde a la validación M159 esperada.\n' >&2
         exit 2
@@ -121,7 +128,7 @@ if [[ "$conclusion" != success && "$conclusion" != skipped ]]; then
     fi
 fi
 {
-    printf '\nArtifacts (sólo inventario)\n'
+    printf '\nArtifacts\n'
     gh api "$artifacts_api" --hostname github.com --jq \
         '.artifacts[]? | "\(.name) | \(.size_in_bytes) bytes | expirado=\(.expired)"' 2>/dev/null ||
         printf 'Inventario temporalmente no disponible.\n'
@@ -131,15 +138,44 @@ destination="${ARCHIUM_REPORT_DIR:-$HOME/Downloads}"
 mkdir -p "$destination"
 destination=$(cd "$destination" && pwd)
 archive="$destination/ARCHIUM-M159-RUN-$run_id.zip"
+if ! gh run view "$run_id" --repo "$repo" --log > "$report/jobs.log" 2>/dev/null; then
+    printf 'GitHub no devolvió los logs completos.\n' | tee -a "$report/summary.txt"
+fi
+if [[ -s "$report/jobs.log" ]]; then
+    printf '\nÚltimas líneas de progreso de sincronización o compilación\n'
+    grep -E 'Still working on:|Syncing projects:|\[[0-9]+/[0-9]+\]|Build (Failure|Succeeded)' "$report/jobs.log" | tail -n 8 || true
+fi
+if [[ -s "$report/failed-jobs.log" ]]; then
+    printf '\nErrores del run\n'
+    grep -Ei 'error:|FAILED:|timed out|no space|##\[error\]' "$report/failed-jobs.log" | tail -n 12 || true
+fi
+
+downloads="$destination/ARCHIUM-M159-RUN-$run_id-artifacts"
+if gh api "$artifacts_api" --hostname github.com --jq '.artifacts[]? | select(.expired == false) | .id' 2>/dev/null | grep -q '[0-9]'; then
+    mkdir -p "$downloads"
+    if gh run download "$run_id" --repo "$repo" --dir "$downloads"; then
+        while IFS= read -r apk; do
+            if (cd "$(dirname "$apk")" && shasum -a 256 -c SHA256SUMS); then
+                printf 'APK verificado: %s\n' "$apk" | tee -a "$report/summary.txt"
+            else
+                printf 'APK con verificación fallida: %s\n' "$apk" | tee -a "$report/summary.txt"
+            fi
+        done < <(find "$downloads" -type f -name Archium.apk)
+    else
+        printf 'Descarga de artifacts incompleta: %s\n' "$downloads" | tee -a "$report/summary.txt"
+    fi
+fi
 (
     cd "$report"
     shasum -a 256 ./*.json summary.txt > SHA256SUMS
     if [[ -f failed-jobs.log ]]; then shasum -a 256 failed-jobs.log >> SHA256SUMS; fi
+    if [[ -s jobs.log ]]; then shasum -a 256 jobs.log >> SHA256SUMS; fi
     # Stage the new ZIP on the destination volume, then atomically replace a previous report.
     temporary_zip=$(mktemp -d "$destination/.archium-run.XXXXXXXX")
     trap 'rm -rf -- "$temporary_zip"' EXIT
     zip -q "$temporary_zip/report.zip" ./*.json summary.txt SHA256SUMS
     if [[ -f failed-jobs.log ]]; then zip -q "$temporary_zip/report.zip" failed-jobs.log; fi
+    if [[ -s jobs.log ]]; then zip -q "$temporary_zip/report.zip" jobs.log; fi
     mv -f "$temporary_zip/report.zip" "$archive"
 )
 printf 'Informe: %s\n' "$archive"

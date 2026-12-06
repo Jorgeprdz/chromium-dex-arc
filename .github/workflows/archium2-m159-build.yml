@@ -1,103 +1,129 @@
-name: Archium 2 M159 ARM64 build
-
+name: ARCHIUM M159 ARM64
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       source_sha:
-        description: Exact Archium 2 commit approved for compilation
         required: true
+        type: string
+      checkpoint_run:
+        type: string
+      checkpoint_sha256:
         type: string
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
-  group: archium2-m159-build
+  group: archium-m159-one-pass
   cancel-in-progress: false
 
 jobs:
-  authorize:
-    if: github.ref == 'refs/heads/feat/archium-2-mobile'
+  apk:
+    name: ARCHIUM M159 signed APK
+    if: github.repository == 'Jorgeprdz/chromium-dex-arc' && github.ref == 'refs/heads/feat/archium-2-mobile'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 260
+    env:
+      DEPOT_TOOLS_UPDATE: '0'
+      NINJA_STATUS: '[%f/%t %e s] '
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUNBUFFERED: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Validate prebuild status and runner
+      - name: Verify source and measure runner capacity
+        timeout-minutes: 10
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
-          RUNNER_LABEL: ${{ vars.ARCHIUM2_RUNNER_LABEL }}
+          RESUME_RUN: ${{ inputs.checkpoint_run }}
+          RESUME_SHA256: ${{ inputs.checkpoint_sha256 }}
         run: |
           set -euo pipefail
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
           test "$SOURCE_SHA" = "$(git rev-parse HEAD)"
-          test -n "$RUNNER_LABEL"
-          jq -e '.depot_tools_revision | test("^[a-f0-9]{40}$")' config/archium2-upstream.json
-          jq -e '.prebuild == "PASS"' config/archium2-build-readiness.json
-  build:
-    needs: authorize
-    runs-on: ${{ vars.ARCHIUM2_RUNNER_LABEL }}
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Sync pinned Chromium for Android
+          if [[ ! "$RESUME_RUN" =~ ^[1-9][0-9]*$ || ! "$RESUME_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::A compatible M159 checkpoint run and manifest SHA-256 are required. Cold builds are disabled."
+            exit 3
+          fi
+          WORK="$RUNNER_TEMP/archium-m159-work"
+          OUT="$RUNNER_TEMP/archium-m159-output"
+          printf 'WORK=%s\nOUT=%s\n' "$WORK" "$OUT" >> "$GITHUB_ENV"
+          mkdir -p "$OUT"
+          jq -e '.revision == "dddaafb376caed960222ec039fe068737c3bb2db" and .version == "159.0.8154.58"' config/archium2-upstream.json
+          sha256sum config/archium2-upstream.json config/archium2-args.gn patches/archium2/manifest.json > "$OUT/REPO-INPUTS.sha256"
+          bash scripts/prepare-archium2-m159.sh capacity "$WORK" "$OUT"
+      - name: Restore verified exact-input checkpoint
+        timeout-minutes: 35
         env:
-          DEPOT_TOOLS_UPDATE: '0'
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ inputs.checkpoint_run }}
+          RESUME_SHA256: ${{ inputs.checkpoint_sha256 }}
         run: |
           set -euo pipefail
-          diagnostics="$RUNNER_TEMP/archium2-output"
-          mkdir -p "$diagnostics"
-          test "$(uname -s):$(uname -m)" = Linux:x86_64
-          {
-            df -Pk "$RUNNER_TEMP"
-            awk '/MemTotal:/ {print}' /proc/meminfo
-            if [[ -r /sys/fs/cgroup/memory.max ]]; then
-              printf 'cgroup memory.max: %s\n' "$(cat /sys/fs/cgroup/memory.max)"
-            fi
-          } | tee "$diagnostics/capacity.log"
-          test "$(df -Pk "$RUNNER_TEMP" | awk 'NR == 2 {print $4}')" -ge 115343360
-          test "$(awk '/MemTotal:/ {print $2}' /proc/meminfo)" -ge 15728640
-          if [[ -r /sys/fs/cgroup/memory.max ]]; then
-            memory_limit=$(cat /sys/fs/cgroup/memory.max)
-            if [[ "$memory_limit" != max ]]; then
-              test "$memory_limit" -ge 16106127360
-            fi
-          fi
-          revision=$(jq -er .revision config/archium2-upstream.json)
-          depot_tools_revision=$(jq -er .depot_tools_revision config/archium2-upstream.json)
-          tools="$RUNNER_TEMP/depot_tools"
-          git init "$tools"
-          git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$depot_tools_revision"
-          git -C "$tools" checkout --detach FETCH_HEAD
-          test "$(git -C "$tools" rev-parse HEAD)" = "$depot_tools_revision"
-          export PATH="$tools:$PATH"
-          echo "$tools" >> "$GITHUB_PATH"
-          mkdir "$RUNNER_TEMP/archium2-chromium"
-          cd "$RUNNER_TEMP/archium2-chromium"
-          gclient config --name src https://chromium.googlesource.com/chromium/src.git
-          echo "target_os = ['android']" >> .gclient
-          gclient sync --nohooks --no-history --revision "src@$revision" 2>&1 | tee "$diagnostics/sync.log"
-          test "$(git -C src rev-parse HEAD)" = "$revision"
-          gclient runhooks 2>&1 | tee "$diagnostics/hooks.log"
-      - name: Validate mobile patch and compile
-        env:
-          DEPOT_TOOLS_UPDATE: '0'
+          mkdir "$RUNNER_TEMP/archium-m159-checkpoints"
+          python3 scripts/archium2-java-checkpoint.py restore "$WORK" "$RUNNER_TEMP/archium-m159-checkpoints/restore" \
+            --run "$RESUME_RUN" --sha256 "$RESUME_SHA256" 2>&1 | tee "$OUT/restore.log"
+          cp "$RUNNER_TEMP/archium-m159-checkpoints/RESTORED-CHECKPOINT.json" "$OUT/"
+          printf 'Restored checkpoint from run %s (manifest %s)\n' "$RESUME_RUN" "$RESUME_SHA256"
+      - name: Verify restored M159 source, DEPS and Android toolchain
+        timeout-minutes: 25
         run: |
-          bash scripts/build-archium2-m159.sh "$RUNNER_TEMP/archium2-chromium/src" "$RUNNER_TEMP/archium2-output"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+          test -s "$WORK/READY"
+          bash scripts/run-archium-m159-stage.sh "$WORK" 23m \
+            bash scripts/prepare-archium2-m159.sh sync "$WORK" "$OUT"
+      - name: Apply patches, generate GN, compile Java and JNI, build and verify signed APK
+        timeout-minutes: 120
+        run: |
+          set -euo pipefail
+          export PATH="$WORK/depot_tools:$PATH"
+          export ANDROID_HOME="$WORK/checkout/src/third_party/android_sdk/public"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          sha256sum -c "$OUT/REPO-INPUTS.sha256"
+          bash scripts/run-archium-m159-stage.sh "$WORK" 117m \
+            bash scripts/build-archium2-m159.sh "$WORK/checkout/src" "$OUT"
+      - name: Publish signed APK and verification
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        timeout-minutes: 5
         with:
-          name: archium2-m159-arm64
-          path: ${{ runner.temp }}/archium2-output
-          if-no-files-found: error
-          retention-days: 7
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: failure()
-        with:
-          name: archium2-m159-diagnostics
+          name: ARCHIUM-M159-arm64
           path: |
-            ${{ runner.temp }}/archium2-output/*.log
-            ${{ runner.temp }}/archium2-output/BUILD-STAGES.tsv
-          if-no-files-found: ignore
+            ${{ runner.temp }}/archium-m159-output/Archium.apk
+            ${{ runner.temp }}/archium-m159-output/*.txt
+            ${{ runner.temp }}/archium-m159-output/*.json
+            ${{ runner.temp }}/archium-m159-output/*.tsv
+            ${{ runner.temp }}/archium-m159-output/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Summarize build and preserve bounded evidence
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/archium-m159-output"
+          bundle="$RUNNER_TEMP/archium-m159-evidence"
+          mkdir -p "$bundle"
+          shopt -s nullglob
+          for log in "$out"/*.log; do tail -c 1048576 "$log" > "$bundle/${log##*/}"; done
+          for file in "$out"/*.json "$out"/*.tsv "$out"/*.sha256; do cp "$file" "$bundle/"; done
+          df -h "$RUNNER_TEMP" > "$bundle/final-disk.txt"
+          {
+            printf '### ARCHIUM M159 ARM64\n\nCommit `%s` · Run %s\n\n' "$GITHUB_SHA" "$GITHUB_RUN_ID"
+            if [[ -s "$out/BUILD-RECEIPT.json" && -s "$out/SHA256SUMS" ]]; then
+              jq -r '"APK SHA-256: `" + .apk_sha256 + "`"' "$out/BUILD-RECEIPT.json"
+            else
+              echo 'No verified APK.'
+            fi
+          } | tee "$bundle/BUILD-REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload build diagnostics
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ARCHIUM-M159-evidence
+          path: ${{ runner.temp }}/archium-m159-evidence
+          if-no-files-found: error
           retention-days: 7

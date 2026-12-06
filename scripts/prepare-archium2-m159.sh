@@ -73,8 +73,6 @@ elif [[ "$mode" == sync ]]; then
     sync_root="$work/checkout"
     checkout="$sync_root/src"
     if [[ ! -f "$work/READY" ]]; then
-        test ! -e "$tools"
-        test ! -e "$sync_root"
         git init -q "$tools"
         bash "$root/scripts/retry-archium-network.sh" "$out/depot-fetch.log" \
             git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$depot"
@@ -82,7 +80,7 @@ elif [[ "$mode" == sync ]]; then
         test "$(git -C "$tools" rev-parse HEAD)" = "$depot"
         export PATH="$tools:$PATH"
         bash "$tools/ensure_bootstrap"
-        mkdir "$sync_root"
+        mkdir -p "$sync_root"
         cd "$sync_root"
         cat > .gclient <<'GCLIENT'
 solutions = [{
@@ -95,7 +93,7 @@ solutions = [{
 target_os = ["android"]
 GCLIENT
         bash "$root/scripts/retry-archium-network.sh" "$out/deps-sync.log" \
-            gclient sync --no-history --nohooks --revision "src@$chromium"
+            gclient sync --verbose --no-history --nohooks --revision "src@$chromium"
         test "$(git -C "$checkout" rev-parse HEAD)" = "$chromium"
     fi
     test "$(git -C "$tools" rev-parse HEAD)" = "$depot"
@@ -104,7 +102,10 @@ GCLIENT
     cd "$checkout"
     export ANDROID_HOME="$checkout/third_party/android_sdk/public"
     export ANDROID_SDK_ROOT="$ANDROID_HOME"
-    ./build/install-build-deps.sh --no-prompt --android 2>&1 | tee "$out/install-build-deps.log"
+    sudo -n --preserve-env=GITHUB_ACTIONS,GITHUB_REPOSITORY \
+        python3 "$root/scripts/configure-archium-apt.py"
+    sudo -n timeout --signal=TERM --kill-after=30s 20m \
+        ./build/install-build-deps.sh --no-prompt --android 2>&1 | tee "$out/install-build-deps.log"
     if [[ ! -f "$work/READY" ]]; then
         bash "$root/scripts/retry-archium-network.sh" "$out/hooks.log" gclient runhooks
     fi
