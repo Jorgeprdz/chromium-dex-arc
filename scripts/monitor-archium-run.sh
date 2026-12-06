@@ -143,11 +143,11 @@ if ! gh run view "$run_id" --repo "$repo" --log > "$report/jobs.log" 2>/dev/null
 fi
 if [[ -s "$report/jobs.log" ]]; then
     printf '\nÚltimas líneas de progreso de sincronización o compilación\n'
-    grep -E 'Still working on:|Syncing projects:|\[[0-9]+/[0-9]+\]|Build (Failure|Succeeded)' "$report/jobs.log" | tail -n 8 || true
+    grep -E 'Still working on:|Syncing projects:|\[[[:space:]]*[0-9]+/[0-9]+([[:space:]][^]]*)?\]|Build (Failure|Succeeded)' "$report/jobs.log" | tail -n 8 || true
 fi
 if [[ -s "$report/failed-jobs.log" ]]; then
     printf '\nErrores del run\n'
-    grep -Ei 'error:|FAILED:|timed out|no space|##\[error\]' "$report/failed-jobs.log" | tail -n 12 || true
+    grep -Ei 'error:|warning: \[[A-Za-z]|FAILED:|timed out|no space|##\[error\]' "$report/failed-jobs.log" | tail -n 12 || true
 fi
 
 downloads="$destination/ARCHIUM-M159-RUN-$run_id-artifacts"

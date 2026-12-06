@@ -47,7 +47,7 @@
           "before": null
         },
         "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java": {
-          "after": "670d18100b80e54484fa0bf59e81681b98130550d52b8819f3947cdf31f6d3af",
+          "after": "987cc8c6d6cf7ff8e55ede84e9cd17d79bda1f7dd49eeafb1a61b59f6e0c2da8",
           "before": null
         },
         "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhonePalette.java": {
@@ -59,7 +59,7 @@
       "requires": [
         "10-mobile-controls.patch"
       ],
-      "sha256": "ffd98c63c4ec64aa21e6c36c65e8b656d47f0041d0448374234075fd52d4d0b2"
+      "sha256": "5c99ec6f6ffc105cd7e77f8cead3a368938cd26a8a46135a3ce33c7ce7861332"
     },
     {
       "files": {

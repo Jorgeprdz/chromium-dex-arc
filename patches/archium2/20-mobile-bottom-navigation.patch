@@ -56,7 +56,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNav
 new file mode 100644
 --- /dev/null
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
-@@ -0,0 +1,1160 @@
+@@ -0,0 +1,1181 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -112,18 +112,18 @@ new file mode 100644
 +/** One replacement content delegate inside Chromium's existing bottom-controls slot. */
 +@NullMarked
 +public final class ArcPhoneNavigation implements BottomControlsContentDelegate {
-+    public static final int HOME = 0,
-+            NEW_TAB = 1,
-+            TABS = 2,
-+            MENU = 3,
-+            PIN = 4,
-+            FIND = 5,
-+            SHARE = 6,
-+            FAVORITE = 7,
-+            DESKTOP_SITE = 8,
-+            SITE_INFO = 9,
-+            DOWNLOADS = 10,
-+            MORE = 11;
++    public static final int HOME = 0;
++    public static final int NEW_TAB = 1;
++    public static final int TABS = 2;
++    public static final int MENU = 3;
++    public static final int PIN = 4;
++    public static final int FIND = 5;
++    public static final int SHARE = 6;
++    public static final int FAVORITE = 7;
++    public static final int DESKTOP_SITE = 8;
++    public static final int SITE_INFO = 9;
++    public static final int DOWNLOADS = 10;
++    public static final int MORE = 11;
 +
 +    public interface Host {
 +        @Nullable
@@ -177,17 +177,20 @@ new file mode 100644
 +    private final View[] mButtons = new View[4];
 +    private final Aura[] mAuras = new Aura[4];
 +    private boolean mHubActive;
-+    private int mPageColor = Color.TRANSPARENT, mAccentColor = ArcPhonePalette.FALLBACK;
++    private int mPageColor = Color.TRANSPARENT;
++    private int mAccentColor = ArcPhonePalette.FALLBACK;
 +    private boolean mAuraDark;
 +    private final Host mHost;
 +    private @Nullable BottomControlsVisibilityController mVisibility;
 +    private boolean mLayerVisible;
 +    private @Nullable Callback<Object> mCapture;
 +    private @Nullable MenuSheet mSheet;
-+    private int mSurface, mForeground;
++    private int mSurface;
++    private int mForeground;
 +    private String mCount = "";
 +    private boolean mCompact;
-+    private float mCompactDownX, mCompactStartX;
++    private float mCompactDownX;
++    private float mCompactStartX;
 +    private boolean mCompactDragged;
 +    private final View.OnLayoutChangeListener mCompactLayoutListener =
 +            (v, l, t, r, b, ol, ot, or, ob) -> clampCompactPosition();
@@ -628,7 +631,7 @@ new file mode 100644
 +                    new float[] {dp(28), dp(28), dp(28), dp(28), 0, 0, 0, 0});
 +            mBody.setBackground(mOpaqueBackground);
 +
-+            mScroll.addView(mBody, new ScrollView.LayoutParams(-1, -2));
++            mScroll.addView(mBody, new FrameLayout.LayoutParams(-1, -2));
 +            // A non-null, zero-height toolbar prevents the native sheet's omnibox fallback.
 +            mEmptyToolbar = new View(mContext);
 +            mEmptyToolbar.setLayoutParams(new FrameLayout.LayoutParams(-1, 0));
@@ -934,8 +937,12 @@ new file mode 100644
 +        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 +        private static final android.animation.ArgbEvaluator COLORS =
 +                new android.animation.ArgbEvaluator();
-+        private int mColor = ArcPhonePalette.FALLBACK, mTargetColor = mColor, mAlpha = 255;
-+        private float mStrength, mTarget, mAmbientStrength;
++        private int mColor = ArcPhonePalette.FALLBACK;
++        private int mTargetColor = mColor;
++        private int mAlpha = 255;
++        private float mStrength;
++        private float mTarget;
++        private float mAmbientStrength;
 +        private boolean mPulsing;
 +        private @Nullable ValueAnimator mAnimator;
 +
@@ -1122,81 +1129,95 @@ new file mode 100644
 +            mPaint.setStrokeWidth(1.8f);
 +            mPaint.setStrokeCap(Paint.Cap.ROUND);
 +            mPaint.setStrokeJoin(Paint.Join.ROUND);
-+            if (mKind == HOME) {
-+                Path p = new Path();
-+                p.moveTo(3, 10);
-+                p.lineTo(12, 3);
-+                p.lineTo(21, 10);
-+                p.lineTo(21, 21);
-+                p.lineTo(15, 21);
-+                p.lineTo(15, 14);
-+                p.lineTo(9, 14);
-+                p.lineTo(9, 21);
-+                p.lineTo(3, 21);
-+                p.close();
-+                canvas.drawPath(p, mPaint);
-+            } else if (mKind == NEW_TAB) {
-+                canvas.drawLine(12, 4, 12, 20, mPaint);
-+                canvas.drawLine(4, 12, 20, 12, mPaint);
-+            } else if (mKind == TABS) {
-+                canvas.drawRoundRect(new RectF(4, 3, 20, 22), 4, 4, mPaint);
-+                mPaint.setStyle(Paint.Style.FILL);
-+                mPaint.setTextSize(mCount.length() > 2 ? 7 : 11);
-+                mPaint.setTextAlign(Paint.Align.CENTER);
-+                canvas.drawText(mCount, 12, 16, mPaint);
-+            } else if (mKind == MENU) {
-+                canvas.drawLine(6, 15, 12, 9, mPaint);
-+                canvas.drawLine(12, 9, 18, 15, mPaint);
-+            } else if (mKind == FIND) {
-+                canvas.drawCircle(10, 10, 7, mPaint);
-+                canvas.drawLine(15, 15, 22, 22, mPaint);
-+            } else if (mKind == SHARE) {
-+                canvas.drawCircle(5, 12, 3, mPaint);
-+                canvas.drawCircle(19, 5, 3, mPaint);
-+                canvas.drawCircle(19, 19, 3, mPaint);
-+                canvas.drawLine(8, 10, 16, 6, mPaint);
-+                canvas.drawLine(8, 14, 16, 18, mPaint);
-+            } else if (mKind == PIN) {
-+                Path p = new Path();
-+                p.moveTo(8, 3);
-+                p.lineTo(16, 3);
-+                p.lineTo(15, 10);
-+                p.lineTo(19, 15);
-+                p.lineTo(5, 15);
-+                p.lineTo(9, 10);
-+                p.close();
-+                canvas.drawPath(p, mPaint);
-+                canvas.drawLine(12, 15, 12, 22, mPaint);
-+            } else if (mKind == FAVORITE) {
-+                if ("filled".equals(mCount)) mPaint.setStyle(Paint.Style.FILL);
-+                Path p = new Path();
-+                for (int i = 0; i < 10; i++) {
-+                    double a = -Math.PI / 2 + i * Math.PI / 5;
-+                    float r = i % 2 == 0 ? 10 : 4.5f;
-+                    float x = 12 + (float) Math.cos(a) * r, y = 12 + (float) Math.sin(a) * r;
-+                    if (i == 0) p.moveTo(x, y);
-+                    else p.lineTo(x, y);
++            switch (mKind) {
++                case HOME -> {
++                    Path p = new Path();
++                    p.moveTo(3, 10);
++                    p.lineTo(12, 3);
++                    p.lineTo(21, 10);
++                    p.lineTo(21, 21);
++                    p.lineTo(15, 21);
++                    p.lineTo(15, 14);
++                    p.lineTo(9, 14);
++                    p.lineTo(9, 21);
++                    p.lineTo(3, 21);
++                    p.close();
++                    canvas.drawPath(p, mPaint);
 +                }
-+                p.close();
-+                canvas.drawPath(p, mPaint);
-+            } else if (mKind == DESKTOP_SITE) {
-+                canvas.drawRoundRect(new RectF(2, 3, 22, 17), 2, 2, mPaint);
-+                canvas.drawLine(12, 17, 12, 22, mPaint);
-+                canvas.drawLine(8, 22, 16, 22, mPaint);
-+            } else if (mKind == DOWNLOADS) {
-+                canvas.drawLine(12, 2, 12, 16, mPaint);
-+                canvas.drawLine(7, 11, 12, 16, mPaint);
-+                canvas.drawLine(12, 16, 17, 11, mPaint);
-+                canvas.drawLine(3, 17, 3, 22, mPaint);
-+                canvas.drawLine(3, 22, 21, 22, mPaint);
-+                canvas.drawLine(21, 22, 21, 17, mPaint);
-+            } else if (mKind == MORE) {
-+                mPaint.setStyle(Paint.Style.FILL);
-+                for (int x : new int[] {5, 12, 19}) canvas.drawCircle(x, 12, 1.7f, mPaint);
-+            } else {
-+                canvas.drawCircle(12, 12, 9, mPaint);
-+                canvas.drawLine(12, 11, 12, 17, mPaint);
-+                canvas.drawPoint(12, 7, mPaint);
++                case NEW_TAB -> {
++                    canvas.drawLine(12, 4, 12, 20, mPaint);
++                    canvas.drawLine(4, 12, 20, 12, mPaint);
++                }
++                case TABS -> {
++                    canvas.drawRoundRect(new RectF(4, 3, 20, 22), 4, 4, mPaint);
++                    mPaint.setStyle(Paint.Style.FILL);
++                    mPaint.setTextSize(mCount.length() > 2 ? 7 : 11);
++                    mPaint.setTextAlign(Paint.Align.CENTER);
++                    canvas.drawText(mCount, 12, 16, mPaint);
++                }
++                case MENU -> {
++                    canvas.drawLine(6, 15, 12, 9, mPaint);
++                    canvas.drawLine(12, 9, 18, 15, mPaint);
++                }
++                case FIND -> {
++                    canvas.drawCircle(10, 10, 7, mPaint);
++                    canvas.drawLine(15, 15, 22, 22, mPaint);
++                }
++                case SHARE -> {
++                    canvas.drawCircle(5, 12, 3, mPaint);
++                    canvas.drawCircle(19, 5, 3, mPaint);
++                    canvas.drawCircle(19, 19, 3, mPaint);
++                    canvas.drawLine(8, 10, 16, 6, mPaint);
++                    canvas.drawLine(8, 14, 16, 18, mPaint);
++                }
++                case PIN -> {
++                    Path p = new Path();
++                    p.moveTo(8, 3);
++                    p.lineTo(16, 3);
++                    p.lineTo(15, 10);
++                    p.lineTo(19, 15);
++                    p.lineTo(5, 15);
++                    p.lineTo(9, 10);
++                    p.close();
++                    canvas.drawPath(p, mPaint);
++                    canvas.drawLine(12, 15, 12, 22, mPaint);
++                }
++                case FAVORITE -> {
++                    if ("filled".equals(mCount)) mPaint.setStyle(Paint.Style.FILL);
++                    Path p = new Path();
++                    for (int i = 0; i < 10; i++) {
++                        double a = -Math.PI / 2 + i * Math.PI / 5;
++                        float r = i % 2 == 0 ? 10 : 4.5f;
++                        float x = 12 + (float) Math.cos(a) * r;
++                        float y = 12 + (float) Math.sin(a) * r;
++                        if (i == 0) p.moveTo(x, y);
++                        else p.lineTo(x, y);
++                    }
++                    p.close();
++                    canvas.drawPath(p, mPaint);
++                }
++                case DESKTOP_SITE -> {
++                    canvas.drawRoundRect(new RectF(2, 3, 22, 17), 2, 2, mPaint);
++                    canvas.drawLine(12, 17, 12, 22, mPaint);
++                    canvas.drawLine(8, 22, 16, 22, mPaint);
++                }
++                case DOWNLOADS -> {
++                    canvas.drawLine(12, 2, 12, 16, mPaint);
++                    canvas.drawLine(7, 11, 12, 16, mPaint);
++                    canvas.drawLine(12, 16, 17, 11, mPaint);
++                    canvas.drawLine(3, 17, 3, 22, mPaint);
++                    canvas.drawLine(3, 22, 21, 22, mPaint);
++                    canvas.drawLine(21, 22, 21, 17, mPaint);
++                }
++                case MORE -> {
++                    mPaint.setStyle(Paint.Style.FILL);
++                    for (int x : new int[] {5, 12, 19}) canvas.drawCircle(x, 12, 1.7f, mPaint);
++                }
++                default -> {
++                    canvas.drawCircle(12, 12, 9, mPaint);
++                    canvas.drawLine(12, 11, 12, 17, mPaint);
++                    canvas.drawPoint(12, 7, mPaint);
++                }
 +            }
 +            canvas.restoreToCount(save);
 +        }
