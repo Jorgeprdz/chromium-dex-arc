@@ -6,7 +6,7 @@ import re
 import sys
 
 
-def configure(apt):
+def configure(apt, mirror="archive.ubuntu.com"):
     candidates = [apt / 'sources.list', apt / 'apt-mirrors.txt']
     candidates.extend((apt / 'sources.list.d').glob('*.list'))
     candidates.extend((apt / 'sources.list.d').glob('*.sources'))
@@ -15,8 +15,8 @@ def configure(apt):
             continue
         original = path.read_text()
         updated = re.sub(
-            r'https?://azure\.archive\.ubuntu\.com/ubuntu(?=[/\s]|$)',
-            'https://archive.ubuntu.com/ubuntu', original)
+            r'https?://(?:azure\.archive\.ubuntu\.com|archive\.ubuntu\.com|mirrors\.mit\.edu)/ubuntu(?=[/\s]|$)',
+            f"https://{mirror}/ubuntu", original)
         updated = re.sub(
             r'http://(archive|security)\.ubuntu\.com/ubuntu(?=[/\s]|$)',
             r'https://\1.ubuntu.com/ubuntu', updated)
@@ -24,9 +24,9 @@ def configure(apt):
             path.write_text(updated)
             print(f'Configured official Ubuntu HTTPS source: {path}', flush=True)
     (apt / 'apt.conf.d/99archium-network').write_text(
-        'Acquire::http::Timeout "30";\n'
-        'Acquire::https::Timeout "30";\n'
-        'Acquire::Retries "3";\n'
+        'Acquire::http::Timeout "20";\n'
+        'Acquire::https::Timeout "20";\n'
+        'Acquire::Retries "1";\n'
         'APT::Update::Error-Mode "any";\n')
 
 
@@ -36,4 +36,7 @@ if __name__ == '__main__':
         print('Refusing configuration outside the dedicated GitHub Actions repository.',
               file=sys.stderr)
         sys.exit(2)
-    configure(Path('/etc/apt'))
+    mirror = sys.argv[1] if len(sys.argv) == 2 else "archive.ubuntu.com"
+    if mirror not in ("archive.ubuntu.com", "mirrors.mit.edu"):
+        sys.exit("Unsupported Ubuntu mirror")
+    configure(Path('/etc/apt'), mirror)

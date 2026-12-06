@@ -3,11 +3,13 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-java_only=false
-if [[ "${1:-}" == --java-only ]]; then
-    java_only=true
-    shift
-fi
+phase=all
+case "${1:-}" in
+    --setup|--java-only|--java|--native|--package|--verify)
+        phase=${1#--}
+        shift
+        ;;
+esac
 src=$(cd "${1:?Chromium src required}" && pwd)
 out=$(mkdir -p "${2:?Artifact directory required}" && cd "$2" && pwd)
 cd "$src"
@@ -16,15 +18,20 @@ df -h .
 revision=$(jq -er .revision "$root/config/archium2-upstream.json")
 test "$(git rev-parse HEAD)" = "$revision"
 archium=$(git -C "$root" rev-parse HEAD)
-args="$root/config/archium2-args.gn"
+args=$(mktemp)
+inputs=$(mktemp)
+trap 'rm -f "$args" "$inputs"' EXIT
+cat "$root/config/archium2-args.gn" > "$args"
+if [[ -n "${CCACHE_DIR:-}" ]]; then
+    command -v ccache >/dev/null
+    printf '\nuse_siso = false\ncc_wrapper = "ccache"\n' >> "$args"
+fi
 manifest="$root/patches/archium2/manifest.json"
 
 mkdir -p out
 exec 9>out/.archium2-build.lock
 flock -n 9
 work="out/Archium2-$archium"
-inputs=$(mktemp)
-trap 'rm -f "$inputs"' EXIT
 jq -n --arg archium "$archium" --arg chromium "$revision" \
     --arg args "$(sha256sum "$args" | cut -d ' ' -f1)" \
     --arg manifest "$(sha256sum "$manifest" | cut -d ' ' -f1)" \
@@ -52,26 +59,37 @@ run_stage() {
     fi
 }
 
-run_stage modular-patches python3 "$root/scripts/archium2-mobile-patches.py" "$src" --apply
-run_stage portal python3 "$root/scripts/integrate-archium-portal.py" "$src" --archium2
-if [[ ! -f "$work/args.gn" ]] || ! cmp -s "$args" "$work/args.gn"; then
-    cp "$args" "$work/args.gn"
-fi
 gn="$src/buildtools/linux64/gn"
-run_stage jdk "$src/third_party/jdk/current/bin/javac" -version
-run_stage gn-gen "$gn" gen "$work" --fail-on-unused-args
-run_stage gn-java-check "$gn" check "$work" //chrome/android:chrome_java
-run_stage gn-jni-check "$gn" check "$work" //chrome/android:chrome_jni_headers
-run_stage chrome-jni-headers autoninja -C "$work" chrome_jni_headers
-"$gn" desc "$work" //chrome/android:chrome_jni_headers outputs --format=json > "$out/JNI-OUTPUTS.json"
-run_stage chrome-java autoninja -C "$work" chrome_java
-cp "$work/ARCHIUM2-INPUTS.json" "$out/ARCHIUM2-INPUTS.json"
-if [[ "$java_only" == true ]]; then
+if [[ "$phase" == all || "$phase" == setup || "$phase" == java-only ]]; then
+    run_stage modular-patches python3 "$root/scripts/archium2-mobile-patches.py" "$src" --apply
+    run_stage portal python3 "$root/scripts/integrate-archium-portal.py" "$src" --archium2
+    if ! cmp -s "$args" "$work/args.gn"; then
+        cp "$args" "$work/args.gn"
+    fi
+    run_stage jdk "$src/third_party/jdk/current/bin/javac" -version
+    run_stage gn-gen "$gn" gen "$work" --fail-on-unused-args
+    run_stage gn-java-check "$gn" check "$work" //chrome/android:chrome_java
+    run_stage gn-jni-check "$gn" check "$work" //chrome/android:chrome_jni_headers
+    if [[ "$phase" != java-only ]]; then
+        run_stage gn-apk-check "$gn" check "$work" //chrome/android:chrome_public_apk
+    fi
+    cp "$work/ARCHIUM2-INPUTS.json" "$out/ARCHIUM2-INPUTS.json"
+fi
+if [[ "$phase" == all || "$phase" == java || "$phase" == java-only ]]; then
+    run_stage chrome-jni-headers autoninja -C "$work" chrome_jni_headers
+    "$gn" desc "$work" //chrome/android:chrome_jni_headers outputs --format=json > "$out/JNI-OUTPUTS.json"
+    run_stage chrome-java autoninja -C "$work" chrome_java
+fi
+if [[ "$phase" == native ]]; then
+    run_stage libchrome autoninja -C "$work" libchrome
+    printf '%s\n' "$archium" > "$out/native-complete"
+fi
+if [[ "$phase" == all || "$phase" == package ]]; then
+    run_stage chrome-apk autoninja -C "$work" chrome_public_apk
+fi
+if [[ "$phase" != all && "$phase" != verify ]]; then
     exit 0
 fi
-run_stage gn-apk-check "$gn" check "$work" //chrome/android:chrome_public_apk
-run_stage chrome-apk autoninja -C "$work" chrome_public_apk
-
 sdk="$src/third_party/android_sdk/public/build-tools/37.0.0"
 apk="$work/apks/ChromePublic.apk"
 expected_package=app.archium.android

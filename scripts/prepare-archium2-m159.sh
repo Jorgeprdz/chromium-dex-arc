@@ -7,6 +7,8 @@ work=${2:?Expected workspace path}
 out=${3:?Expected diagnostics path}
 mkdir -p "$out" "$work"
 export DEPOT_TOOLS_UPDATE=0
+export GIT_HTTP_LOW_SPEED_LIMIT=1024
+export GIT_HTTP_LOW_SPEED_TIME=90
 
 if [[ "$mode" == capacity ]]; then
     {
@@ -72,7 +74,7 @@ elif [[ "$mode" == sync ]]; then
     tools="$work/depot_tools"
     sync_root="$work/checkout"
     checkout="$sync_root/src"
-    if [[ ! -f "$work/READY" ]]; then
+    if [[ ! -f "$work/READY" && ! -f "$work/SYNCED" ]]; then
         git init -q "$tools"
         bash "$root/scripts/retry-archium-network.sh" "$out/depot-fetch.log" \
             git -C "$tools" fetch --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$depot"
@@ -95,6 +97,7 @@ GCLIENT
         bash "$root/scripts/retry-archium-network.sh" "$out/deps-sync.log" \
             gclient sync --verbose --no-history --nohooks --revision "src@$chromium"
         test "$(git -C "$checkout" rev-parse HEAD)" = "$chromium"
+        printf '%s\n' "$chromium" > "$work/SYNCED"
     fi
     test "$(git -C "$tools" rev-parse HEAD)" = "$depot"
     test "$(git -C "$checkout" rev-parse HEAD)" = "$chromium"
@@ -102,10 +105,23 @@ GCLIENT
     cd "$checkout"
     export ANDROID_HOME="$checkout/third_party/android_sdk/public"
     export ANDROID_SDK_ROOT="$ANDROID_HOME"
-    sudo -n --preserve-env=GITHUB_ACTIONS,GITHUB_REPOSITORY \
-        python3 "$root/scripts/configure-archium-apt.py"
-    sudo -n timeout --signal=TERM --kill-after=30s 20m \
-        ./build/install-build-deps.sh --no-prompt --android 2>&1 | tee "$out/install-build-deps.log"
+    install_host_deps() {
+        local mirror
+        for mirror in archive.ubuntu.com mirrors.mit.edu; do
+            printf 'APT mirror: %s\n' "$mirror"
+            sudo -n --preserve-env=GITHUB_ACTIONS,GITHUB_REPOSITORY \
+                python3 "$root/scripts/configure-archium-apt.py" "$mirror" || return
+            if sudo -n timeout --signal=TERM --kill-after=20s 8m \
+                ./build/install-build-deps.sh --no-prompt --android &&
+                { [[ -z "${CCACHE_DIR:-}" ]] || command -v ccache ||
+                    sudo -n timeout --signal=TERM --kill-after=20s 2m apt-get install -y ccache; }; then
+                return 0
+            fi
+            printf 'APT failed against %s.\n' "$mirror" >&2
+        done
+        return 1
+    }
+    install_host_deps 2>&1 | tee -a "$out/install-build-deps.log"
     if [[ ! -f "$work/READY" ]]; then
         bash "$root/scripts/retry-archium-network.sh" "$out/hooks.log" gclient runhooks
     fi

@@ -23,39 +23,58 @@ jobs:
     name: ARCHIUM M159 signed APK
     if: github.repository == 'Jorgeprdz/chromium-dex-arc' && github.ref == 'refs/heads/feat/archium-2-mobile'
     runs-on: ubuntu-24.04
-    timeout-minutes: 260
+    timeout-minutes: 360
     env:
       DEPOT_TOOLS_UPDATE: '0'
       NINJA_STATUS: '[%f/%t %e s] '
       GIT_TERMINAL_PROMPT: '0'
       PYTHONUNBUFFERED: '1'
+      CCACHE_MAXSIZE: 6G
+      CCACHE_COMPILERCHECK: content
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Verify source and measure runner capacity
+        id: preflight
         timeout-minutes: 10
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
+          CACHE_INPUTS: ${{ hashFiles('config/archium2-upstream.json', 'config/archium2-args.gn', 'scripts/build-archium2-m159.sh') }}
           RESUME_RUN: ${{ inputs.checkpoint_run }}
           RESUME_SHA256: ${{ inputs.checkpoint_sha256 }}
         run: |
           set -euo pipefail
           test "$SOURCE_SHA" = "$GITHUB_SHA"
           test "$SOURCE_SHA" = "$(git rev-parse HEAD)"
-          if [[ ! "$RESUME_RUN" =~ ^[1-9][0-9]*$ || ! "$RESUME_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "::error::A compatible M159 checkpoint run and manifest SHA-256 are required. Cold builds are disabled."
-            exit 3
+          if [[ -n "$RESUME_RUN" || -n "$RESUME_SHA256" ]]; then
+            [[ "$RESUME_RUN" =~ ^[1-9][0-9]*$ && "$RESUME_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          else
+            printf 'CCACHE_DIR=%s/archium-m159-ccache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+            printf 'cache-prefix=m159-ccache-v1-%s-%s-\n' "$ImageVersion" "$CACHE_INPUTS" >> "$GITHUB_OUTPUT"
           fi
+          printf 'ARCHIUM_JOB_DEADLINE=%s\n' "$(( $(date +%s) + 350 * 60 ))" >> "$GITHUB_ENV"
           WORK="$RUNNER_TEMP/archium-m159-work"
           OUT="$RUNNER_TEMP/archium-m159-output"
-          printf 'WORK=%s\nOUT=%s\n' "$WORK" "$OUT" >> "$GITHUB_ENV"
+          src="$WORK/checkout/src"
+          printf 'WORK=%s\nOUT=%s\nCHROMIUM_SRC=%s\nANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' \
+            "$WORK" "$OUT" "$src" "$src/third_party/android_sdk/public" "$src/third_party/android_sdk/public" >> "$GITHUB_ENV"
+          printf '%s/depot_tools\n' "$WORK" >> "$GITHUB_PATH"
           mkdir -p "$OUT"
           jq -e '.revision == "dddaafb376caed960222ec039fe068737c3bb2db" and .version == "159.0.8154.58"' config/archium2-upstream.json
           sha256sum config/archium2-upstream.json config/archium2-args.gn patches/archium2/manifest.json > "$OUT/REPO-INPUTS.sha256"
           bash scripts/prepare-archium2-m159.sh capacity "$WORK" "$OUT"
+      - name: Restore recorded compiler results
+        if: inputs.checkpoint_run == ''
+        timeout-minutes: 10
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.preflight.outputs.cache-prefix }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.preflight.outputs.cache-prefix }}
       - name: Restore verified exact-input checkpoint
+        if: inputs.checkpoint_run != ''
         timeout-minutes: 35
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,22 +87,49 @@ jobs:
             --run "$RESUME_RUN" --sha256 "$RESUME_SHA256" 2>&1 | tee "$OUT/restore.log"
           cp "$RUNNER_TEMP/archium-m159-checkpoints/RESTORED-CHECKPOINT.json" "$OUT/"
           printf 'Restored checkpoint from run %s (manifest %s)\n' "$RESUME_RUN" "$RESUME_SHA256"
-      - name: Verify restored M159 source, DEPS and Android toolchain
-        timeout-minutes: 25
+      - name: Synchronize pinned Chromium, DEPS and Android toolchain
+        timeout-minutes: 100
         run: |
-          test -s "$WORK/READY"
-          bash scripts/run-archium-m159-stage.sh "$WORK" 23m \
+          bash scripts/run-archium-m159-stage.sh "$WORK" 98m \
             bash scripts/prepare-archium2-m159.sh sync "$WORK" "$OUT"
-      - name: Apply patches, generate GN, compile Java and JNI, build and verify signed APK
-        timeout-minutes: 120
+          if [[ -n "${CCACHE_DIR:-}" ]]; then
+            ccache --version
+            ccache --show-stats
+            touch "$OUT/ccache-ready"
+          fi
+      - name: Apply patches and generate GN graph
+        timeout-minutes: 12
         run: |
-          set -euo pipefail
-          export PATH="$WORK/depot_tools:$PATH"
-          export ANDROID_HOME="$WORK/checkout/src/third_party/android_sdk/public"
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           sha256sum -c "$OUT/REPO-INPUTS.sha256"
-          bash scripts/run-archium-m159-stage.sh "$WORK" 117m \
-            bash scripts/build-archium2-m159.sh "$WORK/checkout/src" "$OUT"
+          bash scripts/build-archium2-m159.sh --setup "$CHROMIUM_SRC" "$OUT"
+      - name: Compile Java and JNI headers
+        timeout-minutes: 65
+        run: bash scripts/run-archium-m159-stage.sh "$WORK" 63m bash scripts/build-archium2-m159.sh --java "$CHROMIUM_SRC" "$OUT"
+      - name: Native Ninja compilation, slice 1
+        id: native1
+        timeout-minutes: 107
+        run: bash scripts/run-archium-m159-native.sh
+      - name: Native Ninja continuation, slice 2 if needed
+        if: steps.native1.outputs.remaining == 'true'
+        id: native2
+        timeout-minutes: 107
+        run: bash scripts/run-archium-m159-native.sh
+      - name: Native Ninja continuation, slice 3 if needed
+        if: steps.native2.outputs.remaining == 'true'
+        timeout-minutes: 107
+        run: bash scripts/run-archium-m159-native.sh
+      - name: Package and sign ARCHIUM
+        timeout-minutes: 33
+        run: |
+          if ! [[ -s "$OUT/native-complete" ]]; then
+            echo "::error::Native build reached the hosted runner budget. The compiler cache will be saved when available."
+            exit 1
+          fi
+          bash scripts/run-archium-m159-stage.sh "$WORK" 31m \
+            bash scripts/build-archium2-m159.sh --package "$CHROMIUM_SRC" "$OUT"
+      - name: Verify APK structure, certificate and SHA-256
+        timeout-minutes: 5
+        run: bash scripts/build-archium2-m159.sh --verify "$CHROMIUM_SRC" "$OUT"
       - name: Publish signed APK and verification
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         timeout-minutes: 5
@@ -98,6 +144,24 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      - name: Record compiler cache statistics
+        if: always() && inputs.checkpoint_run == ''
+        id: cache_stats
+        timeout-minutes: 2
+        run: |
+          if [[ -f "$OUT/ccache-ready" ]]; then
+            ccache --show-stats | tee "$OUT/compiler-cache.log"
+            if [[ -d "$CCACHE_DIR" ]] && (( $(du -sm "$CCACHE_DIR" | cut -f1) >= 1 )); then
+              echo 'ready=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - name: Persist compiler objects for subsequent runs
+        if: always() && steps.cache_stats.outputs.ready == 'true'
+        timeout-minutes: 12
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.preflight.outputs.cache-prefix }}${{ github.run_id }}-${{ github.run_attempt }}
       - name: Summarize build and preserve bounded evidence
         if: always()
         timeout-minutes: 2
