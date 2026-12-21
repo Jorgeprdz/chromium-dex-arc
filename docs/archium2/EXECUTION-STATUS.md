@@ -150,3 +150,18 @@ PASS de la transición aislada, siete módulos en 16 archivos, probe Java,
 reproduce el fallo sin la regla y verifica 18 recursos con PNG y WebP al
 aplicarla. Falta comprobar el paquete completo en Actions. Mantener activo
 ARCHIUM_INSTALL_S25 para el run autorizado y comprobar adb-install-receipt.json.
+
+## 2026-12-21 · Verificación del certificado
+
+50916290899, a28f842. PASS de Portal, alias de launcher y apksigner v2.
+La comparación textual del certificado falló en la línea 123 del builder.
+El SDK del runner informa "V2 Signer:" y el SDK local "Signer #1". La huella
+SHA-256 coincide exactamente con la de la instalación anterior en el S25.
+Sin publicación ni instalación en ese run. El manifiesto del checkpoint enlazado
+tiene SHA-256 b240974400bc570fd8f8cfedef125f8e591c6c674b790bbd7f0fe23eacc55e0a.
+
+Actions y Linux Monitor comparten archium2_signature.py. Requiere verificación v2,
+un firmante y un único digest del certificado aprobado. PASS sobre ambos informes
+reales y 31 pruebas locales. Reanudar con los mismos recursos, parches y GN.
+Comprobar publicación, hash del archivo descargado y adb-install-receipt.json.
+La sesión CLI sigue sin poder reanudar si el chat mantiene el bloqueo de escritura.

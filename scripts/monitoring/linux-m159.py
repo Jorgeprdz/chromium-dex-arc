@@ -14,7 +14,7 @@ SHA = os.getenv('ARCHIUM_RUN_EXPECTED_SHA', '')
 SESSION = os.getenv('ARCHIUM_SESSION', '')
 OUT = Path(os.getenv('ARCHIUM_REPORT_DIR',str(Path.home()/'Downloads')))
 STORE = ROOT/'.git'/'linux-monitor'/SHA
-CERT = '32a2fc74d731105859e5a85df16d95f102d85b22099b8064c5d8915c61dad1e0'
+verify_signature = runpy.run_path(str(SCRIPTS/'archium2_signature.py'))['verify_report']
 AGAIN = threading.Event()
 STATE = {}
 LOGO = """
@@ -68,9 +68,8 @@ def verify(folder):
         sums[name]=h
     check(sums.get('Archium.apk')==digest,'Falta SHA-256 del APK')
     sdk = Path.home()/'Library/Android/sdk/build-tools/36.0.0'
-    cert = cmd(sdk/'apksigner','verify','--print-certs',apk)
-    check(re.findall(r'Signer #\d+ certificate SHA-256 digest: (\w+)',cert)==[CERT],
-          'Firma incompatible')
+    cert = cmd(sdk/'apksigner','verify','--verbose','--print-certs',apk)
+    verify_signature(cert)
     info = cmd(sdk/'aapt2','dump','badging',apk)
     check("package: name='app.archium.android'" in info and
           f"versionName='{PIN['version']}'" in info and

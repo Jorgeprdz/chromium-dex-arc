@@ -120,7 +120,7 @@ run_stage portal-apk /usr/bin/python3 "$root/scripts/verify-archium-portal-apk.p
     --apk "$apk" --aapt2 "$sdk/aapt2" --package "$expected_package" --report "$out/PORTAL-APK.json"
 export JAVA_HOME="$src/third_party/jdk/current"
 "$sdk/apksigner" verify --verbose --print-certs "$apk" > "$out/SIGNATURE.txt"
-grep -Fx 'Signer #1 certificate SHA-256 digest: 32a2fc74d731105859e5a85df16d95f102d85b22099b8064c5d8915c61dad1e0' "$out/SIGNATURE.txt"
+python3 "$root/scripts/archium2_signature.py" "$out/SIGNATURE.txt"
 
 artifact=Archium.apk
 cp "$apk" "$out/$artifact"

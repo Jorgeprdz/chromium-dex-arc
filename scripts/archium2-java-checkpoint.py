@@ -80,12 +80,12 @@ def download(run, name, destination):
 
 
 # Only this verified parent may cross commits. Keep GN's absolute output path.
-PARENT_RUN = "50905066368"
-PARENT_SHA = "55d24c215c6f93e0eafaa673456d6e2533103b1e"
+PARENT_RUN = "50916290899"
+PARENT_SHA = "a28f84292a0b1ad0bd456d8949c9da0b30a91335"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
-PARENT_RECEIPT = "0ffa9559d232d54ca105153a4fafdfb5fe9d4d06adbe93c92e359f1764e2d42a"
+PARENT_RECEIPT = "b240974400bc570fd8f8cfedef125f8e591c6c674b790bbd7f0fe23eacc55e0a"
 NEW_PATCHES = "72eda561e40705f35ec9180096d674ca91814f468d7321817fdd0fec93f88945"
-OLD_PATCHES = "4c5238a3c9839c9213914fb18e534dc13de217ea38c2c73e16f077b07bbc3ab4"
+OLD_PATCHES = NEW_PATCHES
 
 
 def transition(workspace, current):
@@ -97,32 +97,17 @@ def transition(workspace, current):
     ):
         raise ValueError("Unexpected verification transition")
     subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
-                    "config", "assets", "scripts/integrate-archium-portal.py"],
+                    "patches", "config", "assets", "scripts/integrate-archium-portal.py"],
                    cwd=ROOT, check=True)
     apk = build / "apks/ChromePublic.apk"
     if not apk.is_file() or apk.is_symlink():
         raise ValueError("Packaged Chromium APK absent from checkpoint")
     print("RESTORED_APK_SHA256=" + digest(apk), flush=True)
-    # Replay only the optimizer config change. Preserve the linked native targets.
-    manifest = json.loads((ROOT / "patches/archium2/manifest.json").read_text())
-    old = json.loads(subprocess.check_output(
-        ["git", "show", PARENT_SHA + ":patches/archium2/manifest.json"], cwd=ROOT))
-    module = manifest["modules"].pop()
-    name = "chrome/android/aapt2.config"
-    if old != manifest or list(module["files"]) != [name]:
-        raise ValueError("Unexpected changes outside the Portal resource-name module")
-    target = workspace / "checkout/src" / name
-    patch = ROOT / "patches/archium2" / module["patch"]
-    if target.is_symlink() or digest(target) != module["files"][name]["before"] or digest(patch) != module["sha256"]:
-        raise ValueError("AAPT2 input or patch mismatch")
-    subprocess.run(["git", "apply", str(patch)], cwd=workspace / "checkout/src", check=True)
-    if digest(target) != module["files"][name]["after"]:
-        raise ValueError("AAPT2 output mismatch")
     inputs.update(archium=current["commit"], manifest_sha256=NEW_PATCHES)
     # jq formatting is also used by the build's byte-for-byte input gate.
     receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
     (workspace / "ARCHIUM2-OUTPUT-ID").write_text(OUTPUT_SHA)
-    print("M159_PORTAL_TRANSITION=PASS", flush=True)
+    print("M159_SIGNATURE_CHECK_TRANSITION=PASS", flush=True)
 
 
 def native_state(workspace, commit):
