@@ -19,6 +19,9 @@ if [[ $thread =~ ^[0-9a-f-]{36}$ ]] && codex exec resume --help >/dev/null && co
 {
   echo '#!/bin/bash'
   printf 'cd %q || exit 1\n' "$root"
+  if [[ "${ARCHIUM_INSTALL_S25:-}" == "$run" ]]; then
+    printf 'export ARCHIUM_INSTALL_S25=%q\n' "$run"
+  fi
   printf 'export ARCHIUM_PARENT_RUN=%q\n' "${ARCHIUM_PARENT_RUN:-}"
   echo 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"'
   printf 'export ARCHIUM_MONITOR=linux ARCHIUM_RUN_EXPECTED_SHA=%q ARCHIUM_SESSION=%q ARCHIUM_WAKE=%q\n' "$sha" "$thread" "$wake"

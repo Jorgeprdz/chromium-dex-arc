@@ -98,6 +98,7 @@ fi
 sdk="$src/third_party/android_sdk/public/build-tools/37.0.0"
 apk="$work/apks/ChromePublic.apk"
 expected_package=app.archium.android
+trap 'echo "APK verification failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 unzip -tq "$apk"
 "$sdk/zipalign" -c -P 16 4 "$apk" > "$out/APK-ALIGNMENT.txt"
 "$sdk/aapt2" dump badging "$apk" > "$out/APK-BADGING.txt"
@@ -109,14 +110,13 @@ expected_version=$(jq -er .version "$root/config/archium2-upstream.json")
 actual_version=$(sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" "$out/APK-BADGING.txt")
 test "$actual_version" = "$expected_version"
 grep -Fx "application-label:'Archium'" "$out/APK-BADGING.txt"
-awk '/^launchable-activity:/ {
-    found = 1
-    if ($0 !~ / label=\047(Archium)?\047/) exit 1
-} END { if (!found) exit 1 }' "$out/APK-BADGING.txt"
+"$sdk/aapt2" dump xmltree "$apk" --file AndroidManifest.xml > "$out/APK-MANIFEST.txt"
+python3 "$root/scripts/verify-m159-launcher.py" "$out/APK-MANIFEST.txt" "$out/APK-BADGING.txt" \
+    | tee "$out/LAUNCHER.json"
 version_code=$(sed -n "s/^package:.* versionCode='\([0-9]*\)'.*/\1/p" "$out/APK-BADGING.txt")
 test "$version_code" -gt 808600074
 grep -Eq "^native-code:.*'arm64-v8a'" "$out/APK-BADGING.txt"
-run_stage portal-apk python3 "$root/scripts/verify-archium-portal-apk.py" \
+run_stage portal-apk /usr/bin/python3 "$root/scripts/verify-archium-portal-apk.py" \
     --apk "$apk" --aapt2 "$sdk/aapt2" --package "$expected_package" --report "$out/PORTAL-APK.json"
 export JAVA_HOME="$src/third_party/jdk/current"
 "$sdk/apksigner" verify --verbose --print-certs "$apk" > "$out/SIGNATURE.txt"

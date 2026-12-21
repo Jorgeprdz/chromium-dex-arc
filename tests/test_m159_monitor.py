@@ -34,3 +34,16 @@ class Monitor(unittest.TestCase):
         with patch.dict(M['next_run'].__globals__,api=lambda _:dict(workflow_runs=runs)):
             with self.assertRaises(ValueError):
                 M['next_run'](s)
+
+    def test_adb_status_is_visible_without_opening_a_menu(self):
+        for width,height in [(80,24),(100,30),(120,40),(160,50)]:
+            state={'auto_install':True,'install':'Esperando APK verificado'}
+            for view in (0,4):
+                frame=M['render'](state,width,height,view)
+                self.assertIn('ADB Wi-Fi',str(frame))
+                self.assertIn('Esperando APK',str(frame))
+
+    def test_no_repeat_after_terminal_install_result(self):
+        state={'install_final':True,'install':'INSTALL_RESULT_UNCONFIRMED'}
+        M['install_phone'](state)
+        self.assertEqual(state['install'],'INSTALL_RESULT_UNCONFIRMED')

@@ -80,51 +80,33 @@ def download(run, name, destination):
 
 
 # Only this verified parent may cross commits. Keep GN's absolute output path.
-PARENT_RUN = "50861961535"
-PARENT_SHA = "10eb637d257ab906856a4bebdaff0eb74b189272"
+PARENT_RUN = "50888325996"
+PARENT_SHA = "eaa7fb9362597e74d80f1ee1fa2b27c8abaf8f76"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
-PARENT_RECEIPT = "ef3ebd02b471f69b857f6d4d4cac5b3ad734e6e644b3f5c483ba620b71bff185"
-OLD_PATCHES = "e0936cea66d65d84e3c593df5f36850717b654ffc15204e4a5dc21b8439652d0"
-NEW_PATCHES = "4c5238a3c9839c9213914fb18e534dc13de217ea38c2c73e16f077b07bbc3ab4"
+PARENT_RECEIPT = "7d8ac4ad209a6cb2b3cad4ba1396143fd99828499d0fd686071af2b07bd92b7a"
+NEW_PATCHES = OLD_PATCHES = "4c5238a3c9839c9213914fb18e534dc13de217ea38c2c73e16f077b07bbc3ab4"
 
 
 def transition(workspace, current):
-    source = workspace / "checkout/src"
-    build = source / "out" / ("Archium2-" + OUTPUT_SHA)
+    build = workspace / "checkout/src/out" / ("Archium2-" + OUTPUT_SHA)
     receipt = build / "ARCHIUM2-INPUTS.json"
     inputs = json.loads(receipt.read_text())
     if (inputs["archium"], inputs["manifest_sha256"], current["manifest_sha256"]) != (
         PARENT_SHA, OLD_PATCHES, NEW_PATCHES
     ):
-        raise ValueError("Unexpected Android lint transition")
-    module = "patches/archium2/20-mobile-bottom-navigation.patch"
-    old = subprocess.check_output(["git", "show", PARENT_SHA + ":" + module], cwd=ROOT)
-    new = (ROOT / module).read_bytes()
-    path = "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java"
-    for options, patch in [(["-R"], old), ([], new)]:
-        subprocess.run(["git", "apply", "--include=" + path, *options, "-"],
-                       input=patch, cwd=source, check=True)
-    modules = json.loads((ROOT / "patches/archium2/manifest.json").read_text())["modules"]
-    files = next(item["files"] for item in modules if module.endswith("/" + item["patch"]))
-    if digest(source / path) != files[path]["after"]:
-        raise ValueError("Unexpected migrated file: " + path)
-
-    spec = importlib.util.spec_from_file_location("portal", ROOT / "scripts/integrate-archium-portal.py")
-    portal = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(portal)
-    previous = portal.expected_resources(legacy=True)
-    desired = portal.expected_resources()
-    for name, data in desired.items():
-        target = portal.safe_target(source, name)
-        if target.read_bytes() != previous[name]:
-            raise ValueError("Unrecognized checkpoint launcher resource: " + name)
-        if previous[name] != data:
-            target.write_bytes(data)
+        raise ValueError("Unexpected verification transition")
+    subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
+                    "patches", "config", "assets", "scripts/integrate-archium-portal.py"],
+                   cwd=ROOT, check=True)
+    apk = build / "apks/ChromePublic.apk"
+    if not apk.is_file() or apk.is_symlink():
+        raise ValueError("Packaged Chromium APK absent from checkpoint")
+    print("RESTORED_APK_SHA256=" + digest(apk), flush=True)
     inputs.update(archium=current["commit"], manifest_sha256=NEW_PATCHES)
     # jq formatting is also used by the build's byte-for-byte input gate.
     receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
     (workspace / "ARCHIUM2-OUTPUT-ID").write_text(OUTPUT_SHA)
-    print("M159_LINT_TRANSITION=PASS", flush=True)
+    print("M159_VERIFICATION_TRANSITION=PASS", flush=True)
 
 
 def native_state(workspace, commit):

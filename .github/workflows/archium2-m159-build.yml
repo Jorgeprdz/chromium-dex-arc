@@ -213,7 +213,7 @@ jobs:
           mkdir -p "$bundle"
           shopt -s nullglob
           for log in "$out"/*.log; do tail -c 1048576 "$log" > "$bundle/${log##*/}"; done
-          for file in "$out"/*.json "$out"/*.tsv "$out"/*.sha256; do cp "$file" "$bundle/"; done
+          for file in "$out"/*.txt "$out"/*.json "$out"/*.tsv "$out"/*.sha256; do cp "$file" "$bundle/"; done
           df -h "$RUNNER_TEMP" > "$bundle/final-disk.txt"
           {
             printf '### ARCHIUM M159 ARM64\n\nCommit `%s` · Run %s\n\n' "$GITHUB_SHA" "$GITHUB_RUN_ID"

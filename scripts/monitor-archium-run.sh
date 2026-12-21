@@ -156,7 +156,11 @@ fi
 downloads="$destination/ARCHIUM-M159-RUN-$run_id-artifacts"
 if gh api "$artifacts_api" --hostname github.com --jq '.artifacts[]? | select(.expired == false) | .id' 2>/dev/null | grep -q '[0-9]'; then
     mkdir -p "$downloads"
-    if gh run download "$run_id" --repo "$repo" --dir "$downloads" --pattern 'ARCHIUM-M159-evidence' --pattern 'ARCHIUM-M159-arm64' --pattern 'archium-m159-java-checkpoint-manifest'; then
+    patterns=(--pattern ARCHIUM-M159-evidence --pattern archium-m159-java-checkpoint-manifest)
+    if [[ ! -f "$downloads/ARCHIUM-M159-arm64/Archium.apk" ]]; then
+        patterns+=(--pattern ARCHIUM-M159-arm64)
+    fi
+    if gh run download "$run_id" --repo "$repo" --dir "$downloads" "${patterns[@]}"; then
         while IFS= read -r apk; do
             if (cd "$(dirname "$apk")" && shasum -a 256 -c SHA256SUMS); then
                 printf 'APK verificado: %s\n' "$apk" | tee -a "$report/summary.txt"

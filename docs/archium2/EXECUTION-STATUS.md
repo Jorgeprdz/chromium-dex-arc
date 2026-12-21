@@ -114,3 +114,23 @@ fragmento Java con SDK Android, probe Pull to Reveal y fixtures reales AAPT2
 con PNG y WebP sin pérdida. Falta ejecutar Lint integrado en Actions.
 Próximo paso: validar chrome_public_apk y certificado, conservar el APK base
 antes de Frost. No confundir las pruebas de recursos aisladas con el APK.
+
+## 2026-12-21 · Recuperar APK y actualizar el S25
+
+50888325996 (eaa7fb9): chrome_public_apk PASS, 77/77, verificación FAIL
+tras application-label Archium y antes de Portal. No se publicó APK. El log
+no identifica la orden exacta. La APK histórica usa activity-alias sin línea
+launchable-activity en badging. Validar MAIN y LAUNCHER en el mismo intent-filter,
+destino, enabled, exported y etiqueta compilada. Guardar xmltree, firma, badging
+y línea de error. Recibo 7d8ac4ad209a6cb2b3cad4ba1396143fd99828499d0fd686071af2b07bd92b7a.
+El hijo directo sólo cambia la validación y el monitor, sin cambiar inputs del APK.
+Comprobar presencia y hash del APK de origen antes de volver a ejecutar Ninja.
+
+Autorizada la actualización ADB Wi-Fi del S25 en cuanto esté verificado el APK.
+Arranque con ARCHIUM_INSTALL_S25=RUN_ID y ARCHIUM_PARENT_RUN=50888325996.
+El monitor muestra estado en inicio y F4. Usa el instalador R5 una sola vez,
+con hardware registrado, validaciones previas, install -r y comprobación de
+bytes, versión y firma instalados. Ver .git/linux-monitor/<SHA>/adb-<RUN_ID>/
+adb-install-receipt.json. Sin desinstalación ni borrado. Si Android exige confirmar,
+no repetir automáticamente. PASS 21 pruebas M159 y 8 del instalador con fixtures.
+No confundirlas con una instalación real.

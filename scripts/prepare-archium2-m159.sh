@@ -113,6 +113,8 @@ GCLIENT
                 python3 "$root/scripts/configure-archium-apt.py" "$mirror" || return
             if sudo -n timeout --signal=TERM --kill-after=20s 8m \
                 ./build/install-build-deps.sh --no-prompt --android &&
+                { /usr/bin/python3 -c 'from PIL import features; assert features.check("webp")' ||
+                    sudo -n timeout 2m apt-get install -y python3-pil; } &&
                 { [[ -z "${CCACHE_DIR:-}" ]] || command -v ccache ||
                     sudo -n timeout --signal=TERM --kill-after=20s 2m apt-get install -y ccache; }; then
                 return 0
