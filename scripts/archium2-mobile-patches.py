@@ -184,7 +184,7 @@ def apply_patches(manifest, source, *, java_probe=False):
     if current == final:
         # Recheck the complete chain against Git objects on retry, including intermediate hashes.
         with tempfile.TemporaryDirectory(prefix="archium2-originals-") as directory:
-            originals = Path(directory)
+            originals = Path(directory).resolve()
             for name, expected in upstream_files(manifest).items():
                 if expected is not None:
                     original = originals / name

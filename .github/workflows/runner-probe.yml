@@ -1,5 +1,5 @@
 name: Chromium builder resource inventory
-run-name: ${{ inputs.capacity_only && 'Archium M159 · Storage census' || github.ref == 'refs/heads/feat/archium-2-mobile' && format('ARCHIUM M159 One Pass · {0}', github.sha) || 'Chromium builder resource inventory' }}
+run-name: ${{ inputs.capacity_only && 'Archium M159 · Storage census' || github.ref == 'refs/heads/feat/archium-2-mobile' && format('ARCHIUM M159 Staged · {0}', github.sha) || 'Chromium builder resource inventory' }}
 
 on:
   workflow_dispatch:
@@ -52,6 +52,9 @@ jobs:
           retention-days: 7
 
   m159-apk:
+    permissions:
+      contents: read
+      actions: write
     if: github.ref == 'refs/heads/feat/archium-2-mobile' && !inputs.capacity_only
     uses: ./.github/workflows/archium2-m159-build.yml
     with:

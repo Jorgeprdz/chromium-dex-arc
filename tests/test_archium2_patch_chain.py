@@ -23,7 +23,7 @@ class PatchChainTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        root = Path(directory.name)
+        root = Path(directory.name).resolve()
         self.source = root / "source"
         self.source.mkdir()
         (self.source / "file").write_bytes(b"upstream\n")

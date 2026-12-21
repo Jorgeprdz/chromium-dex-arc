@@ -11,7 +11,7 @@ on:
         type: string
 
 permissions:
-  actions: read
+  actions: write
   contents: read
 
 concurrency:
@@ -75,7 +75,7 @@ jobs:
           restore-keys: ${{ steps.preflight.outputs.cache-prefix }}
       - name: Restore verified exact-input checkpoint
         if: inputs.checkpoint_run != ''
-        timeout-minutes: 35
+        timeout-minutes: 75
         env:
           GH_TOKEN: ${{ github.token }}
           RESUME_RUN: ${{ inputs.checkpoint_run }}
@@ -85,6 +85,9 @@ jobs:
           mkdir "$RUNNER_TEMP/archium-m159-checkpoints"
           python3 scripts/archium2-java-checkpoint.py restore "$WORK" "$RUNNER_TEMP/archium-m159-checkpoints/restore" \
             --run "$RESUME_RUN" --sha256 "$RESUME_SHA256" 2>&1 | tee "$OUT/restore.log"
+          if jq -e '.stage == "native"' "$RUNNER_TEMP/archium-m159-checkpoints/RESTORED-CHECKPOINT.json"; then
+            printf 'CCACHE_DIR=%s/archium-m159-ccache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          fi
           cp "$RUNNER_TEMP/archium-m159-checkpoints/RESTORED-CHECKPOINT.json" "$OUT/"
           printf 'Restored checkpoint from run %s (manifest %s)\n' "$RESUME_RUN" "$RESUME_SHA256"
       - name: Synchronize pinned Chromium, DEPS and Android toolchain
@@ -105,32 +108,26 @@ jobs:
       - name: Compile Java and JNI headers
         timeout-minutes: 65
         run: bash scripts/run-archium-m159-stage.sh "$WORK" 63m bash scripts/build-archium2-m159.sh --java "$CHROMIUM_SRC" "$OUT"
-      - name: Native Ninja compilation, slice 1
-        id: native1
-        timeout-minutes: 107
-        run: bash scripts/run-archium-m159-native.sh
-      - name: Native Ninja continuation, slice 2 if needed
-        if: steps.native1.outputs.remaining == 'true'
-        id: native2
-        timeout-minutes: 107
-        run: bash scripts/run-archium-m159-native.sh
-      - name: Native Ninja continuation, slice 3 if needed
-        if: steps.native2.outputs.remaining == 'true'
-        timeout-minutes: 107
+      - name: Native Ninja slices within measured budget
+        id: native
+        timeout-minutes: 255
         run: bash scripts/run-archium-m159-native.sh
       - name: Package and sign ARCHIUM
+        if: steps.native.outputs.remaining != 'true'
         timeout-minutes: 33
         run: |
-          if ! [[ -s "$OUT/native-complete" ]]; then
-            echo "::error::Native build reached the hosted runner budget. The compiler cache will be saved when available."
+          if ! grep -Fxq "$GITHUB_SHA" "$OUT/native-complete"; then
+            echo "::error::Native completion receipt absent or mismatched."
             exit 1
           fi
           bash scripts/run-archium-m159-stage.sh "$WORK" 31m \
             bash scripts/build-archium2-m159.sh --package "$CHROMIUM_SRC" "$OUT"
       - name: Verify APK structure, certificate and SHA-256
+        if: steps.native.outputs.remaining != 'true'
         timeout-minutes: 5
         run: bash scripts/build-archium2-m159.sh --verify "$CHROMIUM_SRC" "$OUT"
       - name: Publish signed APK and verification
+        if: steps.native.outputs.remaining != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         timeout-minutes: 5
         with:
@@ -144,24 +141,67 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
-      - name: Record compiler cache statistics
-        if: always() && inputs.checkpoint_run == ''
-        id: cache_stats
-        timeout-minutes: 2
+      - name: Preserve exact Ninja workspace and validate every part
+        if: always() && !cancelled() && steps.native.outcome == 'success'
+        id: pack
+        timeout-minutes: 50
+        env:
+          PARENT_RUN: ${{ inputs.checkpoint_run }}
         run: |
-          if [[ -f "$OUT/ccache-ready" ]]; then
-            ccache --show-stats | tee "$OUT/compiler-cache.log"
-            if [[ -d "$CCACHE_DIR" ]] && (( $(du -sm "$CCACHE_DIR" | cut -f1) >= 1 )); then
-              echo 'ready=true' >> "$GITHUB_OUTPUT"
-            fi
-          fi
-      - name: Persist compiler objects for subsequent runs
-        if: always() && steps.cache_stats.outputs.ready == 'true'
-        timeout-minutes: 12
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+          set -euo pipefail
+          if [[ -f "$OUT/ccache-ready" ]]; then ccache -sv | tee "$OUT/compiler-cache.log"; fi
+          folder="$RUNNER_TEMP/archium-m159-checkpoints/save"
+          mkdir -p "$(dirname "$folder")"
+          python3 scripts/archium2-java-checkpoint.py pack "$WORK" "$folder" --native --run "$GITHUB_RUN_ID"
+          cp "$folder/metadata/checkpoint.json" "$OUT/NATIVE-CHECKPOINT.json"
+          sha256sum "$OUT/NATIVE-CHECKPOINT.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload native checkpoint parts
+        if: always() && steps.pack.outcome == 'success'
+        id: payload
+        timeout-minutes: 32
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          path: ${{ env.CCACHE_DIR }}
-          key: ${{ steps.preflight.outputs.cache-prefix }}${{ github.run_id }}-${{ github.run_attempt }}
+          name: archium-m159-java-checkpoint-payload
+          path: ${{ runner.temp }}/archium-m159-checkpoints/save/payload
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - name: Commit checkpoint manifest after payload
+        if: always() && steps.payload.outcome == 'success'
+        id: receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: archium-m159-java-checkpoint-manifest
+          path: ${{ runner.temp }}/archium-m159-checkpoints/save/metadata/checkpoint.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Verify remote checkpoint and queue one continuation
+        if: steps.native.outputs.remaining == 'true' && steps.receipt.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAYLOAD_ID: ${{ steps.payload.outputs.artifact-id }}
+          PAYLOAD_DIGEST: ${{ steps.payload.outputs.artifact-digest }}
+          MANIFEST_ID: ${{ steps.receipt.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          ref=feat/archium-2-mobile
+          test "$(gh api "$repo/git/ref/heads/$ref" --jq .object.sha)" = "$GITHUB_SHA"
+          remote=$(gh api "$repo/actions/artifacts/$PAYLOAD_ID")
+          jq -e --arg digest "sha256:${PAYLOAD_DIGEST#sha256:}" --arg run "$GITHUB_RUN_ID" \
+            '(.expired == false) and .digest == $digest and (.workflow_run.id | tostring) == $run' <<< "$remote"
+          gh api "$repo/actions/artifacts/$MANIFEST_ID/zip" > "$OUT/manifest.zip"
+          unzip -p "$OUT/manifest.zip" checkpoint.json | cmp - "$OUT/NATIVE-CHECKPOINT.json"
+          sha=$(sha256sum "$OUT/NATIVE-CHECKPOINT.json" | cut -d ' ' -f1)
+          gh api "$repo/actions/workflows/runner-probe.yml/runs?branch=feat%2Farchium-2-mobile&per_page=30" \
+            | jq -e --arg run "$GITHUB_RUN_ID" 'all(.workflow_runs[]; (.id|tostring)==$run or .status=="completed")'
+          gh workflow run runner-probe.yml --ref "$ref" -f source_sha="$GITHUB_SHA" \
+            -f checkpoint_run="$GITHUB_RUN_ID" -f checkpoint_sha256="$sha"
+      - name: Report pending native target
+        if: steps.native.outputs.remaining == 'true'
+        run: |
+          echo "::error::STAGE_ONLY libchrome pending. Resume from verified checkpoint."
+          exit 1
       - name: Summarize build and preserve bounded evidence
         if: always()
         timeout-minutes: 2

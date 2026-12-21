@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -150,6 +151,8 @@ def pack_actions(workspace, tag, folder, *, checkpoint_identity=None):
     try:
         for number in range(MAX_CHUNKS):
             part = f'checkpoint-{number:04d}.tar.gz.part'
+            if shutil.disk_usage(folder).free < CHUNK_BYTES + 2 * 1024**3:
+                raise RuntimeError("Insufficient free disk for another checkpoint part")
             group = folder / f'group-{number // GROUP_SIZE:02d}'
             group.mkdir(exist_ok=True)
             target = group / part

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "Jorgeprdz/chromium-dex-arc"
@@ -78,7 +79,14 @@ def download(run, name, destination):
     )
 
 
-def pack(workspace, folder, run):
+def native_state(workspace, commit):
+    build = workspace / "checkout/src/out" / ("Archium2-" + commit)
+    names = ("args.gn", "ARCHIUM2-INPUTS.json", ".ninja_log", ".ninja_deps", "build.ninja")
+    return {"files": {name: digest(build / name) for name in names},
+            "objects": sum(1 for _ in build.rglob("*.o"))}
+
+
+def pack(workspace, folder, run, native=False):
     expected = identity(workspace)
     prepared = prepared_identity(workspace)
     if prepared["chromium_head"] != expected["revision"] or prepared["depot_tools_head"] != expected["depot_tools"]:
@@ -87,10 +95,18 @@ def pack(workspace, folder, run):
         ["du", "--apparent-size", "-sB1", str(workspace)], text=True
     ).split()[0])
     # Preserve free disk for continued work and for archive metadata.
-    if size + SPACE_RESERVE > shutil.disk_usage(folder.parent).free:
+    if not native and size + SPACE_RESERVE > shutil.disk_usage(folder.parent).free:
         print("CHECKPOINT=NOT_STAGED (insufficient staging space)")
         return
     header = {**expected, "prepared": prepared, "stage": "chrome-java-and-jni", "unpacked_bytes": size}
+    if native:
+        info = native_state(workspace, expected["commit"])
+        prior = Path(os.environ["OUT"]) / "RESTORED-CHECKPOINT.json"
+        old = json.loads(prior.read_text()).get("native", {}) if prior.exists() else {}
+        if info["objects"] <= old.get("objects", 0) and not (prior.parent / "native-complete").exists():
+            raise ValueError("No new native objects; inspect logs before another dispatch")
+        header.update(stage="native", native=info, parent=os.getenv("PARENT_RUN", ""),
+                      target="libchrome", linked=(prior.parent / "native-complete").exists())
     checkpoint.pack_actions(
         workspace, f"{ARTIFACT}-{run}", folder / "payload", checkpoint_identity=header
     )
@@ -106,6 +122,11 @@ def restore(workspace, folder, run, expected_sha):
     expected = identity(workspace)
     endpoint = f"repos/{REPO}/actions/runs/{run}"
     source = gh_api(endpoint)
+    for _ in range(30):
+        if source.get("status") == "completed":
+            break
+        time.sleep(5)
+        source = gh_api(endpoint)
     if (source.get("head_sha"), source.get("event"), source.get("status"), source.get("head_branch")) != (
         expected["commit"], "workflow_dispatch", "completed", "feat/archium-2-mobile"
     ) or source.get("path", "").split("@", 1)[0] not in (
@@ -124,13 +145,16 @@ def restore(workspace, folder, run, expected_sha):
         raise ValueError("Checkpoint manifest SHA-256 mismatch")
     data = json.loads(manifest.read_text())
     token = f"{ARTIFACT}-{run}"
-    checkpoint.validate_manifest(data, {**expected, "tag": token, "stage": "chrome-java-and-jni"})
+    stage = data.get("stage")
+    if stage not in ("native", "chrome-java-and-jni"):
+        raise ValueError("Unknown checkpoint stage")
+    checkpoint.validate_manifest(data, {**expected, "tag": token, "stage": stage})
     compressed = sum(part["bytes"] for part in data["parts"])
     payload_size = products[f"{ARTIFACT}-payload"]["size_in_bytes"]
     if not 0 < compressed <= checkpoint.CHUNK_BYTES * checkpoint.MAX_CHUNKS or not compressed <= payload_size <= compressed + 1024**2:
         raise ValueError("Unexpected checkpoint payload size")
     size = data.get("unpacked_bytes")
-    if type(size) is not int or size < 1 or size + 2 * payload_size + SPACE_RESERVE > shutil.disk_usage(workspace).free:
+    if type(size) is not int or size < 1 or max(size + payload_size, 2 * payload_size) + SPACE_RESERVE > shutil.disk_usage(workspace).free:
         raise ValueError("Insufficient disk space for verified checkpoint restore")
     download(run, f"{ARTIFACT}-payload", folder / "payload")
     flat = folder / "restore"
@@ -145,6 +169,8 @@ def restore(workspace, folder, run, expected_sha):
     checkpoint.restore_actions(workspace, token, flat, checkpoint_identity=expected)
     if prepared_identity(workspace) != data["prepared"]:
         raise ValueError("Restored toolchain or DEPS identity differs from checkpoint")
+    if stage == "native" and native_state(workspace, expected["commit"]) != data["native"]:
+        raise ValueError("Ninja state differs after extraction")
     shutil.copyfile(manifest, folder.parent / "RESTORED-CHECKPOINT.json")
 
 
@@ -153,6 +179,7 @@ def main():
     parser.add_argument("mode", choices=["pack", "restore"])
     parser.add_argument("workspace", type=Path)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--native", action="store_true")
     parser.add_argument("--run", required=True)
     parser.add_argument("--sha256", default="")
     args = parser.parse_args()
@@ -161,7 +188,7 @@ def main():
     if not re.fullmatch("[1-9][0-9]*", args.run):
         parser.error("Invalid checkpoint run ID")
     if args.mode == "pack":
-        pack(args.workspace, args.folder, args.run)
+        pack(args.workspace, args.folder, args.run, args.native)
     else:
         restore(args.workspace, args.folder, args.run, args.sha256)
 
