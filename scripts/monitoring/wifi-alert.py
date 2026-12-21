@@ -47,7 +47,10 @@ def main(folder):
     warned=None
     while True:
         s=json.loads((folder/'state.json').read_text())
-        if s['sha']!=folder.name or s['workflow_id']!=374833289:
+        if 'workflow_id' not in s and not s.get('done'):
+            time.sleep(3)
+            continue
+        if s['sha']!=folder.name or s.get('workflow_id')!=374833289:
             raise ValueError('Unexpected build')
         rid=s['rid']
         kind,msg=alert(s,time.time())

@@ -91,3 +91,26 @@ del run 50782024131. Tras verificar la identidad y Ninja, sustituye exclusivamen
 dos .cc y conserva la ruta GN original. Revalidar con el runner. PASS local de
 15 postimágenes en transición, 21 pruebas, probe Java y actionlint. El lanzador
 del monitor inicia ADB si hay una identidad local registrada.
+
+Run 50861961535 · 10eb637d257ab906856a4bebdaff0eb74b189272 · parent 50782024131.
+Monitor de Terminal iniciado. Carrera en el primer estado sin workflow_id corregida
+localmente en wifi-alert.py. Incluir el ajuste en el siguiente commit, sin mover
+la rama durante la recuperación.
+
+## 2026-12-21 · Android Lint y Portal
+
+50861961535, commit 10eb637, completó libchrome a las 19:33:36 UTC. PASS
+de Java, JNI y enlace nativo. FAIL en chrome_public_apk__lint, 12 avisos.
+Firma y entrega NOT TESTED. Se guardó un checkpoint linked=true con 72,205
+objetos, manifiesto ef3ebd02b471f69b857f6d4d4cac5b3ad734e6e644b3f5c483ba620b71bff185.
+La alerta ADB se envió. La CLI volvió a rechazar la sesión ocupada.
+
+El hijo directo de 10eb637 acepta únicamente ese checkpoint para la migración
+de Lint. Conserva el directorio de salida nativo de f79867e, valida las imágenes
+anteriores y actualiza Portal a 48/108 dp. MenuButton delega taps al sistema,
+cancela el clic al arrastrar y mantiene el menú accesible. Zoom usa formato local.
+PASS en transición local (15 archivos y 18 recursos), 30 pruebas focalizadas,
+fragmento Java con SDK Android, probe Pull to Reveal y fixtures reales AAPT2
+con PNG y WebP sin pérdida. Falta ejecutar Lint integrado en Actions.
+Próximo paso: validar chrome_public_apk y certificado, conservar el APK base
+antes de Frost. No confundir las pruebas de recursos aisladas con el APK.

@@ -80,47 +80,59 @@ def download(run, name, destination):
 
 
 # Only this verified parent may cross commits. Keep GN's absolute output path.
-PARENT_RUN = "50782024131"
-PARENT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
-PARENT_RECEIPT = "b8ba8bb538429bce54f3300272b34e72887fc0a740d4b3bba319d332e4988292"
-OLD_PATCHES = "8cd0966c3eb1ec44cd40de28d6ee8257f353c0b011069abbeadadff8405e927f"
-NEW_PATCHES = "e0936cea66d65d84e3c593df5f36850717b654ffc15204e4a5dc21b8439652d0"
+PARENT_RUN = "50861961535"
+PARENT_SHA = "10eb637d257ab906856a4bebdaff0eb74b189272"
+OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
+PARENT_RECEIPT = "ef3ebd02b471f69b857f6d4d4cac5b3ad734e6e644b3f5c483ba620b71bff185"
+OLD_PATCHES = "e0936cea66d65d84e3c593df5f36850717b654ffc15204e4a5dc21b8439652d0"
+NEW_PATCHES = "4c5238a3c9839c9213914fb18e534dc13de217ea38c2c73e16f077b07bbc3ab4"
 
 
 def transition(workspace, current):
     source = workspace / "checkout/src"
-    build = source / "out" / ("Archium2-" + PARENT_SHA)
+    build = source / "out" / ("Archium2-" + OUTPUT_SHA)
     receipt = build / "ARCHIUM2-INPUTS.json"
     inputs = json.loads(receipt.read_text())
     if (inputs["archium"], inputs["manifest_sha256"], current["manifest_sha256"]) != (
         PARENT_SHA, OLD_PATCHES, NEW_PATCHES
     ):
-        raise ValueError("Unexpected WebRTC transition")
-    module = "patches/archium2/50-optional-screen-capture.patch"
+        raise ValueError("Unexpected Android lint transition")
+    module = "patches/archium2/20-mobile-bottom-navigation.patch"
     old = subprocess.check_output(["git", "show", PARENT_SHA + ":" + module], cwd=ROOT)
     new = (ROOT / module).read_bytes()
-    paths = ["chrome/browser/media/webrtc/" + n + ".cc" for n in (
-        "desktop_media_picker_factory_impl", "media_capture_devices_dispatcher")]
-    flags = ["--include=" + name for name in paths]
+    path = "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java"
     for options, patch in [(["-R"], old), ([], new)]:
-        subprocess.run(["git", "apply", *flags, *options, "-"], input=patch, cwd=source, check=True)
-    files = json.loads((ROOT / "patches/archium2/manifest.json").read_text())["modules"][-1]["files"]
-    for path in paths:
-        if digest(source / path) != files[path]["after"]:
-            raise ValueError("Unexpected migrated file: " + path)
+        subprocess.run(["git", "apply", "--include=" + path, *options, "-"],
+                       input=patch, cwd=source, check=True)
+    modules = json.loads((ROOT / "patches/archium2/manifest.json").read_text())["modules"]
+    files = next(item["files"] for item in modules if module.endswith("/" + item["patch"]))
+    if digest(source / path) != files[path]["after"]:
+        raise ValueError("Unexpected migrated file: " + path)
+
+    spec = importlib.util.spec_from_file_location("portal", ROOT / "scripts/integrate-archium-portal.py")
+    portal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(portal)
+    previous = portal.expected_resources(legacy=True)
+    desired = portal.expected_resources()
+    for name, data in desired.items():
+        target = portal.safe_target(source, name)
+        if target.read_bytes() != previous[name]:
+            raise ValueError("Unrecognized checkpoint launcher resource: " + name)
+        if previous[name] != data:
+            target.write_bytes(data)
     inputs.update(archium=current["commit"], manifest_sha256=NEW_PATCHES)
     # jq formatting is also used by the build's byte-for-byte input gate.
     receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
-    (workspace / "ARCHIUM2-OUTPUT-ID").write_text(PARENT_SHA)
-    print("M159_WEBRTC_TRANSITION=PASS", flush=True)
+    (workspace / "ARCHIUM2-OUTPUT-ID").write_text(OUTPUT_SHA)
+    print("M159_LINT_TRANSITION=PASS", flush=True)
 
 
 def native_state(workspace, commit):
     marker = workspace / "ARCHIUM2-OUTPUT-ID"
     if marker.exists():
-        if marker.read_text() != PARENT_SHA:
+        if marker.read_text() != OUTPUT_SHA:
             raise ValueError("Unknown Ninja output path")
-        commit = PARENT_SHA
+        commit = OUTPUT_SHA
     build = workspace / "checkout/src/out" / ("Archium2-" + commit)
     names = ("args.gn", "ARCHIUM2-INPUTS.json", ".ninja_log", ".ninja_deps", "build.ninja")
     return {"files": {name: digest(build / name) for name in names},

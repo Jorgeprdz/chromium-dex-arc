@@ -250,7 +250,41 @@ def make_themed_vector(svg):
     ).encode("utf-8")
 
 
-def expected_resources():
+@lru_cache(maxsize=16)
+def launcher_size(source, size):
+    """Area filter with premultiplied alpha, using only pinned Portal pixels."""
+    width, pixels = png_pixels(source, allow_rgb=True)
+    if size == width:
+        return source
+    if size > width:
+        raise ValueError("Do not upscale launcher artwork")
+    spans = []
+    for i in range(size):
+        start, end = i * width, (i + 1) * width
+        spans.append([(p, min(end, (p + 1) * size) - max(start, p * size))
+                      for p in range(start // size, (end - 1) // size + 1)])
+    area = width * width
+    result = bytearray()
+    for ys in spans:
+        for xs in spans:
+            r = g = b = a = 0
+            for y, dy in ys:
+                for x, dx in xs:
+                    index = 4 * (y * width + x)
+                    weight = pixels[index + 3] * dy * dx
+                    a += weight
+                    r += pixels[index] * weight
+                    g += pixels[index + 1] * weight
+                    b += pixels[index + 2] * weight
+            alpha = (a + area // 2) // area
+            if alpha:
+                result.extend(((r + a // 2) // a, (g + a // 2) // a, (b + a // 2) // a, alpha))
+            else:
+                result.extend((0, 0, 0, 0))
+    return encode_rgba_png(size, bytes(result))
+
+
+def expected_resources(*, legacy=False):
     assets = approved_assets()
     resources = {}
     for density, (flat, foreground, background) in DENSITIES.items():
@@ -258,6 +292,14 @@ def expected_resources():
         resources[f"{prefix}/app_icon.png"] = assets[flat]
         resources[f"{prefix}/layered_app_icon.png"] = safe_foreground(assets[foreground])
         resources[f"{prefix}/layered_app_icon_background.png"] = opaque_background(assets[background])
+        if not legacy:
+            scale = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}[density]
+            flat_size, layer_size = int(48 * scale), int(108 * scale)
+            resources[f"{prefix}/app_icon.png"] = launcher_size(assets["archium-dark-192.png"], flat_size)
+            for name in ("layered_app_icon", "layered_app_icon_background"):
+                key = f"{prefix}/{name}.png"
+                resources[key] = launcher_size(resources[key], layer_size)
+            assert_adaptive_safe_zone(resources[f"{prefix}/layered_app_icon.png"])
     # The original AndroidManifest.xml already references these official Chromium
     # drawable aliases. Do not modify the manifest or the app ID.
     resources["chrome/android/java/res_base/drawable/ic_launcher.xml"] = APP_XML.encode()

@@ -56,7 +56,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNav
 new file mode 100644
 --- /dev/null
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
-@@ -0,0 +1,1181 @@
+@@ -0,0 +1,1197 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -195,6 +195,59 @@ new file mode 100644
 +    private final View.OnLayoutChangeListener mCompactLayoutListener =
 +            (v, l, t, r, b, ol, ot, or, ob) -> clampCompactPosition();
 +
++    // Forward ordinary taps and long presses through Android's native click path.
++    private final class MenuButton extends LinearLayout {
++        MenuButton(Context context) {
++            super(context);
++        }
++
++        @Override
++        public boolean dispatchTouchEvent(MotionEvent event) {
++            if (!mCompact) return super.dispatchTouchEvent(event);
++            switch (event.getActionMasked()) {
++                case MotionEvent.ACTION_DOWN:
++                    mCompactDownX = event.getRawX();
++                    mCompactStartX = mBar.getTranslationX();
++                    mCompactDragged = false;
++                    break;
++                case MotionEvent.ACTION_MOVE:
++                    float delta = event.getRawX() - mCompactDownX;
++                    if (!mCompactDragged
++                            && Math.abs(delta) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
++                        mCompactDragged = true;
++                        MotionEvent cancel = MotionEvent.obtain(event);
++                        cancel.setAction(MotionEvent.ACTION_CANCEL);
++                        super.dispatchTouchEvent(cancel);
++                        cancel.recycle();
++                        getParent().requestDisallowInterceptTouchEvent(true);
++                    }
++                    if (mCompactDragged) {
++                        float limit = compactTravel();
++                        mBar.setTranslationX(
++                                Math.max(-limit, Math.min(limit, mCompactStartX + delta)));
++                        return true;
++                    }
++                    break;
++                case MotionEvent.ACTION_UP:
++                case MotionEvent.ACTION_CANCEL:
++                    if (mCompactDragged) {
++                        mCompactDragged = false;
++                        getParent().requestDisallowInterceptTouchEvent(false);
++                        return true;
++                    }
++                    break;
++                default:
++                    break;
++            }
++            return super.dispatchTouchEvent(event);
++        }
++    }
++
++    private static String formatZoom(int percent) {
++        return java.text.NumberFormat.getPercentInstance(java.util.Locale.getDefault())
++                .format(percent / 100.0);
++    }
++
 +    public ArcPhoneNavigation(FrameLayout slot, BottomSheetController controller, Host host) {
 +        mSlot = slot;
 +        mContext = slot.getContext();
@@ -221,7 +274,7 @@ new file mode 100644
 +        String[] tags = {"home", "new", "tabs", "menu"};
 +        for (int i = 0; i < 4; i++) {
 +            final int action = i;
-+            LinearLayout button = new LinearLayout(mContext);
++            LinearLayout button = i == MENU ? new MenuButton(mContext) : new LinearLayout(mContext);
 +            button.setOrientation(LinearLayout.VERTICAL);
 +            button.setGravity(Gravity.CENTER);
 +            button.setPadding(0, dp(3), 0, dp(3));
@@ -266,43 +319,6 @@ new file mode 100644
 +                            if (mCompact) showMenu();
 +                            else setCompact(true);
 +                            return true;
-+                        });
-+                button.setOnTouchListener(
-+                        (v, event) -> {
-+                            if (!mCompact) return false;
-+                            switch (event.getActionMasked()) {
-+                                case MotionEvent.ACTION_DOWN:
-+                                    mCompactDownX = event.getRawX();
-+                                    mCompactStartX = mBar.getTranslationX();
-+                                    mCompactDragged = false;
-+                                    break;
-+                                case MotionEvent.ACTION_MOVE:
-+                                    float delta = event.getRawX() - mCompactDownX;
-+                                    if (Math.abs(delta)
-+                                            > ViewConfiguration.get(mContext).getScaledTouchSlop())
-+                                        mCompactDragged = true;
-+                                    if (mCompactDragged) {
-+                                        v.cancelLongPress();
-+                                        v.setPressed(false);
-+                                        float limit = compactTravel();
-+                                        mBar.setTranslationX(
-+                                                Math.max(
-+                                                        -limit,
-+                                                        Math.min(limit, mCompactStartX + delta)));
-+                                        v.getParent().requestDisallowInterceptTouchEvent(true);
-+                                        return true;
-+                                    }
-+                                    break;
-+                                case MotionEvent.ACTION_UP:
-+                                case MotionEvent.ACTION_CANCEL:
-+                                    if (mCompactDragged) {
-+                                        v.setPressed(false);
-+                                        v.getParent().requestDisallowInterceptTouchEvent(false);
-+                                        return true;
-+                                    }
-+                                    break;
-+                            }
-+                            return false;
 +                        });
 +            }
 +            mBar.addView(button, new LinearLayout.LayoutParams(0, mBarHeight, 1));
@@ -712,7 +728,7 @@ new file mode 100644
 +            zoomRow.setGravity(Gravity.CENTER_VERTICAL);
 +            zoomRow.setPadding(dp(12), 0, dp(4), 0);
 +            TextView zoom = text("", 16);
-+            zoom.setText(host.zoomPercent() + "%");
++            zoom.setText(formatZoom(host.zoomPercent()));
 +            zoom.setTag("arc-phone-zoom-value");
 +            TextView zoomTitle = text(mContext.getString(R.string.arc_phone_zoom), 17);
 +            zoomRow.addView(zoomTitle, new LinearLayout.LayoutParams(0, dp(64), 1));
@@ -739,7 +755,7 @@ new file mode 100644
 +                            if (!valid(this)) return;
 +                            haptic(v);
 +                            mHost.zoom(direction);
-+                            zoom.setText(mHost.zoomPercent() + "%");
++                            zoom.setText(formatZoom(mHost.zoomPercent()));
 +                        });
 +                zoomControls.addView(step, new LinearLayout.LayoutParams(dp(48), dp(48)));
 +                if (direction < 0)

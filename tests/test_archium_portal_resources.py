@@ -71,6 +71,18 @@ class ArchiumPortalResourcesTest(unittest.TestCase):
             for name in ("app_icon.png", "layered_app_icon.png", "layered_app_icon_background.png"):
                 self.assertGreaterEqual(portal.png_size(resources[f"{base}/{name}"]), 16)
 
+    def test_portal_density_sizes_and_unique_payloads(self):
+        outputs = portal.expected_resources()
+        for name, dp in (("app_icon", 48), ("layered_app_icon", 108),
+                         ("layered_app_icon_background", 108)):
+            variants = set()
+            for density, scale in zip(("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"),
+                                      (1, 1.5, 2, 3, 4)):
+                data = outputs[f"{portal.BASE}/mipmap-{density}/{name}.png"]
+                self.assertEqual(portal.png_size(data), int(dp * scale))
+                variants.add(data)
+            self.assertEqual(len(variants), 5)
+
     def test_installer_is_fail_closed_and_idempotent(self):
         self.assert_overlay_at_revision(portal.REVISION)
 
