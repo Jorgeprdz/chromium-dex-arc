@@ -95,11 +95,11 @@
     {
       "files": {
         "chrome/browser/media/webrtc/desktop_media_picker_factory_impl.cc": {
-          "after": "ea4b7e53653d3b90adf72e75f433b88c89f68c9792fb437a85e31f84f4fe2ba0",
+          "after": "66576c8c30bfe5af39f2b2be7b96ce74b84dd3b3681d0ff3ee6284bd0b801a18",
           "before": "a6863a16ef69d358bd382ae30011ca1a6b81d6a7dd8e2895e4712f0bfe34a949"
         },
         "chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc": {
-          "after": "cc7d614fa8018594ba5bf002d456c8716813ee97189503da533df95c54f2e094",
+          "after": "0e94788685a69fcd907eb34e9b0a70a5fe9c3166e5d1042694de9a8ac0ece04c",
           "before": "2b7e8f5602ebef567a014947e9d27dc0f3f17ef734f750bdc8d2a62c328b2c9e"
         },
         "content/public/common/BUILD.gn": {
@@ -112,7 +112,7 @@
         }
       },
       "patch": "50-optional-screen-capture.patch",
-      "sha256": "037b32f7e436f02f9de59cdff3c2110b71d5df22706d53353c2e4428dbee3546"
+      "sha256": "6f73c8420a7eb652649f80e52ad613046c84b84b643e33c54e846a5a4cc319c0"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

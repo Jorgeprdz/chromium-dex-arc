@@ -18,13 +18,14 @@ diff --git a/chrome/browser/media/webrtc/desktop_media_picker_factory_impl.cc b/
 
  #if BUILDFLAG(IS_CHROMEOS)
  #include "chrome/browser/media/webrtc/desktop_media_list_ash.h"
-@@ -80,7 +83,8 @@
+@@ -79,8 +82,8 @@
+   // desktop Android builds.
  #if defined(TOOLKIT_VIEWS)
    return DesktopMediaPicker::Create(request);
- #elif BUILDFLAG(IS_ANDROID)
+-#elif BUILDFLAG(IS_ANDROID)
 -  if (base::FeatureList::IsEnabled(kAndroidMediaPicker)) {
-+  if (BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE) &&
-+      base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
++#elif BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE)
++  if (base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
      return DesktopMediaPicker::Create(request);
    }
    return nullptr;
@@ -39,19 +40,20 @@ diff --git a/chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc b/c
  #include "extensions/buildflags/buildflags.h"
  #include "media/base/media_switches.h"
  #include "third_party/blink/public/common/features.h"
-@@ -77,15 +78,18 @@
+@@ -77,15 +78,19 @@
        media_stream_capture_indicator_(new MediaStreamCaptureIndicator()) {
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M161);
 
 +#if BUILDFLAG(ENABLE_SCREEN_CAPTURE)
  #if BUILDFLAG(IS_ANDROID)
 -  if (base::FeatureList::IsEnabled(kAndroidMediaPicker)) {
-+  if (BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE) &&
-+      base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
++#if BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE)
++  if (base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
      media_access_handlers_.push_back(
          std::make_unique<DisplayMediaAccessHandler>());
    }
 -#elif !BUILDFLAG(IS_ANDROID)
++#endif  // BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE)
 +#else
    media_access_handlers_.push_back(
        std::make_unique<DisplayMediaAccessHandler>());
@@ -61,13 +63,20 @@ diff --git a/chrome/browser/media/webrtc/media_capture_devices_dispatcher.cc b/c
 
  #if BUILDFLAG(ENABLE_EXTENSIONS)
  #if BUILDFLAG(IS_CHROMEOS)
-@@ -134,7 +138,8 @@
+@@ -132,9 +137,15 @@
+ #if BUILDFLAG(IS_ANDROID)
+   // Kill switch for getDisplayMedia() on browser side to prevent renderer from
    // bypassing blink side checks.
++#if BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE)
++  const bool allow_display_capture =
++      base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing);
++#else
++  constexpr bool allow_display_capture = false;
++#endif
    if (request.video_type ==
            blink::mojom::MediaStreamType::DISPLAY_VIDEO_CAPTURE &&
 -      !base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing)) {
-+      (!BUILDFLAG(ENABLE_ANDROID_SCREEN_CAPTURE) ||
-+       !base::FeatureList::IsEnabled(features::kUserMediaScreenCapturing))) {
++      !allow_display_capture) {
      std::move(callback).Run(
          blink::mojom::StreamDevicesSet(),
          blink::mojom::MediaStreamRequestResult::NOT_SUPPORTED, nullptr);

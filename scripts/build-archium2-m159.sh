@@ -31,7 +31,12 @@ manifest="$root/patches/archium2/manifest.json"
 mkdir -p out
 exec 9>out/.archium2-build.lock
 flock -n 9
-work="out/Archium2-$archium"
+output_id=$archium
+if [[ -f ../../ARCHIUM2-OUTPUT-ID ]]; then
+    output_id=$(cat ../../ARCHIUM2-OUTPUT-ID)
+    test "$output_id" = f79867ed9ca6864f003c50c19eb45cbab15442b1
+fi
+work="out/Archium2-$output_id"
 jq -n --arg archium "$archium" --arg chromium "$revision" \
     --arg args "$(sha256sum "$args" | cut -d ' ' -f1)" \
     --arg manifest "$(sha256sum "$manifest" | cut -d ' ' -f1)" \

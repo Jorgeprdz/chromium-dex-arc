@@ -28,3 +28,66 @@ PASS local en cadena de 6 módulos (15 archivos), 17 pruebas de parches,
 workflow y tramos incluyendo una quinta invocación, actionlint y hashes de ambos PNG.
 Referencias Frost inspeccionadas. Pendientes restauración real entre runners, enlace,
 APK, Frost, QA y seguridad. ADB sin dispositivo. No apto para distribución.
+
+## Cadena f79867ed9ca6864f003c50c19eb45cbab15442b1
+
+[50708476155](https://github.com/Jorgeprdz/chromium-dex-arc/actions/runs/50708476155)
+pasó capacidad e inició sincronización. PASS del probe Java del gesto con OpenJDK 21.
+El Galaxy S25 SM-S931B respondió mediante ADB Wi-Fi, API 37 y arm64-v8a.
+app.archium.android instalado, 157.0.8086.0, code 808600074. apksigner verify
+confirmó el digest SHA-256 32a2fc74d731105859e5a85df16d95f102d85b22099b8064c5d8915c61dad1e0.
+No se instaló ni se alteró el perfil. Comparar firma, ABI, package y código superior antes de actualizar.
+
+[Android Stable del 17 de diciembre](https://chromereleases.googleblog.com/2026/12/chrome-for-android-update_01616861603.html?hl=en_US)
+ya publicó 159.0.8154.112. El [tag Chromium](https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.112)
+apunta a 320e043c27115e490236803d38a3bac84239eff5. Al comparar las 15 preimágenes
+del port, 14 coinciden y content/public/common/features.gni cambia por la importación
+de compatible_versions.gni y la configuración de renderer separado en Windows.
+Para actualizar después de reproducir la base, verificar nuevamente DEPS y herramientas,
+regenerar 50-optional-screen-capture con sus hashes para la revisión nueva, comprobar
+GN y consentimientos WebRTC y reconstruir con una identidad nueva. No distribuir .58.
+
+## Monitor local · 20 dic 2026
+
+50708476155 superó sincronización, preparación de fuentes y GN. Java/JNI en curso
+al transferir supervisión a Terminal. Terminal independiente ttys001, PID inicial
+2033, 80x24, 256 colores. El monitor escribe .git/linux-monitor/<SHA>/state.json,
+ui.ready, bloqueo, recibos .event y registro .resume.log. Consulta cada 30 s.
+Reabrir desde este repositorio con bash scripts/monitoring/open-linux-m159.sh 50708476155.
+Usa ARCHIUM_RUN_EXPECTED_SHA y ARCHIUM_SESSION o CODEX_THREAD_ID. Nunca usar --last.
+Al reactivar comprobar el estado y el ZIP ~/Downloads/ARCHIUM-M159-RUN-<ID>.zip.
+Se solicita codex exec resume con la sesión exacta únicamente en evento terminal.
+CLI, login y archivo de sesión confirmados. Reactivación real aún NOT TESTED.
+El script .command local permite reabrir con el ID original. Q cierra solo el monitor.
+No avanzar el SHA remoto durante la cadena. Integrar los cambios locales del monitor
+en el próximo commit compatible tras terminar la cadena o diagnosticar fallo real.
+
+PASS de 15 pruebas focalizadas M159 incluido monitor (80x24, 100x30, 120x40,
+160x50 y 218x64) y ZIP histórico 47609360375 comprobado. La segunda ejecución
+histórica aislada terminó con 547 pruebas y 4 fallos, consultar .git/qa/regression2.log.
+Dos eran de entorno AAPT2. Con binario 36.0.0 explícito se comprobó un fixture
+de 18 recursos y persistió un error en la pareja de pruebas Portal. Investigar
+test_portal_optimized_alias, test_host_gate_coverage y la ruta SDK de test_build_routing.
+No se certificó todavía el APK ni la restauración real entre runners.
+
+Alerta Wi-Fi ADB del run 50708476155 y continuaciones en launchctl
+local.archium.wifi.50708476155. scripts/monitoring/wifi-alert.py lee state.json
+cada 30 s y confirma modelo e identidad local del teléfono antes de notificar.
+Prueba recibida por Android. Sin telemetría durante cinco minutos se avisa por
+separado. Consultar wifi.status y wifi.err en la carpeta local del monitor.
+
+## 2026-12-21 · Recuperación WebRTC
+
+50830722819 restauró correctamente 50782024131 (68,964 objetos) y falló en
+media_capture_devices_dispatcher.cc con -Wunreachable-code en 84, 85 y 142.
+Sin enlace ni APK. El monitor confirmó envío ADB, codex exec resume devolvió
+thread-store conflict por sesión ocupada. No intentar forzar la sesión.
+
+Se condiciona la compilación del selector Android y del handler de display.
+La petición DISPLAY_VIDEO_CAPTURE sigue devolviendo NOT_SUPPORTED al desactivar
+captura. No cambian las rutas de cámara/micrófono. El salto de checkpoint sólo
+admite el padre f79867e y el manifiesto b8ba8bb538429bce54f3300272b34e72887fc0a740d4b3bba319d332e4988292
+del run 50782024131. Tras verificar la identidad y Ninja, sustituye exclusivamente
+dos .cc y conserva la ruta GN original. Revalidar con el runner. PASS local de
+15 postimágenes en transición, 21 pruebas, probe Java y actionlint. El lanzador
+del monitor inicia ADB si hay una identidad local registrada.

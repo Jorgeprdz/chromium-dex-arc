@@ -79,7 +79,48 @@ def download(run, name, destination):
     )
 
 
+# Only this verified parent may cross commits. Keep GN's absolute output path.
+PARENT_RUN = "50782024131"
+PARENT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
+PARENT_RECEIPT = "b8ba8bb538429bce54f3300272b34e72887fc0a740d4b3bba319d332e4988292"
+OLD_PATCHES = "8cd0966c3eb1ec44cd40de28d6ee8257f353c0b011069abbeadadff8405e927f"
+NEW_PATCHES = "e0936cea66d65d84e3c593df5f36850717b654ffc15204e4a5dc21b8439652d0"
+
+
+def transition(workspace, current):
+    source = workspace / "checkout/src"
+    build = source / "out" / ("Archium2-" + PARENT_SHA)
+    receipt = build / "ARCHIUM2-INPUTS.json"
+    inputs = json.loads(receipt.read_text())
+    if (inputs["archium"], inputs["manifest_sha256"], current["manifest_sha256"]) != (
+        PARENT_SHA, OLD_PATCHES, NEW_PATCHES
+    ):
+        raise ValueError("Unexpected WebRTC transition")
+    module = "patches/archium2/50-optional-screen-capture.patch"
+    old = subprocess.check_output(["git", "show", PARENT_SHA + ":" + module], cwd=ROOT)
+    new = (ROOT / module).read_bytes()
+    paths = ["chrome/browser/media/webrtc/" + n + ".cc" for n in (
+        "desktop_media_picker_factory_impl", "media_capture_devices_dispatcher")]
+    flags = ["--include=" + name for name in paths]
+    for options, patch in [(["-R"], old), ([], new)]:
+        subprocess.run(["git", "apply", *flags, *options, "-"], input=patch, cwd=source, check=True)
+    files = json.loads((ROOT / "patches/archium2/manifest.json").read_text())["modules"][-1]["files"]
+    for path in paths:
+        if digest(source / path) != files[path]["after"]:
+            raise ValueError("Unexpected migrated file: " + path)
+    inputs.update(archium=current["commit"], manifest_sha256=NEW_PATCHES)
+    # jq formatting is also used by the build's byte-for-byte input gate.
+    receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
+    (workspace / "ARCHIUM2-OUTPUT-ID").write_text(PARENT_SHA)
+    print("M159_WEBRTC_TRANSITION=PASS", flush=True)
+
+
 def native_state(workspace, commit):
+    marker = workspace / "ARCHIUM2-OUTPUT-ID"
+    if marker.exists():
+        if marker.read_text() != PARENT_SHA:
+            raise ValueError("Unknown Ninja output path")
+        commit = PARENT_SHA
     build = workspace / "checkout/src/out" / ("Archium2-" + commit)
     names = ("args.gn", "ARCHIUM2-INPUTS.json", ".ninja_log", ".ninja_deps", "build.ninja")
     return {"files": {name: digest(build / name) for name in names},
@@ -120,6 +161,12 @@ def restore(workspace, folder, run, expected_sha):
     if not re.fullmatch("[0-9a-f]{64}", expected_sha):
         raise ValueError("Supply the exact published checkpoint manifest SHA-256")
     expected = identity(workspace)
+    migrate = run == PARENT_RUN and expected["commit"] != PARENT_SHA
+    if migrate:
+        parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=ROOT, text=True).strip()
+        if (parent, expected_sha, expected["manifest_sha256"]) != (PARENT_SHA, PARENT_RECEIPT, NEW_PATCHES):
+            raise ValueError("Unapproved checkpoint transition")
+        expected = {**expected, "commit": PARENT_SHA, "manifest_sha256": OLD_PATCHES}
     endpoint = f"repos/{REPO}/actions/runs/{run}"
     source = gh_api(endpoint)
     for _ in range(30):
@@ -171,6 +218,8 @@ def restore(workspace, folder, run, expected_sha):
         raise ValueError("Restored toolchain or DEPS identity differs from checkpoint")
     if stage == "native" and native_state(workspace, expected["commit"]) != data["native"]:
         raise ValueError("Ninja state differs after extraction")
+    if migrate:
+        transition(workspace, identity(workspace))
     shutil.copyfile(manifest, folder.parent / "RESTORED-CHECKPOINT.json")
 
 

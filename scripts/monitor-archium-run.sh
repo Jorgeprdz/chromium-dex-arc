@@ -9,6 +9,9 @@ if [[ $# -ne 1 || ! "${1:-}" =~ ^[1-9][0-9]*$ ]]; then
     exit 2
 fi
 run_id=$1
+if [[ "${ARCHIUM_MONITOR:-}" == linux ]]; then
+    exec python3.13 "$(dirname "$0")/monitoring/linux-m159.py" "$run_id"
+fi
 command -v gh >/dev/null || { printf 'Instala GitHub CLI (gh).\n' >&2; exit 2; }
 gh auth status --hostname github.com >/dev/null 2>&1 || {
     printf 'Se requiere una sesión existente de gh en github.com.\n' >&2
@@ -153,7 +156,7 @@ fi
 downloads="$destination/ARCHIUM-M159-RUN-$run_id-artifacts"
 if gh api "$artifacts_api" --hostname github.com --jq '.artifacts[]? | select(.expired == false) | .id' 2>/dev/null | grep -q '[0-9]'; then
     mkdir -p "$downloads"
-    if gh run download "$run_id" --repo "$repo" --dir "$downloads"; then
+    if gh run download "$run_id" --repo "$repo" --dir "$downloads" --pattern 'ARCHIUM-M159-evidence' --pattern 'ARCHIUM-M159-arm64' --pattern 'archium-m159-java-checkpoint-manifest'; then
         while IFS= read -r apk; do
             if (cd "$(dirname "$apk")" && shasum -a 256 -c SHA256SUMS); then
                 printf 'APK verificado: %s\n' "$apk" | tee -a "$report/summary.txt"
@@ -167,6 +170,11 @@ if gh api "$artifacts_api" --hostname github.com --jq '.artifacts[]? | select(.e
 fi
 (
     cd "$report"
+    if [[ -f "${ARCHIUM_HISTORY:-}" ]]; then cp "$ARCHIUM_HISTORY" history.json; fi
+    if [[ -s jobs.log ]]; then
+        sed -E 's/(gh[pousr]_[[:alnum:]_]+|github_pat_[[:alnum:]_]+|AKIA[A-Z0-9]{16})/[REDACTED]/g; s/([Bb]earer[[:space:]]+)[-A-Za-z0-9._=]+/\1[REDACTED]/g' jobs.log > clean.log
+        mv clean.log jobs.log
+    fi
     shasum -a 256 ./*.json summary.txt > SHA256SUMS
     if [[ -f failed-jobs.log ]]; then shasum -a 256 failed-jobs.log >> SHA256SUMS; fi
     if [[ -s jobs.log ]]; then shasum -a 256 jobs.log >> SHA256SUMS; fi
