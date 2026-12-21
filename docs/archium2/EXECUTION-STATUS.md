@@ -134,3 +134,19 @@ bytes, versión y firma instalados. Ver .git/linux-monitor/<SHA>/adb-<RUN_ID>/
 adb-install-receipt.json. Sin desinstalación ni borrado. Si Android exige confirmar,
 no repetir automáticamente. PASS 21 pruebas M159 y 8 del instalador con fixtures.
 No confundirlas con una instalación real.
+
+## 2026-12-21 · Nombre del recurso monocromático
+
+50905066368, 55d24c2. PASS de MAIN/LAUNCHER mediante alias Main a
+ChromeTabbedActivity, paquete app.archium.android 159.0.8154.58 (815405804),
+arm64-v8a. FAIL de Portal por drawable/themed_app_icon ausente de la tabla
+nominal. Firma y actualización pendientes. El checkpoint linked=true conserva
+72,205 objetos. SHA-256 del manifiesto de recuperación
+0ffa9559d232d54ca105153a4fafdfb5fe9d4d06adbe93c92e359f1764e2d42a.
+
+Módulo 60 recupera la regla no_collapse de R5 en chrome/android/aapt2.config.
+PASS de la transición aislada, siete módulos en 16 archivos, probe Java,
+21 pruebas M159, seis de parches, ocho de ADB y tres de alias. AAPT2 real
+reproduce el fallo sin la regla y verifica 18 recursos con PNG y WebP al
+aplicarla. Falta comprobar el paquete completo en Actions. Mantener activo
+ARCHIUM_INSTALL_S25 para el run autorizado y comprobar adb-install-receipt.json.

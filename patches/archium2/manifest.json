@@ -113,6 +113,16 @@
       },
       "patch": "50-optional-screen-capture.patch",
       "sha256": "6f73c8420a7eb652649f80e52ad613046c84b84b643e33c54e846a5a4cc319c0"
+    },
+    {
+      "files": {
+        "chrome/android/aapt2.config": {
+          "after": "d700a0fa53ff419ce58280136cc7bf85ea85eb0ff83f8618058e22be61c24bc0",
+          "before": "bef6fb84d20ee92cca00731a4a1dfbd33f50c5c5777430028699b2ab40f6c572"
+        }
+      },
+      "patch": "60-portal-resource-name.patch",
+      "sha256": "2c741f77687ea20d661241fc819d59ea7bb85fc64cf070fe7ac52d701264760d"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"
