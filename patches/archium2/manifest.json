@@ -166,6 +166,23 @@
         "70-frost-phone-bars.patch"
       ],
       "sha256": "8660941dc10a0df3d5816f08b68a6ead18a6fed7dcb93cc742fd9f9d4867452a"
+    },
+    {
+      "files": {
+        "chrome/android/java/res/values/archium_phone_navigation_strings.xml": {
+          "after": "6f1d2d2ec8ba18ccb798e13e1e51706e07b1f4f1d9e5b1a1179c6258c192f7d0",
+          "before": "489ec73d2374afeaf2ef82b87e826298cf455db7fec6b19a400796fc78ff8f9f"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java": {
+          "after": "861ccb71c9feaf5ea1ff5cb8f62183acf4e85d2c6e85956f67896af51cb89331",
+          "before": "e29444c65b977f69a6e7fc6f3abe7be1723f965b47eb533f3f02238bd315b585"
+        }
+      },
+      "patch": "90-frost-lint-accessibility.patch",
+      "requires": [
+        "80-floating-phone-controls.patch"
+      ],
+      "sha256": "2e427858ea512b60f958f6c863285deba3adea59b8128fc6981a055d9d1ca034"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

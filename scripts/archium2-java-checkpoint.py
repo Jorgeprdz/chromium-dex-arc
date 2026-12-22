@@ -80,12 +80,12 @@ def download(run, name, destination):
 
 
 # Only this verified parent may cross commits. Keep GN's absolute output path.
-PARENT_RUN = "50938658977"
-PARENT_SHA = "31a7385884636a0183a202b3ed010fb99cfccd41"
+PARENT_RUN = "50980826526"
+PARENT_SHA = "3bfcfa888c1dba5557d5c6163b909dfc051ce509"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
-PARENT_RECEIPT = "2648809b7c487fb1e80b6ff1f9d1d8190ed16286cc94beb28f02f0a10501ff68"
-OLD_PATCHES = "72887d4626cb9b83800f6965a2e616d9316f8c33b72a20d11110d2f11fd0a260"
-NEW_PATCHES = "e040e54b7ab47397ba7beecb5bd13c4dfadae0f5503aae5823750d38b628cab8"
+PARENT_RECEIPT = "e67bc0180f2bf4eabe9801ed4da7cebce1907d6c9230c78f39a5d539d8c944c4"
+OLD_PATCHES = "e040e54b7ab47397ba7beecb5bd13c4dfadae0f5503aae5823750d38b628cab8"
+NEW_PATCHES = "511c75d8b600ceffc72e7c2c97e82e504ef1b89f708d282e804bf6bd0ed3a8a8"
 
 
 def transition(workspace, current):
@@ -99,19 +99,24 @@ def transition(workspace, current):
     subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
                     "patches", "config", "assets", "scripts/integrate-archium-portal.py",
                     ":(exclude)patches/archium2/manifest.json",
-                    ":(exclude)patches/archium2/80-floating-phone-controls.patch"], cwd=ROOT, check=True)
+                    ":(exclude)patches/archium2/90-frost-lint-accessibility.patch"], cwd=ROOT, check=True)
     manifest = json.loads((ROOT / "patches/archium2/manifest.json").read_text())
     old = json.loads(subprocess.check_output(
         ["git", "show", PARENT_SHA + ":patches/archium2/manifest.json"], cwd=ROOT))
     module = manifest["modules"].pop()
-    if manifest != old or module["patch"] != "80-floating-phone-controls.patch":
-        raise ValueError("Unexpected Frost checkpoint transition")
+    allowed = {
+        "chrome/android/java/res/values/archium_phone_navigation_strings.xml",
+        "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java",
+    }
+    if (manifest != old or module["patch"] != "90-frost-lint-accessibility.patch"
+            or set(module["files"]) != allowed):
+        raise ValueError("Unexpected Frost lint checkpoint transition")
     source = workspace / "checkout/src"
     patch = ROOT / "patches/archium2" / module["patch"]
     if digest(patch) != module["sha256"]:
         raise ValueError("Frost patch digest mismatch")
     for name, hashes in module["files"].items():
-        if not name.endswith(".java") or digest(source / name) != hashes["before"]:
+        if digest(source / name) != hashes["before"]:
             raise ValueError(f"Incompatible Java source: {name}")
     subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
     for name, hashes in module["files"].items():
@@ -121,7 +126,7 @@ def transition(workspace, current):
     # jq formatting is also used by the build's byte-for-byte input gate.
     receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
     (workspace / "ARCHIUM2-OUTPUT-ID").write_text(OUTPUT_SHA)
-    print("M159_FROST_TRANSITION=PASS", flush=True)
+    print("M159_FROST_LINT_TRANSITION=PASS", flush=True)
 
 
 def native_state(workspace, commit):

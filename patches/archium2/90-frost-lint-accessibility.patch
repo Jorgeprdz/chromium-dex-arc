@@ -1,0 +1,34 @@
+diff --git a/chrome/android/java/res/values/archium_phone_navigation_strings.xml b/chrome/android/java/res/values/archium_phone_navigation_strings.xml
+index c5bd636..27148b2 100644
+--- a/chrome/android/java/res/values/archium_phone_navigation_strings.xml
++++ b/chrome/android/java/res/values/archium_phone_navigation_strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="arc_phone_home">Inicio</string>
+     <string name="arc_phone_new">Nueva</string>
+     <string name="arc_phone_tabs">Pestañas</string>
+     <string name="arc_phone_compact_controls">Menú. Mantén pulsado para compactar los controles.</string>
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+index 4bc74b2..46c0544 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+@@ -416,10 +416,14 @@ public final class ArcPhoneNavigation implements BottomControlsContentDelegate {
+                     new Icon(action, mForeground, action == TABS ? count : ""));
+             if (action == TABS) button.setContentDescription(
+                     mContext.getString(R.string.arc_phone_tabs) + ", " + count);
+-            if (action == MENU && mCompact) button.setContentDescription(
+-                    mContext.getString(R.string.arc_phone_expand_controls));
+-            else if (action == MENU) button.setContentDescription(
+-                    mContext.getString(R.string.arc_phone_menu));
++            if (action == MENU) {
++                String hint = mContext.getString(
++                        mCompact
++                                ? R.string.arc_phone_expand_controls
++                                : R.string.arc_phone_compact_controls);
++                button.setContentDescription(hint);
++                button.setTooltipText(hint);
++            }
+         }
+         boolean countChanged = !mCount.equals(count);
+         mCount = count;
