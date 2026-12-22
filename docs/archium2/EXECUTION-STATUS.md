@@ -271,3 +271,12 @@ probe Java de Pull to Reveal y compilación de las llamadas de dibujo y PixelCop
 contra el SDK Android local. Pendiente repetir la comparación real de navegación,
 scroll y retorno del S25, además de verificar foco, insets y fullscreen.
 Checkpoint padre 51078653677 con manifest 92e23a1b6070df98844bf34a2b6d2f3f289795b18fa2b3edd566329e36bf7282.
+
+## Recuperación de Java · ejecución 51104578145
+
+PASS de restauración, GN y encabezados JNI. FAIL en chrome_java__errorprone
+por MultiVariableDeclaration en ToolbarManager.java:3256. El módulo 96
+ahora declara por separado los tres acumuladores RGB. No se produjo un APK ni
+un checkpoint nuevo. Se retoma 51078653677, verificando manifiesto y los dos
+commits de ascendencia. PASS de 30 pruebas locales, 12 módulos y prueba Java
+del gesto. Pendiente confirmación en Error Prone de M159 y prueba visual en S25.

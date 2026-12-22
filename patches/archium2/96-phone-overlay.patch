@@ -248,7 +248,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          }
      }
 
-@@ -3146,9 +3160,124 @@
+@@ -3146,9 +3160,126 @@
          mToolbar.setOptionalButtonDelegate(delegate);
      }
 
@@ -345,7 +345,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
 +        sample.getPixels(input, 0, width, 0, 0, width, height);
 +        for (int y = 0; y < height; y++) {
 +            for (int x = 0; x < width; x++) {
-+                int r = 0, g = 0, b = 0;
++                int r = 0;
++                int g = 0;
++                int b = 0;
 +                for (int dy = -1; dy <= 1; dy++) {
 +                    int row = Math.max(0, Math.min(height - 1, y + dy)) * width;
 +                    for (int dx = -1; dx <= 1; dx++) {
@@ -373,7 +375,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          public void onScrollStarted(int offset, int extent, boolean directionUp) {
              updateFloatingControlsForScroll(directionUp);
          }
-@@ -3160,16 +3289,8 @@
+@@ -3160,16 +3291,8 @@
      };
 
      private void updateFloatingControlsForScroll(boolean directionUp) {
@@ -392,7 +394,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
      }
 
      private void bindPullReveal(@Nullable Tab tab) {
-@@ -3183,14 +3304,25 @@
+@@ -3183,14 +3306,25 @@
                                  && !mIsDestroyed
                          ? SwipeRefreshHandler.from(tab)
                          : null;
@@ -419,7 +421,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          if (mPullRevealHandler == next) return;
          if (mPullRevealHandler != null) mPullRevealHandler.setPullReveal(null, null);
          mPullRevealHandler = next;
-@@ -3199,9 +3331,13 @@
+@@ -3199,9 +3333,13 @@
              next.setPullReveal(
                      () ->
                              mBrowserControlsSizer.getControlsPosition() == ControlsPosition.TOP
@@ -435,7 +437,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/Toolbar
          }
      }
 
-@@ -4218,7 +4354,7 @@
+@@ -4218,7 +4356,7 @@
      }
 
      private void updateToolbarSceneLayerSuppression() {

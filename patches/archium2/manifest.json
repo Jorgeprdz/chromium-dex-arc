@@ -212,7 +212,7 @@
           "before": "c1cba669fda8697ea367e83ad111e06c50fc3a20add1a3be39f307d8c2a69c1d"
         },
         "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java": {
-          "after": "1e0bd455dfaacaddc9c477437c83f4f0138d33305dfb4e6170949ae6c1c558b9",
+          "after": "636a5a21c58adc1a0e36ac4ba0744385af1cb91a311f61ba75ccefbc86d413d4",
           "before": "fc3c907d62e671e2a5fc5900e793addeb1f9878b95d6ce97ac6d5292d0951d82"
         },
         "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java": {
@@ -232,7 +232,7 @@
       "requires": [
         "95-block-third-party-ads-trackers.patch"
       ],
-      "sha256": "5bce128c7ebbf72da824812c940643b8f4f63111e66c68dfb11993e7931b555a"
+      "sha256": "086fb797783d9a531dd5a775450677b5f479303f8dc6419774af9798cf27e3cb"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"
