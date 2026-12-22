@@ -11,10 +11,11 @@ public final class ArcPhonePullRevealProbe {
         motion.start(2);
         expect(motion.pull(46) == 0 && reveals[0] == 0);
         expect(motion.pull(2) == 0 && reveals[0] == 1);
-        expect(!motion.release(true));
+        expect(motion.fraction() == .375f);
+        expect(!motion.release(true) && motion.fraction() == 0);
 
         motion.start(2);
-        expect(motion.pull(150) == 22);
+        expect(motion.pull(150) == 22 && motion.fraction() == 1f);
         expect(motion.pull(-10) == -10);
         expect(motion.release(true));
 

@@ -85,7 +85,7 @@ PARENT_SHA = "561569c5968d8b843ee7193e109b04e6617e69e4"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
 PARENT_RECEIPT = "92e23a1b6070df98844bf34a2b6d2f3f289795b18fa2b3edd566329e36bf7282"
 OLD_PATCHES = "c5ab4ef6d44bc9f52a53f616f0925276c40a07e20cca4399721b781dfb1ab0d1"
-NEW_PATCHES = "786a380cebd02ee9fe5e22fccf7b8a3ec3e2ce60ffb83ad2712cc8df87f2a393"
+NEW_PATCHES = "d17e16f167165593553d076fc198c059d36541823d55f54ef5ccf8b30c92a30e"
 
 
 def transition(workspace, current):
@@ -99,13 +99,14 @@ def transition(workspace, current):
     subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
                     "patches", "config", "assets", "scripts/integrate-archium-portal.py",
                     ":(exclude)patches/archium2/manifest.json",
-                    ":(exclude)patches/archium2/96-phone-overlay.patch"], cwd=ROOT, check=True)
+                    ":(exclude)patches/archium2/96-phone-overlay.patch",
+                    ":(exclude)patches/archium2/97-site-reveal-glass.patch"], cwd=ROOT, check=True)
     manifest = json.loads((ROOT / "patches/archium2/manifest.json").read_text())
     old = json.loads(subprocess.check_output(
         ["git", "show", PARENT_SHA + ":patches/archium2/manifest.json"], cwd=ROOT))
     additions = manifest["modules"][len(old["modules"]):]
     manifest["modules"] = manifest["modules"][:len(old["modules"])]
-    names = ["96-phone-overlay.patch"]
+    names = ["96-phone-overlay.patch", "97-site-reveal-glass.patch"]
     if manifest != old or [module["patch"] for module in additions] != names:
         raise ValueError("Unexpected modules in checkpoint transition")
     source = workspace / "checkout/src"
@@ -176,9 +177,9 @@ def restore(workspace, folder, run, expected_sha):
     migrate = run == PARENT_RUN and expected["commit"] != PARENT_SHA
     if migrate:
         parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=ROOT, text=True).strip()
-        base = subprocess.check_output(["git", "rev-parse", "HEAD^^"], cwd=ROOT, text=True).strip()
+        base = subprocess.check_output(["git", "rev-parse", "HEAD~3"], cwd=ROOT, text=True).strip()
         if (parent, base, expected_sha, expected["manifest_sha256"]) != (
-                "29961359a820103c549187dd29fac161f9d9a8a4", PARENT_SHA, PARENT_RECEIPT, NEW_PATCHES):
+                "22ecfa56647495b758a4886f84b8298aef4b6dbc", PARENT_SHA, PARENT_RECEIPT, NEW_PATCHES):
             raise ValueError("Unapproved checkpoint transition")
         expected = {**expected, "commit": PARENT_SHA, "manifest_sha256": OLD_PATCHES}
     endpoint = f"repos/{REPO}/actions/runs/{run}"

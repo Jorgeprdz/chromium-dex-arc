@@ -233,6 +233,59 @@
         "95-block-third-party-ads-trackers.patch"
       ],
       "sha256": "086fb797783d9a531dd5a775450677b5f479303f8dc6419774af9798cf27e3cb"
+    },
+    {
+      "files": {
+        "chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java": {
+          "after": "2f96cabb59c031964cce28d126e58c83a6e870c781ac84d01dab12919c035df1",
+          "before": "e3d03de561d8516ede4e1c6c4e64d36cb9d0cfd403014462ebe589ae1502c8c4"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java": {
+          "after": "413d0db170e19a34ef1e22465d5bf4151ce160efacc8672bd7ba47c221d282bf",
+          "before": "45af143d5999c2110acf18ac3fd905ac92d205699bf81b965eca00cbb6c03f0d"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorView.java": {
+          "after": "832a44ae3d69a59f26de100540a08f613fdb85e50966ba717e19a5bb0ea03064",
+          "before": "43c6884d826270beccfce31fd551e1649b6db2901d59a1125bfe44cdcaf58b9d"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java": {
+          "after": "3b30439356937a1f92d466728c7e1b70daf3fee124d066d5680eebbf5807e5ed",
+          "before": "636a5a21c58adc1a0e36ac4ba0744385af1cb91a311f61ba75ccefbc86d413d4"
+        },
+        "chrome/browser/android/compositor/compositor_view.cc": {
+          "after": "6365f5f5a5b74f043c7b1f6a7bb79c39ea1a710718f7263a353a220f7c600cfb",
+          "before": "e878d8e1bf95b7ef831ac9cdd9ff88867045ebd9ee32c64758fcad67c7ec2b47"
+        },
+        "chrome/browser/android/compositor/compositor_view.h": {
+          "after": "6707142e9202035a2974154c92f65770d61d2b236481c8e1e9bd37dcea824e7e",
+          "before": "cc2c4df767ee136aa9b83c46e01ae8e4271f35fdace4f9691810b476bb6d1653"
+        },
+        "chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeControllerImpl.java": {
+          "after": "e6b1ca8ac2156cbe63ea22b9069ee6193f9cec971f56e30238e07f41637821da",
+          "before": "b5bc9af8b969c07cc265838b0e2ee5801a424774ac78f4fb6871fc048ff4e4a9"
+        },
+        "chrome/browser/ui/android/edge_to_edge/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeController.java": {
+          "after": "079de4101b212fd97706b4cb0721bf3c1a289a64491d1cd01cb0e85f5d527d1d",
+          "before": "f00f1fb995618ffa827c1cd016a4be3b0d57736087061925b9c61bfdd7c0b0a8"
+        },
+        "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java": {
+          "after": "fa148f40ece6f5062572ee2a8af19e687a667de7724b88eca1c6758ace2785d5",
+          "before": "8a03642064277a1170ae4418ebb012559b9cea653f1741ec7ee33d3e4c2fc514"
+        },
+        "ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/layout/EdgeToEdgeBaseLayout.java": {
+          "after": "11ef57922c8af5b3de15efddc54e0b6df62c5cb450d28dfd18e82956dc58127f",
+          "before": "0da56409e78386ffc38cf8c7cca5f5c79f1110ee7d7d38547748e39151132a37"
+        },
+        "ui/edge_to_edge/android/java/src/org/chromium/ui/edge_to_edge/layout/EdgeToEdgeLayoutCoordinator.java": {
+          "after": "09393c833f75c8df672e4d5e425d7dc4bff6e7699fefa1d76f77754f145c862a",
+          "before": "084a0a61d56afd4bc9c2758947deff45c1d76b35b5840c1f5fdf9e84e268480b"
+        }
+      },
+      "patch": "97-site-reveal-glass.patch",
+      "requires": [
+        "96-phone-overlay.patch"
+      ],
+      "sha256": "98cdf28458c1a132af8b8cb1f9ad754b458ec0d60ef3986ca44fb2a47b659249"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

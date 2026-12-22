@@ -280,3 +280,21 @@ ahora declara por separado los tres acumuladores RGB. No se produjo un APK ni
 un checkpoint nuevo. Se retoma 51078653677, verificando manifiesto y los dos
 commits de ascendencia. PASS de 30 pruebas locales, 12 módulos y prueba Java
 del gesto. Pendiente confirmación en Error Prone de M159 y prueba visual en S25.
+
+## Pull to Reveal y transición del visor · módulo 97
+
+La captura del S25 con 22ecfa5 muestra bajo contraste del dominio y texto web
+legible a través del material. El test externo muestra 28 de 130 elementos
+bloqueados. Se registra como línea base específica de ese sitio.
+El módulo 97 cambia el origen del blur a una región de la superficie web en
+el compositor Chromium. Desactiva la muestra en incógnito. El gesto transmite
+su fracción a la traslación del visor y expone favicon, dominio y título; la
+fila abre la dirección. La página ocupa el área de estado y los controles
+emplean el inset superior más 6 dp. Animación nativa de entrada 260 ms,
+salida 180 ms y asentamiento del visor 220 ms, sujeta a la preferencia de
+animación del sistema. PASS de prueba Java de fracción y umbrales del gesto,
+aplicación de 13 módulos y 30 pruebas locales. Pendientes compilación JNI,
+prueba con teclado, scroll, foco, regreso e inspección del cristal en S25.
+El run 51132106817 aún estaba persistiendo su checkpoint; la siguiente
+compilación reutiliza el checkpoint confirmado 51078653677 con los módulos
+96 y 97 aplicados en orden y verificados.
