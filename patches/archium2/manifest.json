@@ -183,6 +183,19 @@
         "80-floating-phone-controls.patch"
       ],
       "sha256": "2e427858ea512b60f958f6c863285deba3adea59b8128fc6981a055d9d1ca034"
+    },
+    {
+      "files": {
+        "third_party/blink/renderer/core/loader/base_fetch_context.cc": {
+          "after": "3efffe02c3f18989f478d3d9396a3ca2f1a6e8dcefb7ceff450cb9e209eb5f3d",
+          "before": "83c2aa26cc0d5912e839921e94985fde564f2efe2d1de3160a84eb7e929a0447"
+        }
+      },
+      "patch": "95-block-third-party-ads-trackers.patch",
+      "requires": [
+        "90-frost-lint-accessibility.patch"
+      ],
+      "sha256": "e5ad0ceb3d2337213eb75df79a6ef690c86de0558ef2476cf6ebe9f65c59a370"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

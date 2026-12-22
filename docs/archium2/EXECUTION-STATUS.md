@@ -230,3 +230,16 @@ translúcido local en claro y oscuro; no muestrea ni desenfoca la página.
 Checkpoint padre 50938658977, 72 205 objetos. PASS de cadena de parches,
 prueba Java del gesto y 29 pruebas locales. Pendientes compilación, instalación
 y nuevas capturas del S25 de navegación, desplazamiento, foco y retorno.
+
+## Bloqueo de subrecursos y limpieza de Actions · 2026-12-22
+
+El módulo 95 filtra subrecursos HTTP(S) de 26 dominios dedicados a anuncios
+o medición y sus subdominios en las dos rutas de comprobación de Blink.
+Excluye navegación y recursos del mismo sitio. Lista local inicial, sin
+filtrado cosmético. PASS de 11 casos del comparador de dominios en C++20,
+30 pruebas locales de CI/parches y prueba Java del gesto. Prueba en Android
+pendiente. El run 51077983057 se canceló para sustituirlo por el combinado.
+Restaurar 50980826526, validar los dos módulos 90 y 95 y reenlazar libchrome.
+La limpieza retiró siete payloads sustituidos (173698564423 bytes).
+Se conservan los APK, evidencias y payloads 50928274056, 50938658977 y
+50980826526. Los manifiestos de los siete payloads retirados son históricos.

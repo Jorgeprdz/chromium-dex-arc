@@ -1,0 +1,96 @@
+diff --git a/third_party/blink/renderer/core/loader/base_fetch_context.cc b/third_party/blink/renderer/core/loader/base_fetch_context.cc
+--- a/third_party/blink/renderer/core/loader/base_fetch_context.cc
++++ b/third_party/blink/renderer/core/loader/base_fetch_context.cc
+@@ -4,7 +4,11 @@
+
+ #include "third_party/blink/renderer/core/loader/base_fetch_context.h"
+
++#include <algorithm>
++#include <string_view>
++
+ #include "base/command_line.h"
++#include "base/strings/string_view_util.h"
+ #include "services/network/public/cpp/connection_allowlist.h"
+ #include "services/network/public/cpp/features.h"
+ #include "services/network/public/cpp/request_mode.h"
+@@ -39,6 +43,57 @@
+ #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
+
+ namespace blink {
++namespace {
++
++// Match canonical DNS labels only. Keep this seed list limited to dedicated
++// advertising and measurement endpoints; generic hosting/CDN domains are shared.
++bool IsArchiumBlockedHost(std::string_view host) {
++  static constexpr std::string_view kDomains[] = {
++      "2mdn.net", "adnxs.com", "adsrvr.org", "adzerk.net",
++      "amazon-adsystem.com", "bat.bing.com", "chartbeat.net", "clarity.ms",
++      "criteo.com", "criteo.net", "doubleclick.net", "google-analytics.com",
++      "googleadservices.com", "googlesyndication.com", "hotjar.com",
++      "hotjar.io", "mathtag.com", "mixpanel.com", "mouseflow.com",
++      "openx.net", "pubmatic.com", "quantserve.com", "rubiconproject.com",
++      "scorecardresearch.com", "smartadserver.com", "taboola.com",
++  };
++  static_assert(std::ranges::is_sorted(kDomains));
++  if (host.ends_with('.')) {
++    host.remove_suffix(1);
++  }
++  while (!host.empty()) {
++    if (std::ranges::binary_search(kDomains, host)) {
++      return true;
++    }
++    const auto dot = host.find('.');
++    if (dot == std::string_view::npos) {
++      break;
++    }
++    host.remove_prefix(dot + 1);
++  }
++  return false;
++}
++
++bool ShouldBlockArchiumSubresource(const ResourceRequest& request,
++                                   const KURL& url) {
++  if (!url.ProtocolIsInHttpFamily() ||
++      request.GetMode() == network::mojom::RequestMode::kNavigate) {
++    return false;
++  }
++  const auto host = url.Host();
++  if (!(host.Is8Bit() ? IsArchiumBlockedHost(base::as_string_view(host.Span8()))
++                      : IsArchiumBlockedHost(host.Utf8()))) {
++    return false;
++  }
++  const SecurityOrigin* site = request.TopFrameOrigin();
++  if (!site) {
++    site = request.RequestorOrigin().get();
++  }
++  return site && !site->IsSameSiteWith(SecurityOrigin::Create(url).get());
++}
++
++}  // namespace
++
+
+ std::optional<ResourceRequestBlockedReason> BaseFetchContext::CanRequest(
+     ResourceType type,
+@@ -69,9 +124,10 @@
+     base::optional_ref<const ResourceRequest::RedirectInfo> redirect_info)
+     const {
+   auto* subresource_filter = GetSubresourceFilter();
+-  if (subresource_filter && !subresource_filter->AllowLoad(
++  if (ShouldBlockArchiumSubresource(resource_request, url) ||
++      (subresource_filter && !subresource_filter->AllowLoad(
+                                 url, resource_request.GetRequestDestination(),
+-                                reporting_disposition)) {
++                                reporting_disposition))) {
+     if (reporting_disposition == ReportingDisposition::kReport) {
+       DispatchDidBlockRequest(resource_request, options,
+                               ResourceRequestBlockedReason::kSubresourceFilter,
+@@ -395,6 +451,9 @@
+
+   // Let the client have the final say into whether or not the load should
+   // proceed.
++  if (ShouldBlockArchiumSubresource(resource_request, url)) {
++    return ResourceRequestBlockedReason::kSubresourceFilter;
++  }
+   if (GetSubresourceFilter()) {
+     if (!GetSubresourceFilter()->AllowLoad(url, request_destination,
+                                            reporting_disposition)) {

@@ -85,7 +85,8 @@ PARENT_SHA = "3bfcfa888c1dba5557d5c6163b909dfc051ce509"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
 PARENT_RECEIPT = "e67bc0180f2bf4eabe9801ed4da7cebce1907d6c9230c78f39a5d539d8c944c4"
 OLD_PATCHES = "e040e54b7ab47397ba7beecb5bd13c4dfadae0f5503aae5823750d38b628cab8"
-NEW_PATCHES = "511c75d8b600ceffc72e7c2c97e82e504ef1b89f708d282e804bf6bd0ed3a8a8"
+LINT_COMMIT = "ac6493e5c539007ba9e95b7fd6a0ef85553d8986"
+NEW_PATCHES = "c5ab4ef6d44bc9f52a53f616f0925276c40a07e20cca4399721b781dfb1ab0d1"
 
 
 def transition(workspace, current):
@@ -99,34 +100,33 @@ def transition(workspace, current):
     subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
                     "patches", "config", "assets", "scripts/integrate-archium-portal.py",
                     ":(exclude)patches/archium2/manifest.json",
-                    ":(exclude)patches/archium2/90-frost-lint-accessibility.patch"], cwd=ROOT, check=True)
+                    ":(exclude)patches/archium2/90-frost-lint-accessibility.patch",
+                    ":(exclude)patches/archium2/95-block-third-party-ads-trackers.patch"], cwd=ROOT, check=True)
     manifest = json.loads((ROOT / "patches/archium2/manifest.json").read_text())
     old = json.loads(subprocess.check_output(
         ["git", "show", PARENT_SHA + ":patches/archium2/manifest.json"], cwd=ROOT))
-    module = manifest["modules"].pop()
-    allowed = {
-        "chrome/android/java/res/values/archium_phone_navigation_strings.xml",
-        "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java",
-    }
-    if (manifest != old or module["patch"] != "90-frost-lint-accessibility.patch"
-            or set(module["files"]) != allowed):
-        raise ValueError("Unexpected Frost lint checkpoint transition")
+    additions = manifest["modules"][len(old["modules"]):]
+    manifest["modules"] = manifest["modules"][:len(old["modules"])]
+    names = ["90-frost-lint-accessibility.patch", "95-block-third-party-ads-trackers.patch"]
+    if manifest != old or [module["patch"] for module in additions] != names:
+        raise ValueError("Unexpected modules in checkpoint transition")
     source = workspace / "checkout/src"
-    patch = ROOT / "patches/archium2" / module["patch"]
-    if digest(patch) != module["sha256"]:
-        raise ValueError("Frost patch digest mismatch")
-    for name, hashes in module["files"].items():
-        if digest(source / name) != hashes["before"]:
-            raise ValueError(f"Incompatible Java source: {name}")
-    subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
-    for name, hashes in module["files"].items():
-        if digest(source / name) != hashes["after"]:
-            raise ValueError(f"Frost output digest mismatch: {name}")
+    for module in additions:
+        patch = ROOT / "patches/archium2" / module["patch"]
+        if digest(patch) != module["sha256"]:
+            raise ValueError(f"Patch digest mismatch: {patch.name}")
+        for name, hashes in module["files"].items():
+            if digest(source / name) != hashes["before"]:
+                raise ValueError(f"Incompatible checkpoint input: {name}")
+        subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
+        for name, hashes in module["files"].items():
+            if digest(source / name) != hashes["after"]:
+                raise ValueError(f"Patched output mismatch: {name}")
     inputs.update(archium=current["commit"], manifest_sha256=NEW_PATCHES)
     # jq formatting is also used by the build's byte-for-byte input gate.
     receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
     (workspace / "ARCHIUM2-OUTPUT-ID").write_text(OUTPUT_SHA)
-    print("M159_FROST_LINT_TRANSITION=PASS", flush=True)
+    print("M159_BLOCKER_TRANSITION=PASS", flush=True)
 
 
 def native_state(workspace, commit):
@@ -178,7 +178,9 @@ def restore(workspace, folder, run, expected_sha):
     migrate = run == PARENT_RUN and expected["commit"] != PARENT_SHA
     if migrate:
         parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=ROOT, text=True).strip()
-        if (parent, expected_sha, expected["manifest_sha256"]) != (PARENT_SHA, PARENT_RECEIPT, NEW_PATCHES):
+        grandparent = subprocess.check_output(["git", "rev-parse", "HEAD^^"], cwd=ROOT, text=True).strip()
+        if (parent, grandparent, expected_sha, expected["manifest_sha256"]) != (
+                LINT_COMMIT, PARENT_SHA, PARENT_RECEIPT, NEW_PATCHES):
             raise ValueError("Unapproved checkpoint transition")
         expected = {**expected, "commit": PARENT_SHA, "manifest_sha256": OLD_PATCHES}
     endpoint = f"repos/{REPO}/actions/runs/{run}"
