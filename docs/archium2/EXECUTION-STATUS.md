@@ -243,3 +243,31 @@ Restaurar 50980826526, validar los dos módulos 90 y 95 y reenlazar libchrome.
 La limpieza retiró siete payloads sustituidos (173698564423 bytes).
 Se conservan los APK, evidencias y payloads 50928274056, 50938658977 y
 50980826526. Los manifiestos de los siete payloads retirados son históricos.
+
+## Revisión visual en Galaxy S25 · build 561569c
+
+FAIL frente a Archium-Frost-V3-Barras-Altas.png. Prueba por ADB Wi-Fi en
+RFC 9110 con capturas de 1080 × 2340 al abrir, al avanzar 1240 px y al
+invertir el gesto. El documento avanzó a «Status of This Memo». Las regiones
+de pantalla de la omnibar (x=0..1079, y=100..244) y de la barra inferior
+(x=80..999, y=2150..2279) permanecieron idénticas píxel a píxel tras avanzar.
+La cápsula superior muestra relleno gris degradado, contorno y sombra sobre
+una franja opaca. La inferior presenta márgenes laterales mayores que el render.
+El módulo 80 dibuja estos materiales localmente, sin entrada del fondo web.
+Capturas: .git/qa/s25/561569c/{before,scroll,reverse}.png. Se salió de la
+página de prueba. La causa de la persistencia de los controles en ejecución
+requiere instrumentación; la comparación confirma el síntoma.
+
+## Corrección del overlay móvil · módulo 96 · 2026-12-22
+
+Las cápsulas comparten el viewport web en navegación móvil. Se portó la
+coordinación del compositor de R5, se retiró la copia de los controles en
+la escena durante el overlay y el gesto dirige las vistas Android. El acabado
+sustituye el bisel por un tinte plano sobre dos franjas reducidas y suavizadas
+del compositor. Las muestras son por evento y se descartan al cambiar de estado;
+en incógnito se utiliza únicamente el tinte. Se excluye exploración táctil
+del overlay. PASS en 30 pruebas locales existentes, aplicación de 12 módulos,
+probe Java de Pull to Reveal y compilación de las llamadas de dibujo y PixelCopy
+contra el SDK Android local. Pendiente repetir la comparación real de navegación,
+scroll y retorno del S25, además de verificar foco, insets y fullscreen.
+Checkpoint padre 51078653677 con manifest 92e23a1b6070df98844bf34a2b6d2f3f289795b18fa2b3edd566329e36bf7282.

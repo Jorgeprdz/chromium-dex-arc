@@ -1,0 +1,568 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+@@ -43,6 +43,7 @@
+ import org.chromium.chrome.browser.profiles.Profile;
+ import org.chromium.chrome.browser.toolbar.bottom.BottomControlsContentDelegate;
+ import org.chromium.chrome.browser.toolbar.bottom.BottomControlsCoordinator.BottomControlsVisibilityController;
++import org.chromium.chrome.browser.toolbar.top.ToolbarPhone.FrostSurface;
+ import org.chromium.chrome.browser.ui.bottombar.BottomBar;
+ import org.chromium.chrome.browser.ui.bottombar.BottomBarHostManager;
+ import org.chromium.components.browser_ui.bottomsheet.BottomSheetContent;
+@@ -205,7 +206,7 @@
+         mBar.setTag("arc-phone-navigation");
+         // Native background-tab animations locate the replacement bar and its actual target.
+         mBar.setId(org.chromium.chrome.browser.ui.bottombar.R.id.bottom_bar_container);
+-        mBar.setElevation(dp(4));
++        mBar.setElevation(dp(1));
+         mBar.setOutlineAmbientShadowColor(0x401b2538);
+         mBar.setOutlineSpotShadowColor(0x401b2538);
+         int[] labels = {
+@@ -258,8 +259,7 @@
+                 (view, windowInsets) -> {
+                     Insets insets =
+                             windowInsets.getInsets(
+-                                    WindowInsetsCompat.Type.systemGestures()
+-                                            | WindowInsetsCompat.Type.displayCutout()
++                                    WindowInsetsCompat.Type.displayCutout()
+                                             | WindowInsetsCompat.Type.navigationBars());
+                     if (mSafeLeft != insets.left || mSafeRight != insets.right) {
+                         mSafeLeft = insets.left;
+@@ -308,6 +308,14 @@
+         mSlot.addView(view, floatingLayout());
+         ViewCompat.requestApplyInsets(view);
+         refresh();
++    }
++
++    public View getFrostView() {
++        return mBar;
++    }
++
++    public void setFrostSample(@Nullable Bitmap sample) {
++        if (mBar.getBackground() instanceof FrostSurface surface) surface.setSample(sample);
+     }
+
+     private FrameLayout.LayoutParams floatingLayout() {
+@@ -394,13 +402,7 @@
+         if (mBarSurface != mSurface) {
+             mBarSurface = mSurface;
+             boolean light = Color.luminance(mSurface) > .45;
+-            int rgb = mSurface & 0x00ffffff;
+-            GradientDrawable frost = new GradientDrawable(
+-                    GradientDrawable.Orientation.TOP_BOTTOM,
+-                    new int[] {light ? 0xfaffffff : 0xf048494d, 0xe8000000 | rgb,
+-                        light ? 0xe6e9edf5 : 0xf0232428});
+-            frost.setCornerRadius(mBarHeight / 2f);
+-            frost.setStroke(dp(1), light ? 0xffd5d9e2 : 0x509a9ba0);
++            FrostSurface frost = new FrostSurface(!light);
+             mBar.setBackground(frost);
+         }
+         String count = Integer.toString(Math.max(0, mHost.tabCount()));
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java
+@@ -1101,6 +1101,15 @@
+         return mLayoutManager;
+     }
+
++    public void setPhoneControlsOverlay(boolean enabled) {
++        if (mBrowserControlsManager == null) return;
++        mBrowserControlsManager.setArcPhoneOverlay(enabled);
++        updateWebContentsSize(getCurrentTab());
++        updateContentViewChildrenDimension();
++        onViewportChanged();
++        requestRender();
++    }
++
+     /**
+      * @return The SurfaceView proxy used by the Compositor.
+      */
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
+@@ -411,6 +411,7 @@
+
+     @Override
+     public float getTopControlHiddenRatio() {
++        if (mArcPhoneOverlay) return 0;
+         return getTopControlsHeight() == 0
+                 ? 1.0f
+                 : Math.abs((float) getTopControlOffset() / getTopControlsHeight());
+@@ -418,6 +419,7 @@
+
+     @Override
+     public float getBottomControlHiddenRatio() {
++        if (mArcPhoneOverlay) return 0;
+         return getBottomControlsHeight() == 0
+                 ? 1.0f
+                 : Math.abs((float) getBottomControlOffset() / getBottomControlsHeight());
+@@ -575,8 +577,23 @@
+         mAnimateBrowserControlsHeightChanges = animateBrowserControlsHeightChanges;
+     }
+
++    private boolean mArcPhoneOverlay;
++
++    /** Phone browsing only: retain native control dimensions, reserve no space in web content. */
++    public void setArcPhoneOverlay(boolean enabled) {
++        if (mArcPhoneOverlay == enabled) return;
++        mArcPhoneOverlay = enabled;
++        setPositionsForTabToNonFullscreen();
++        for (BrowserControlsStateProvider.Observer observer : mControlsObservers) {
++            observer.onTopControlsHeightChanged(getTopControlsHeight(), getTopControlsMinHeight());
++            observer.onBottomControlsHeightChanged(getBottomControlsHeight(), getBottomControlsMinHeight());
++        }
++        scheduleVisibilityUpdate();
++    }
++
+     @Override
+     public int getTopControlsHeight() {
++        if (mArcPhoneOverlay) return 0;
+         return mTopControlsHeight;
+     }
+
+@@ -591,16 +608,19 @@
+
+     @Override
+     public int getTopControlsMinHeight() {
++        if (mArcPhoneOverlay) return 0;
+         return mTopControlsMinHeight;
+     }
+
+     @Override
+     public int getBottomControlsHeight() {
++        if (mArcPhoneOverlay) return 0;
+         return mBottomControlsHeight;
+     }
+
+     @Override
+     public int getBottomControlsMinHeight() {
++        if (mArcPhoneOverlay) return 0;
+         return mBottomControlsMinHeight;
+     }
+
+@@ -642,11 +662,13 @@
+
+     @Override
+     public int getContentOffset() {
++        if (mArcPhoneOverlay) return 0;
+         return mRendererTopContentOffset;
+     }
+
+     @Override
+     public int getTopControlOffset() {
++        if (mArcPhoneOverlay) return 0;
+         // If the height is currently 0, the offset generated by the top controls should be too.
+         // TODO(crbug.com/40112494): Send a offset update from the browser controls manager when the
+         // height changes to ensure correct offsets (removing the need for max()).
+@@ -655,6 +677,7 @@
+
+     @Override
+     public int getTopControlsMinHeightOffset() {
++        if (mArcPhoneOverlay) return 0;
+         return mRendererTopControlsMinHeightOffset;
+     }
+
+@@ -664,6 +687,7 @@
+
+     @Override
+     public int getBottomControlOffset() {
++        if (mArcPhoneOverlay) return 0;
+         // If the height is currently 0, the offset generated by the bottom controls should be too.
+         // TODO(crbug.com/40112494): Send a offset update from the browser controls manager when the
+         // height changes to ensure correct offsets (removing the need for min()).
+@@ -672,6 +696,7 @@
+
+     @Override
+     public int getBottomControlsMinHeightOffset() {
++        if (mArcPhoneOverlay) return 0;
+         return mRendererBottomControlsMinHeightOffset;
+     }
+
+@@ -860,7 +885,7 @@
+         if (mHidingTokenHolder.hasTokens()) {
+             return false;
+         }
+-        if (offsetOverridden()) return true;
++        if (mArcPhoneOverlay || offsetOverridden()) return true;
+
+         return !BrowserControlsUtils.drawControlsAsTexture(this);
+     }
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+@@ -1579,6 +1579,7 @@
+                     @Override
+                     public void onPageLoadFinished(Tab tab, GURL url) {
+                         if (tab == mActivityTabProvider.get()) {
++                            samplePhoneBars();
+                             maybeShowGlicIph(tab);
+                         }
+                     }
+@@ -1628,7 +1629,10 @@
+                     @Override
+                     public void onDidFinishNavigationInPrimaryMainFrame(
+                             Tab tab, NavigationHandle navigation) {
+-                        if (navigation.hasCommitted()) refreshArcPhoneNavigation();
++                        if (navigation.hasCommitted()) {
++                            refreshArcPhoneNavigation();
++                            if (!navigation.isSameDocument()) bindPullReveal(tab);
++                        }
+                         onBackPressStateChanged();
+                         if (navigation.hasCommitted() && !navigation.isSameDocument()) {
+                             String newUrl = navigation.getUrl().getSpec();
+@@ -1695,6 +1699,10 @@
+                     public void onDidStartNavigationInPrimaryMainFrame(
+                             Tab tab, NavigationHandle navigationHandle) {
+                         assert tab == mLocationBarModel.getTab();
++                        if (!navigationHandle.isSameDocument()) {
++                            setPhoneBarsHidden(false);
++                            clearPhoneSamples();
++                        }
+                         mStartNavDuringOngoingGesture |= mBackGestureInProgress;
+                         BackPressMetrics.recordNavigateBetweenChromeNativePages(
+                                 UrlUtilities.isChromeNativeUrl(tab.getUrl())
+@@ -2238,6 +2246,7 @@
+         mToolbar.setContentAttached(layoutType == LayoutType.BROWSING);
+         if (mArcPhoneNavigation != null && layoutType != LayoutType.TOOLBAR_SWIPE) {
+             mArcPhoneNavigation.setBrowsingLayout(layoutType == LayoutType.BROWSING);
++            bindPullReveal(layoutType == LayoutType.BROWSING ? mActivityTabProvider.get() : null);
+         }
+     }
+
+@@ -2769,6 +2778,10 @@
+             bottomAppBarCoordinator.initializeWithNative();
+         }
+         mBottomAppBarCoordinatorSupplier.set(bottomAppBarCoordinator);
++        if (navigationHost != null) {
++            mPhoneBottomContainer = bottomAppBarContainer;
++            bindPullReveal(mActivityTabProvider.get());
++        }
+         if (mLayoutStateProvider != null) {
+             bottomAppBarCoordinator.setLayoutStateProvider(mLayoutStateProvider);
+         }
+@@ -2779,6 +2792,7 @@
+             boolean top = position == ControlsPosition.TOP;
+             if (mToolbarLayout instanceof ToolbarPhone phone) phone.setFloatingPhoneControls(top);
+             mArcPhoneNavigation.setTopOmnibox(top);
++            bindPullReveal(top ? mActivityTabProvider.get() : null);
+         }
+     }
+
+@@ -3146,9 +3160,124 @@
+         mToolbar.setOptionalButtonDelegate(delegate);
+     }
+
++    private boolean mPhoneOverlay;
++    private boolean mPhoneBarsHidden;
++    private int mSampleGeneration;
++    private @Nullable View mPhoneBottomContainer;
++    private android.graphics.drawable.@Nullable Drawable mSavedTopBackground;
++    private android.graphics.drawable.@Nullable Drawable mSavedBottomBackground;
++
++    private void setPhoneOverlay(boolean enabled) {
++        if (mPhoneOverlay == enabled) return;
++        mPhoneOverlay = enabled;
++        var top = mControlContainer.getView();
++        var bottom = mPhoneBottomContainer;
++        if (enabled) {
++            mSavedTopBackground = top.getBackground();
++            if (bottom != null) mSavedBottomBackground = bottom.getBackground();
++        }
++        top.setBackground(enabled ? null : mSavedTopBackground);
++        if (bottom != null) bottom.setBackground(enabled ? null : mSavedBottomBackground);
++        var coordinator = mBottomAppBarCoordinatorSupplier.get();
++        if (coordinator != null) coordinator.setPhoneOverlay(enabled);
++        mCompositorViewHolder.setPhoneControlsOverlay(enabled);
++        updateToolbarSceneLayerSuppression();
++        setPhoneBarsHidden(false);
++    }
++
++    private void setPhoneBarsHidden(boolean hidden) {
++        if (mPhoneBarsHidden == hidden) return;
++        mPhoneBarsHidden = hidden;
++        // The live Android controls own input. Moving both outside the viewport also
++        // removes their touch targets; native focus can synchronously reveal them.
++        mToolbarLayout.setTranslationY(hidden ? -mToolbarLayout.getHeight() : 0);
++        if (mPhoneBottomContainer != null) mPhoneBottomContainer.setTranslationY(
++                hidden ? mPhoneBottomContainer.getHeight() : 0);
++        if (hidden) clearPhoneSamples();
++    }
++
++    private void clearPhoneSamples() {
++        ++mSampleGeneration;
++        if (mToolbarLayout instanceof ToolbarPhone phone) phone.setFrostSample(null);
++        if (mArcPhoneNavigation != null) mArcPhoneNavigation.setFrostSample(null);
++    }
++
++    private void samplePhoneBars() {
++        Tab tab = mActivityTabProvider.get();
++        if (!mPhoneOverlay || mPhoneBarsHidden || tab == null || tab.isIncognitoBranded()
++                || mArcPhoneNavigation == null || !(mToolbarLayout instanceof ToolbarPhone phone)
++                || !(mCompositorViewHolder.getActiveSurfaceView() instanceof android.view.SurfaceView surface)
++                || !surface.getHolder().getSurface().isValid()) return;
++        int generation = ++mSampleGeneration;
++        samplePhoneRegion(surface, phone, generation, phone::setFrostSample);
++        samplePhoneRegion(surface, mArcPhoneNavigation.getFrostView(), generation,
++                mArcPhoneNavigation::setFrostSample);
++    }
++
++    private void samplePhoneRegion(android.view.SurfaceView source, View target, int generation,
++            java.util.function.Consumer<android.graphics.Bitmap> apply) {
++        if (!target.isShown() || target.getWidth() == 0 || target.getHeight() == 0) return;
++        int[] surface = new int[2];
++        int[] control = new int[2];
++        source.getLocationInWindow(surface);
++        target.getLocationInWindow(control);
++        int x = control[0] - surface[0];
++        int y = control[1] - surface[1];
++        android.graphics.Rect strip = new android.graphics.Rect(x, y,
++                x + target.getWidth(), y + target.getHeight());
++        if (!strip.intersect(0, 0, source.getWidth(), source.getHeight())) return;
++        // Bound both the readback and the filtering cost. Never copy a window or full frame.
++        int cell = Math.max(12, Math.round(10 * target.getResources().getDisplayMetrics().density));
++        var sample = android.graphics.Bitmap.createBitmap(
++                Math.max(1, Math.min(96, strip.width() / cell)),
++                Math.max(1, Math.min(12, strip.height() / cell)), android.graphics.Bitmap.Config.ARGB_8888);
++        try {
++            android.view.PixelCopy.request(source, strip, sample, result -> {
++                if (result == android.view.PixelCopy.SUCCESS && generation == mSampleGeneration
++                        && !mIsDestroyed && mPhoneOverlay && !mPhoneBarsHidden) {
++                    softenPhoneSample(sample);
++                    apply.accept(sample);
++                }
++            }, new android.os.Handler(android.os.Looper.getMainLooper()));
++        } catch (IllegalArgumentException ignored) {
++            // A compositor surface can detach between the validity check and submission.
++        }
++    }
++
++    // Filter only the reduced strip (at most 96 x 12 pixels), once at rest.
++    private static void softenPhoneSample(android.graphics.Bitmap sample) {
++        int width = sample.getWidth();
++        int height = sample.getHeight();
++        int[] input = new int[width * height];
++        int[] output = new int[input.length];
++        sample.getPixels(input, 0, width, 0, 0, width, height);
++        for (int y = 0; y < height; y++) {
++            for (int x = 0; x < width; x++) {
++                int r = 0, g = 0, b = 0;
++                for (int dy = -1; dy <= 1; dy++) {
++                    int row = Math.max(0, Math.min(height - 1, y + dy)) * width;
++                    for (int dx = -1; dx <= 1; dx++) {
++                        int pixel = input[row + Math.max(0, Math.min(width - 1, x + dx))];
++                        int weight = (dx == 0 ? 2 : 1) * (dy == 0 ? 2 : 1);
++                        r += android.graphics.Color.red(pixel) * weight;
++                        g += android.graphics.Color.green(pixel) * weight;
++                        b += android.graphics.Color.blue(pixel) * weight;
++                    }
++                }
++                output[y * width + x] = android.graphics.Color.rgb(r / 16, g / 16, b / 16);
++            }
++        }
++        sample.setPixels(output, 0, width, 0, 0, width, height);
++    }
++
+     private @Nullable GestureListenerManager mPhoneScrollManager;
+     private final GestureStateListener mPhoneScrollListener = new GestureStateListener() {
+         @Override
++        public void onScrollEnded(int offset, int extent) {
++            samplePhoneBars();
++        }
++
++        @Override
+         public void onScrollStarted(int offset, int extent, boolean directionUp) {
+             updateFloatingControlsForScroll(directionUp);
+         }
+@@ -3160,16 +3289,8 @@
+     };
+
+     private void updateFloatingControlsForScroll(boolean directionUp) {
+-        Tab tab = mActivityTabProvider.get();
+-        if (tab == null || !tab.isUserInteractable() || tab.isNativePage()
+-                || mPullRevealFullscreen || isUrlBarFocused()
+-                || mArcPhoneKeyboardObscuring || mArcPhoneNavigation == null
+-                || mBrowserControlsSizer.getControlsPosition() != ControlsPosition.TOP
+-                || TabBrowserControlsConstraintsHelper.getConstraints(tab) != BrowserControlsState.BOTH) {
+-            return;
+-        }
+-        TabBrowserControlsConstraintsHelper.update(tab,
+-                directionUp ? BrowserControlsState.SHOWN : BrowserControlsState.HIDDEN, true);
++        if (!mPhoneOverlay || mArcPhoneKeyboardObscuring || isUrlBarFocused()) return;
++        setPhoneBarsHidden(!directionUp);
+     }
+
+     private void bindPullReveal(@Nullable Tab tab) {
+@@ -3183,14 +3304,25 @@
+                                 && !mIsDestroyed
+                         ? SwipeRefreshHandler.from(tab)
+                         : null;
+-        WebContents contents = next != null && tab != null ? tab.getWebContents() : null;
++        boolean overlay = tab != null && !tab.isDestroyed() && !tab.isNativePage()
++                && !mIsDestroyed && !mIsTablet && !mPullRevealFullscreen
++                && !mArcPhoneKeyboardObscuring && !isUrlBarFocused()
++                && mPhoneBottomContainer != null && mLayoutManager != null
++                && mLayoutManager.isLayoutVisible(LayoutType.BROWSING)
++                && mBrowserControlsSizer.getControlsPosition() == ControlsPosition.TOP
++                && !assumeNonNull(mActivity.getSystemService(android.view.accessibility.AccessibilityManager.class)).isTouchExplorationEnabled();
++        setPhoneOverlay(overlay);
++        clearPhoneSamples();
++        WebContents contents = overlay && tab != null ? tab.getWebContents() : null;
+         GestureListenerManager gestures = contents == null || mArcPhoneNavigation == null
+                 ? null : GestureListenerManager.fromWebContents(contents);
+         if (gestures != mPhoneScrollManager) {
++            setPhoneBarsHidden(false);
+             if (mPhoneScrollManager != null) mPhoneScrollManager.removeListener(mPhoneScrollListener);
+             mPhoneScrollManager = gestures;
+             if (gestures != null) gestures.addListener(mPhoneScrollListener);
+         }
++        if (overlay) mToolbarLayout.postOnAnimation(this::samplePhoneBars);
+         if (mPullRevealHandler == next) return;
+         if (mPullRevealHandler != null) mPullRevealHandler.setPullReveal(null, null);
+         mPullRevealHandler = next;
+@@ -3199,9 +3331,13 @@
+             next.setPullReveal(
+                     () ->
+                             mBrowserControlsSizer.getControlsPosition() == ControlsPosition.TOP
+-                                    && mBrowserControlsSizer.getTopControlOffset() < 0
++                                    && (mPhoneBarsHidden || mBrowserControlsSizer.getTopControlOffset() < 0)
+                                     && !isUrlBarFocused(),
+-                    controls::showControlsTransient);
++                    () -> {
++                        setPhoneBarsHidden(false);
++                        controls.showControlsTransient();
++                        samplePhoneBars();
++                    });
+         }
+     }
+
+@@ -4218,7 +4354,7 @@
+     }
+
+     private void updateToolbarSceneLayerSuppression() {
+-        mSuppressToolbarSceneLayerSupplier.set(mIsXrFsm || mIsVerticalTabsHiddenDueToNarrow);
++        mSuppressToolbarSceneLayerSupplier.set(mPhoneOverlay || mIsXrFsm || mIsVerticalTabsHiddenDueToNarrow);
+     }
+
+     @VisibleForTesting
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/BottomControlsCoordinator.java
+@@ -232,6 +232,10 @@
+                 : BackPressResult.FAILURE;
+     }
+
++    public void setPhoneOverlay(boolean overlay) {
++        mSceneLayer.setPhoneOverlay(overlay);
++    }
++
+     @Override
+     public NonNullObservableSupplier<Boolean> getHandleBackPressChangedSupplier() {
+         return mHandleBackPressChangedSupplier;
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/bottom/ScrollingBottomViewSceneLayer.java
+@@ -185,8 +185,15 @@
+         return this;
+     }
+
++    private boolean mPhoneOverlay;
++
++    void setPhoneOverlay(boolean overlay) {
++        mPhoneOverlay = overlay;
++    }
++
+     @Override
+     public boolean isSceneOverlayTreeShowing() {
++        if (mPhoneOverlay) return false;
+         // If the offset is greater than the toolbar's height, don't draw the layer.
+         return mIsVisible && mCurrentYOffsetPx < mBottomView.getHeight() - mTopShadowHeightPx;
+     }
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+@@ -214,27 +214,59 @@
+     private float mNtpSearchBoxScrollFraction = UNINITIALIZED_FRACTION;
+     protected ColorDrawable mToolbarBackground;
+     private boolean mFloatingPhoneControls;
+-    private final android.graphics.Paint mFrostShadow = new android.graphics.Paint(
+-            android.graphics.Paint.ANTI_ALIAS_FLAG);
+-    private final GradientDrawable mFrostLight = frostSurface(false);
+-    private final GradientDrawable mFrostDark = frostSurface(true);
+-
+-    private GradientDrawable frostSurface(boolean dark) {
+-        GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+-                dark ? new int[] {0xed454951, 0xea292d34, 0xee333740}
+-                     : new int[] {0xf7ffffff, 0xe8f1f3f8, 0xeeeaedf5});
+-        float density = getResources().getDisplayMetrics().density;
+-        surface.setCornerRadius(48 * density);
+-        surface.setStroke(Math.max(1, Math.round(density)), dark ? 0x80898e97 : 0xffd5d9e2);
+-        return surface;
++    private final FrostSurface mFrostLight = new FrostSurface(false);
++    private final FrostSurface mFrostDark = new FrostSurface(true);
++
++    /** The shader expands a reduced, region-only compositor sample below a flat tint. */
++    public static final class FrostSurface extends GradientDrawable {
++        private final android.graphics.Paint mSamplePaint = new android.graphics.Paint(
++                android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
++        private final android.graphics.Matrix mSampleMatrix = new android.graphics.Matrix();
++        private int mSampleWidth;
++        private int mSampleHeight;
++
++        public FrostSurface(boolean dark) {
++            setColor(dark ? 0xce24262b : 0xcaffffff);
++            setCornerRadius(1000f);
++        }
++
++        public void setSample(android.graphics.@Nullable Bitmap bitmap) {
++            if (bitmap == null) {
++                mSamplePaint.setShader(null);
++            } else {
++                mSampleWidth = bitmap.getWidth();
++                mSampleHeight = bitmap.getHeight();
++                mSamplePaint.setShader(new android.graphics.BitmapShader(bitmap,
++                        android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP));
++            }
++            invalidateSelf();
++        }
++
++        @Override
++        public void draw(Canvas canvas) {
++            Rect b = getBounds();
++            var shader = mSamplePaint.getShader();
++            if (shader != null) {
++                mSampleMatrix.setScale((float) b.width() / mSampleWidth,
++                        (float) b.height() / mSampleHeight);
++                mSampleMatrix.postTranslate(b.left, b.top);
++                shader.setLocalMatrix(mSampleMatrix);
++                float r = b.height() / 2f;
++                canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, r, r, mSamplePaint);
++            }
++            super.draw(canvas);
++        }
++    }
++
++    public void setFrostSample(android.graphics.@Nullable Bitmap bitmap) {
++        mFrostLight.setSample(bitmap);
++        mFrostDark.setSample(bitmap);
++        invalidate();
+     }
+
+     public void setFloatingPhoneControls(boolean enabled) {
+         if (mFloatingPhoneControls == enabled) return;
+         mFloatingPhoneControls = enabled;
+-        float density = getResources().getDisplayMetrics().density;
+-        mFrostShadow.setColor(0x181e2430);
+-        mFrostShadow.setShadowLayer(2 * density, 0, density, 0x481b2432);
+         if (!enabled && mLocationBarBackground != null) mLocationBarBackground.setBackgroundColor(mCurrentLocationBarColor);
+         if (mLocationBar != null) updateToolbarAndLocationBarColorForFocusChange();
+         invalidate();
+@@ -432,9 +464,6 @@
+                             float density = getResources().getDisplayMetrics().density;
+                             int x = Math.round(6 * density);
+                             int y = Math.round(3 * density);
+-                            float radius = (bounds.height() - y * 2) / 2f;
+-                            canvas.drawRoundRect(bounds.left + x, bounds.top + y, bounds.right - x,
+-                                    bounds.bottom - y, radius, radius, mFrostShadow);
+                             GradientDrawable capsule = ColorUtils.shouldUseLightForegroundOnBackground(
+                                     getToolbarDefaultColor(false)) ? mFrostDark : mFrostLight;
+                             capsule.setBounds(bounds.left + x, bounds.top + y,

@@ -80,13 +80,12 @@ def download(run, name, destination):
 
 
 # Only this verified parent may cross commits. Keep GN's absolute output path.
-PARENT_RUN = "50980826526"
-PARENT_SHA = "3bfcfa888c1dba5557d5c6163b909dfc051ce509"
+PARENT_RUN = "51078653677"
+PARENT_SHA = "561569c5968d8b843ee7193e109b04e6617e69e4"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
-PARENT_RECEIPT = "e67bc0180f2bf4eabe9801ed4da7cebce1907d6c9230c78f39a5d539d8c944c4"
-OLD_PATCHES = "e040e54b7ab47397ba7beecb5bd13c4dfadae0f5503aae5823750d38b628cab8"
-LINT_COMMIT = "ac6493e5c539007ba9e95b7fd6a0ef85553d8986"
-NEW_PATCHES = "c5ab4ef6d44bc9f52a53f616f0925276c40a07e20cca4399721b781dfb1ab0d1"
+PARENT_RECEIPT = "92e23a1b6070df98844bf34a2b6d2f3f289795b18fa2b3edd566329e36bf7282"
+OLD_PATCHES = "c5ab4ef6d44bc9f52a53f616f0925276c40a07e20cca4399721b781dfb1ab0d1"
+NEW_PATCHES = "984d4a664b17e8af67aabd749c4252928f3a93e23044ccb3d3ca019dfbc45263"
 
 
 def transition(workspace, current):
@@ -100,14 +99,13 @@ def transition(workspace, current):
     subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
                     "patches", "config", "assets", "scripts/integrate-archium-portal.py",
                     ":(exclude)patches/archium2/manifest.json",
-                    ":(exclude)patches/archium2/90-frost-lint-accessibility.patch",
-                    ":(exclude)patches/archium2/95-block-third-party-ads-trackers.patch"], cwd=ROOT, check=True)
+                    ":(exclude)patches/archium2/96-phone-overlay.patch"], cwd=ROOT, check=True)
     manifest = json.loads((ROOT / "patches/archium2/manifest.json").read_text())
     old = json.loads(subprocess.check_output(
         ["git", "show", PARENT_SHA + ":patches/archium2/manifest.json"], cwd=ROOT))
     additions = manifest["modules"][len(old["modules"]):]
     manifest["modules"] = manifest["modules"][:len(old["modules"])]
-    names = ["90-frost-lint-accessibility.patch", "95-block-third-party-ads-trackers.patch"]
+    names = ["96-phone-overlay.patch"]
     if manifest != old or [module["patch"] for module in additions] != names:
         raise ValueError("Unexpected modules in checkpoint transition")
     source = workspace / "checkout/src"
@@ -126,7 +124,7 @@ def transition(workspace, current):
     # jq formatting is also used by the build's byte-for-byte input gate.
     receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
     (workspace / "ARCHIUM2-OUTPUT-ID").write_text(OUTPUT_SHA)
-    print("M159_BLOCKER_TRANSITION=PASS", flush=True)
+    print("M159_PHONE_OVERLAY_TRANSITION=PASS", flush=True)
 
 
 def native_state(workspace, commit):
@@ -178,9 +176,8 @@ def restore(workspace, folder, run, expected_sha):
     migrate = run == PARENT_RUN and expected["commit"] != PARENT_SHA
     if migrate:
         parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=ROOT, text=True).strip()
-        grandparent = subprocess.check_output(["git", "rev-parse", "HEAD^^"], cwd=ROOT, text=True).strip()
-        if (parent, grandparent, expected_sha, expected["manifest_sha256"]) != (
-                LINT_COMMIT, PARENT_SHA, PARENT_RECEIPT, NEW_PATCHES):
+        if (parent, expected_sha, expected["manifest_sha256"]) != (
+                PARENT_SHA, PARENT_RECEIPT, NEW_PATCHES):
             raise ValueError("Unapproved checkpoint transition")
         expected = {**expected, "commit": PARENT_SHA, "manifest_sha256": OLD_PATCHES}
     endpoint = f"repos/{REPO}/actions/runs/{run}"
