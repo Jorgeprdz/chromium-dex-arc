@@ -1,0 +1,593 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+@@ -1645,8 +1645,25 @@
+             }
+
+             @Override
++            public boolean canNavigate(int action) {
++                if (action != ArcPhoneNavigation.BACK && action != ArcPhoneNavigation.FORWARD)
++                    return true;
++                var contents = liveWebContents(liveTab());
++                if (contents == null) return false;
++                var history = contents.getNavigationController();
++                return action == ArcPhoneNavigation.BACK ? history.canGoBack() : history.canGoForward();
++            }
++
++            @Override
+             public void action(int action) {
+                 switch (action) {
++                    case ArcPhoneNavigation.BACK, ArcPhoneNavigation.FORWARD -> {
++                        var contents = liveWebContents(liveTab());
++                        if (contents == null) return;
++                        var history = contents.getNavigationController();
++                        if (action == ArcPhoneNavigation.BACK && history.canGoBack()) history.goBack();
++                        if (action == ArcPhoneNavigation.FORWARD && history.canGoForward()) history.goForward();
++                    }
+                     case ArcPhoneNavigation.HOME -> dispatch(R.id.homepage_menu_id);
+                     case ArcPhoneNavigation.NEW_TAB ->
+                             dispatch(
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+@@ -18,7 +18,6 @@
+ import android.graphics.drawable.Drawable;
+ import android.graphics.drawable.GradientDrawable;
+ import android.graphics.drawable.RippleDrawable;
+-import android.text.TextUtils;
+ import android.view.Gravity;
+ import android.view.HapticFeedbackConstants;
+ import android.view.MotionEvent;
+@@ -66,7 +65,13 @@
+     public static final int DOWNLOADS = 10;
+     public static final int MORE = 11;
+
++    public static final int BACK = 12;
++    public static final int FORWARD = 13;
++    private static final int[] BAR_ACTIONS = {BACK, FORWARD, NEW_TAB, TABS, MENU};
++
+     public interface Host {
++        boolean canNavigate(int action);
++
+         @Nullable
+         Object pageToken();
+
+@@ -115,12 +120,8 @@
+     private boolean mDestroyed;
+     private int mSafeLeft;
+     private int mSafeRight;
+-    private final View[] mButtons = new View[4];
+-    private final Aura[] mAuras = new Aura[4];
++    private final View[] mButtons = new View[BAR_ACTIONS.length];
+     private boolean mHubActive;
+-    private int mPageColor = Color.TRANSPARENT;
+-    private int mAccentColor = ArcPhonePalette.FALLBACK;
+-    private boolean mAuraDark;
+     private final Host mHost;
+     private @Nullable BottomControlsVisibilityController mVisibility;
+     private boolean mLayerVisible;
+@@ -205,42 +206,25 @@
+         // Native background-tab animations locate the replacement bar and its actual target.
+         mBar.setId(org.chromium.chrome.browser.ui.bottombar.R.id.bottom_bar_container);
+         mBar.setElevation(dp(4));
+-        mBar.setOutlineAmbientShadowColor(0x180d244b);
+-        mBar.setOutlineSpotShadowColor(0x180d244b);
++        mBar.setOutlineAmbientShadowColor(0x401b2538);
++        mBar.setOutlineSpotShadowColor(0x401b2538);
+         int[] labels = {
+-            R.string.arc_phone_home,
++            R.string.accessibility_toolbar_btn_back,
++            R.string.accessibility_toolbar_btn_forward,
+             R.string.arc_phone_new,
+             R.string.arc_phone_tabs,
+             R.string.arc_phone_menu
+         };
+-        String[] tags = {"home", "new", "tabs", "menu"};
+-        for (int i = 0; i < 4; i++) {
+-            final int action = i;
+-            LinearLayout button = i == MENU ? new MenuButton(mContext) : new LinearLayout(mContext);
++        String[] tags = {"back", "forward", "new", "tabs", "menu"};
++        for (int i = 0; i < BAR_ACTIONS.length; i++) {
++            final int action = BAR_ACTIONS[i];
++            LinearLayout button = action == MENU ? new MenuButton(mContext) : new LinearLayout(mContext);
+             button.setOrientation(LinearLayout.VERTICAL);
+             button.setGravity(Gravity.CENTER);
+             button.setPadding(0, dp(3), 0, dp(3));
+-            if (i == TABS) button.setId(R.id.tab_switcher_button);
++            if (action == TABS) button.setId(R.id.tab_switcher_button);
+             ImageView icon = new ImageView(mContext);
+-            icon.setImageDrawable(new Icon(i, mForeground, ""));
+-            FrameLayout pill = new FrameLayout(mContext);
+-            pill.addView(
+-                    icon,
+-                    new FrameLayout.LayoutParams(
+-                            Math.min(dp(26), mBarHeight - dp(26)),
+-                            Math.min(dp(26), mBarHeight - dp(26)),
+-                            Gravity.CENTER));
+-            mAuras[i] = new Aura();
+-            pill.setBackground(mAuras[i]);
+-            button.addView(
+-                    pill,
+-                    new LinearLayout.LayoutParams(
+-                            dp(i == NEW_TAB ? 60 : 44), Math.max(dp(24), mBarHeight - dp(24))));
+-            TextView text = text(mContext.getString(labels[i]), 12);
+-            text.setGravity(Gravity.CENTER);
+-            text.setSingleLine(true);
+-            text.setEllipsize(TextUtils.TruncateAt.END);
+-            button.addView(text, new LinearLayout.LayoutParams(-1, dp(18)));
++            button.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+             accessible(button, mContext.getString(labels[i]), "arc-phone-" + tags[i]);
+             button.setOnClickListener(
+                     v -> {
+@@ -250,11 +234,10 @@
+                             setCompact(false);
+                         } else if (action == MENU) showMenu();
+                         else {
+-                            if (action == NEW_TAB) mAuras[NEW_TAB].pulse(mAccentColor);
+                             mHost.action(action);
+                         }
+                     });
+-            if (i == MENU) {
++            if (action == MENU) {
+                 button.setOnLongClickListener(
+                         v -> {
+                             if (!canInteract()) return false;
+@@ -333,7 +316,7 @@
+         if (mCompact) params.width = dp(96);
+         int vertical = (mHeight - mBarHeight) / 2;
+         params.setMargins(
+-                Math.max(dp(18), mSafeLeft), vertical, Math.max(dp(18), mSafeRight), vertical);
++                Math.max(dp(8), mSafeLeft), vertical, Math.max(dp(8), mSafeRight), vertical);
+         return params;
+     }
+
+@@ -391,8 +374,8 @@
+                 0,
+                 (mSlot.getWidth()
+                                 - mBar.getWidth()
+-                                - Math.max(dp(18), mSafeLeft)
+-                                - Math.max(dp(18), mSafeRight))
++                                - Math.max(dp(8), mSafeLeft)
++                                - Math.max(dp(8), mSafeRight))
+                         / 2f);
+     }
+
+@@ -415,54 +398,29 @@
+             GradientDrawable frost = new GradientDrawable(
+                     GradientDrawable.Orientation.TOP_BOTTOM,
+                     new int[] {light ? 0xfaffffff : 0xf048494d, 0xe8000000 | rgb,
+-                        light ? 0xe8edf0f4 : 0xf0232428});
++                        light ? 0xe6e9edf5 : 0xf0232428});
+             frost.setCornerRadius(mBarHeight / 2f);
+-            frost.setStroke(dp(1), light ? 0xccffffff : 0x509a9ba0);
++            frost.setStroke(dp(1), light ? 0xffd5d9e2 : 0x509a9ba0);
+             mBar.setBackground(frost);
+         }
+-        boolean dark = Color.luminance(mSurface) <= .45;
+-        int page = mHost.pageColor();
+-        if (page != mPageColor || dark != mAuraDark) {
+-            mPageColor = page;
+-            mAuraDark = dark;
+-            mAccentColor = ArcPhonePalette.accent(page, dark);
+-        }
+-        int active =
+-                !canInteract()
+-                        ? -1
+-                        : mSheet != null ? MENU : mHubActive ? TABS : mHost.homePage() ? HOME : -1;
+         String count = Integer.toString(Math.max(0, mHost.tabCount()));
+-        for (int i = 0; i < 4; i++) {
++        for (int i = 0; i < BAR_ACTIONS.length; i++) {
++            int action = BAR_ACTIONS[i];
+             LinearLayout button = (LinearLayout) mButtons[i];
+-            button.setVisibility(mCompact && i != MENU ? View.GONE : View.VISIBLE);
+-            TextView label = (TextView) button.getChildAt(1);
+-            if (i == MENU)
+-                label.setText(mCompact ? "Archium" : mContext.getString(R.string.arc_phone_menu));
+-            if (i == MENU) {
+-                String hint =
+-                        mContext.getString(
+-                                mCompact
+-                                        ? R.string.arc_phone_expand_controls
+-                                        : R.string.arc_phone_compact_controls);
+-                button.setContentDescription(hint);
+-                button.setTooltipText(hint);
+-            }
+-            button.setEnabled(canInteract());
++            button.setVisibility(mCompact && action != MENU ? View.GONE : View.VISIBLE);
++            boolean enabled = canInteract() && mHost.canNavigate(action);
++            button.setEnabled(enabled);
++            button.setAlpha(enabled ? 1f : .4f);
+             button.setBackground(ripple(Color.TRANSPARENT, 24));
+-            boolean selected = i == active;
+-            button.setSelected(selected);
+-            int foreground = mForeground;
+-            FrameLayout pill = (FrameLayout) button.getChildAt(0);
+-            if (canInteract()) {
+-                mAuras[i].setAmbientEnabled(true);
+-                mAuras[i].update(selected, mAccentColor, true);
+-            } else mAuras[i].clear();
+-            ((ImageView) pill.getChildAt(0))
+-                    .setImageDrawable(new Icon(i, foreground, i == TABS ? count : ""));
+-            ((TextView) button.getChildAt(1)).setTextColor(foreground);
+-        }
+-        mButtons[TABS].setContentDescription(
+-                mContext.getString(R.string.arc_phone_tabs) + ", " + count);
++            ((ImageView) button.getChildAt(0)).setImageDrawable(
++                    new Icon(action, mForeground, action == TABS ? count : ""));
++            if (action == TABS) button.setContentDescription(
++                    mContext.getString(R.string.arc_phone_tabs) + ", " + count);
++            if (action == MENU && mCompact) button.setContentDescription(
++                    mContext.getString(R.string.arc_phone_expand_controls));
++            else if (action == MENU) button.setContentDescription(
++                    mContext.getString(R.string.arc_phone_menu));
++        }
+         boolean countChanged = !mCount.equals(count);
+         mCount = count;
+         boolean layerVisible = mTabbedHost && mBrowsing && mTopOmnibox && !mOmniboxFocused;
+@@ -514,7 +472,6 @@
+     public void destroy() {
+         if (mDestroyed) return;
+         mDestroyed = true;
+-        for (Aura aura : mAuras) aura.clear();
+         mSlot.removeOnLayoutChangeListener(mCompactLayoutListener);
+         dismissMenu();
+         ViewCompat.setOnApplyWindowInsetsListener(mBar, null);
+@@ -902,175 +859,6 @@
+     }
+
+     /** Paint-only aura on the existing icon pill; never participates in layout or input. */
+-    private static final class Aura extends Drawable {
+-        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+-        private static final android.animation.ArgbEvaluator COLORS =
+-                new android.animation.ArgbEvaluator();
+-        private int mColor = ArcPhonePalette.FALLBACK;
+-        private int mTargetColor = mColor;
+-        private int mAlpha = 255;
+-        private float mStrength;
+-        private float mTarget;
+-        private float mAmbientStrength;
+-        private boolean mPulsing;
+-        private @Nullable ValueAnimator mAnimator;
+-
+-        void setAmbientEnabled(boolean enabled) {
+-            float strength = enabled ? .70f : 0f;
+-            if (mAmbientStrength == strength) return;
+-            mAmbientStrength = strength;
+-            invalidateSelf();
+-        }
+-
+-        void update(boolean selected, int color, boolean animate) {
+-            if (mPulsing && !selected) {
+-                mTargetColor = color;
+-                setColor(color);
+-                return;
+-            }
+-            float target = selected ? 1f : 0f;
+-            if (mTarget == target && mTargetColor == color) return;
+-            cancel();
+-            mTarget = target;
+-            mTargetColor = color;
+-            if (!animate
+-                    || !ValueAnimator.areAnimatorsEnabled()
+-                    || (mStrength == 0 && target == 0 && mAmbientStrength == 0)) {
+-                mStrength = target;
+-                setColor(color);
+-                invalidateSelf();
+-                return;
+-            }
+-            run(false, color);
+-        }
+-
+-        void pulse(int color) {
+-            cancel();
+-            mTarget = 0;
+-            mTargetColor = color;
+-            if (!ValueAnimator.areAnimatorsEnabled()) {
+-                mStrength = 0;
+-                invalidateSelf();
+-                return;
+-            }
+-            mPulsing = true;
+-            setColor(color);
+-            run(true, color);
+-        }
+-
+-        private void run(boolean pulse, int color) {
+-            final float start = mStrength;
+-            final int startColor = mColor;
+-            var animator = ValueAnimator.ofFloat(0f, 1f);
+-            mAnimator = animator;
+-            animator.setDuration(220);
+-            animator.addUpdateListener(
+-                    animation -> {
+-                        float value = (float) animation.getAnimatedValue();
+-                        mStrength =
+-                                pulse
+-                                        ? (value < .5f ? value * 2 : (1 - value) * 2)
+-                                        : start + (mTarget - start) * value;
+-                        setColor(
+-                                pulse
+-                                        ? mTargetColor
+-                                        : (int) COLORS.evaluate(value, startColor, color));
+-                        invalidateSelf();
+-                    });
+-            animator.addListener(
+-                    new android.animation.AnimatorListenerAdapter() {
+-                        @Override
+-                        public void onAnimationEnd(android.animation.Animator animation) {
+-                            mAnimator = null;
+-                            mPulsing = false;
+-                            mStrength = mTarget;
+-                            invalidateSelf();
+-                        }
+-                    });
+-            animator.start();
+-        }
+-
+-        private void setColor(int color) {
+-            if (mColor == color && mPaint.getShader() != null) return;
+-            mColor = color;
+-            updateShader();
+-            invalidateSelf();
+-        }
+-
+-        private void updateShader() {
+-            var b = getBounds();
+-            if (b.isEmpty()) return;
+-            int rgb = mColor & 0xffffff;
+-            // Keep the approved 14% peak, but carry tint beyond the icon's optical box.
+-            // The old early falloff left only ~5% alpha at 72% radius on a 44x24dp pill.
+-            var gradient =
+-                    new android.graphics.RadialGradient(
+-                            0,
+-                            0,
+-                            1,
+-                            new int[] {0x24000000 | rgb, 0x24000000 | rgb, 0x1c000000 | rgb, rgb},
+-                            new float[] {0f, .55f, .80f, 1f},
+-                            android.graphics.Shader.TileMode.CLAMP);
+-            var matrix = new android.graphics.Matrix();
+-            matrix.setScale(b.width() / 2f, b.height() / 2f);
+-            matrix.postTranslate(b.exactCenterX(), b.exactCenterY());
+-            gradient.setLocalMatrix(matrix);
+-            mPaint.setShader(gradient);
+-        }
+-
+-        @Override
+-        protected void onBoundsChange(android.graphics.Rect bounds) {
+-            updateShader();
+-        }
+-
+-        @Override
+-        public void draw(Canvas canvas) {
+-            float strength = mAmbientStrength + (1 - mAmbientStrength) * mStrength;
+-            if (strength <= 0) return;
+-            var b = getBounds();
+-            mPaint.setAlpha(Math.round(mAlpha * strength));
+-            canvas.drawRoundRect(new RectF(b), b.height() / 2f, b.height() / 2f, mPaint);
+-        }
+-
+-        private void cancel() {
+-            if (mAnimator != null) {
+-                mAnimator.removeAllListeners();
+-                mAnimator.removeAllUpdateListeners();
+-                mAnimator.cancel();
+-                mAnimator = null;
+-            }
+-            mPulsing = false;
+-        }
+-
+-        void clear() {
+-            cancel();
+-            mTarget = 0;
+-            mStrength = 0;
+-            mAmbientStrength = 0;
+-            invalidateSelf();
+-        }
+-
+-        @Override
+-        public void setAlpha(int alpha) {
+-            mAlpha = alpha;
+-            invalidateSelf();
+-        }
+-
+-        @Override
+-        public void setColorFilter(@Nullable ColorFilter filter) {
+-            mPaint.setColorFilter(filter);
+-            invalidateSelf();
+-        }
+-
+-        @Override
+-        public int getOpacity() {
+-            return PixelFormat.TRANSLUCENT;
+-        }
+-    }
+-
+-    /**
+-     * Small vectors drawn without bitmap allocation; no website content or snapshots are touched.
+-     */
+     private static final class Icon extends Drawable {
+         private final int mKind;
+         private int mColor;
+@@ -1099,6 +887,12 @@
+             mPaint.setStrokeCap(Paint.Cap.ROUND);
+             mPaint.setStrokeJoin(Paint.Join.ROUND);
+             switch (mKind) {
++                case BACK, FORWARD -> {
++                    int tip = mKind == BACK ? 8 : 16;
++                    int end = 24 - tip;
++                    canvas.drawLine(end, 5, tip, 12, mPaint);
++                    canvas.drawLine(tip, 12, end, 19, mPaint);
++                }
+                 case HOME -> {
+                     Path p = new Path();
+                     p.moveTo(3, 10);
+@@ -1125,8 +919,7 @@
+                     canvas.drawText(mCount, 12, 16, mPaint);
+                 }
+                 case MENU -> {
+-                    canvas.drawLine(6, 15, 12, 9, mPaint);
+-                    canvas.drawLine(12, 9, 18, 15, mPaint);
++                    for (int y = 6; y <= 18; y += 6) canvas.drawLine(4, y, 20, y, mPaint);
+                 }
+                 case FIND -> {
+                     canvas.drawCircle(10, 10, 7, mPaint);
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+@@ -290,6 +290,8 @@
+ import org.chromium.content_public.browser.NavigationController;
+ import org.chromium.content_public.browser.NavigationEntry;
+ import org.chromium.content_public.browser.NavigationHandle;
++import org.chromium.content_public.browser.GestureListenerManager;
++import org.chromium.content_public.browser.GestureStateListener;
+ import org.chromium.content_public.browser.WebContents;
+ import org.chromium.content_public.browser.back_forward_transition.AnimationStage;
+ import org.chromium.content_public.browser.selection.SelectionDropdownMenuDelegate;
+@@ -2774,7 +2776,9 @@
+
+     private void onArcPhonePositionChanged(@ControlsPosition int position) {
+         if (mArcPhoneNavigation != null) {
+-            mArcPhoneNavigation.setTopOmnibox(position == ControlsPosition.TOP);
++            boolean top = position == ControlsPosition.TOP;
++            if (mToolbarLayout instanceof ToolbarPhone phone) phone.setFloatingPhoneControls(top);
++            mArcPhoneNavigation.setTopOmnibox(top);
+         }
+     }
+
+@@ -3142,6 +3146,32 @@
+         mToolbar.setOptionalButtonDelegate(delegate);
+     }
+
++    private @Nullable GestureListenerManager mPhoneScrollManager;
++    private final GestureStateListener mPhoneScrollListener = new GestureStateListener() {
++        @Override
++        public void onScrollStarted(int offset, int extent, boolean directionUp) {
++            updateFloatingControlsForScroll(directionUp);
++        }
++
++        @Override
++        public void onVerticalScrollDirectionChanged(boolean directionUp, float ratio) {
++            updateFloatingControlsForScroll(directionUp);
++        }
++    };
++
++    private void updateFloatingControlsForScroll(boolean directionUp) {
++        Tab tab = mActivityTabProvider.get();
++        if (tab == null || !tab.isUserInteractable() || tab.isNativePage()
++                || mPullRevealFullscreen || isUrlBarFocused()
++                || mArcPhoneKeyboardObscuring || mArcPhoneNavigation == null
++                || mBrowserControlsSizer.getControlsPosition() != ControlsPosition.TOP
++                || TabBrowserControlsConstraintsHelper.getConstraints(tab) != BrowserControlsState.BOTH) {
++            return;
++        }
++        TabBrowserControlsConstraintsHelper.update(tab,
++                directionUp ? BrowserControlsState.SHOWN : BrowserControlsState.HIDDEN, true);
++    }
++
+     private void bindPullReveal(@Nullable Tab tab) {
+         SwipeRefreshHandler next =
+                 tab != null
+@@ -3153,6 +3183,14 @@
+                                 && !mIsDestroyed
+                         ? SwipeRefreshHandler.from(tab)
+                         : null;
++        WebContents contents = next != null && tab != null ? tab.getWebContents() : null;
++        GestureListenerManager gestures = contents == null || mArcPhoneNavigation == null
++                ? null : GestureListenerManager.fromWebContents(contents);
++        if (gestures != mPhoneScrollManager) {
++            if (mPhoneScrollManager != null) mPhoneScrollManager.removeListener(mPhoneScrollListener);
++            mPhoneScrollManager = gestures;
++            if (gestures != null) gestures.addListener(mPhoneScrollListener);
++        }
+         if (mPullRevealHandler == next) return;
+         if (mPullRevealHandler != null) mPullRevealHandler.setPullReveal(null, null);
+         mPullRevealHandler = next;
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+@@ -213,6 +213,39 @@
+
+     private float mNtpSearchBoxScrollFraction = UNINITIALIZED_FRACTION;
+     protected ColorDrawable mToolbarBackground;
++    private boolean mFloatingPhoneControls;
++    private final android.graphics.Paint mFrostShadow = new android.graphics.Paint(
++            android.graphics.Paint.ANTI_ALIAS_FLAG);
++    private final GradientDrawable mFrostLight = frostSurface(false);
++    private final GradientDrawable mFrostDark = frostSurface(true);
++
++    private GradientDrawable frostSurface(boolean dark) {
++        GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
++                dark ? new int[] {0xed454951, 0xea292d34, 0xee333740}
++                     : new int[] {0xf7ffffff, 0xe8f1f3f8, 0xeeeaedf5});
++        float density = getResources().getDisplayMetrics().density;
++        surface.setCornerRadius(48 * density);
++        surface.setStroke(Math.max(1, Math.round(density)), dark ? 0x80898e97 : 0xffd5d9e2);
++        return surface;
++    }
++
++    public void setFloatingPhoneControls(boolean enabled) {
++        if (mFloatingPhoneControls == enabled) return;
++        mFloatingPhoneControls = enabled;
++        float density = getResources().getDisplayMetrics().density;
++        mFrostShadow.setColor(0x181e2430);
++        mFrostShadow.setShadowLayer(2 * density, 0, density, 0x481b2432);
++        if (!enabled && mLocationBarBackground != null) mLocationBarBackground.setBackgroundColor(mCurrentLocationBarColor);
++        if (mLocationBar != null) updateToolbarAndLocationBarColorForFocusChange();
++        invalidate();
++    }
++
++    private boolean drawsFloatingPhoneControls() {
++        return mFloatingPhoneControls && mLocationBar != null && !urlHasFocus()
++                && !isLocationBarShownInNtp() && mTabSwitcherState == STATIC_TAB
++                && mUrlFocusChangeFraction == 0f;
++    }
++
+
+     /** The omnibox background (white with a shadow). */
+     private LocationBarBackgroundDrawable mLocationBarBackground;
+@@ -388,7 +421,32 @@
+             mToolbarBackButton = findViewById(R.id.back_button);
+
+             mToolbarBackground =
+-                    new ColorDrawable(getToolbarColorForVisualState(VisualState.NORMAL));
++                    new ColorDrawable(getToolbarColorForVisualState(VisualState.NORMAL)) {
++                        @Override
++                        public void draw(Canvas canvas) {
++                            if (!drawsFloatingPhoneControls()) {
++                                super.draw(canvas);
++                                return;
++                            }
++                            Rect bounds = getBounds();
++                            float density = getResources().getDisplayMetrics().density;
++                            int x = Math.round(6 * density);
++                            int y = Math.round(3 * density);
++                            float radius = (bounds.height() - y * 2) / 2f;
++                            canvas.drawRoundRect(bounds.left + x, bounds.top + y, bounds.right - x,
++                                    bounds.bottom - y, radius, radius, mFrostShadow);
++                            GradientDrawable capsule = ColorUtils.shouldUseLightForegroundOnBackground(
++                                    getToolbarDefaultColor(false)) ? mFrostDark : mFrostLight;
++                            capsule.setBounds(bounds.left + x, bounds.top + y,
++                                    bounds.right - x, bounds.bottom - y);
++                            capsule.draw(canvas);
++                        }
++
++                        @Override
++                        public int getOpacity() {
++                            return android.graphics.PixelFormat.TRANSLUCENT;
++                        }
++                    };
+             if (ChromeFeatureList.sToolbarPhoneAnimationRefactor.isEnabled()) {
+                 setBackground(mToolbarBackground);
+             }
+@@ -587,9 +645,9 @@
+
+     /** Set the background color of the location bar to appropriately match the theme color. */
+     private void updateModernLocationBarColor(@ColorInt int color) {
+-        if (mCurrentLocationBarColor == color) return;
++        if (!mFloatingPhoneControls && mCurrentLocationBarColor == color) return;
+         mCurrentLocationBarColor = color;
+-        mLocationBarBackground.setBackgroundColor(color);
++        mLocationBarBackground.setBackgroundColor(drawsFloatingPhoneControls() ? Color.TRANSPARENT : color);
+         if (mOptionalButtonCoordinator != null) {
+             mOptionalButtonCoordinator.setBackgroundColorFilter(color);
+         }

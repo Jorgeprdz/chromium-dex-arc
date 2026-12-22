@@ -80,12 +80,12 @@ def download(run, name, destination):
 
 
 # Only this verified parent may cross commits. Keep GN's absolute output path.
-PARENT_RUN = "50928274056"
-PARENT_SHA = "6bf9dde199adb1b1c100132bd6833f5ea9a3c6d6"
+PARENT_RUN = "50938658977"
+PARENT_SHA = "31a7385884636a0183a202b3ed010fb99cfccd41"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
-PARENT_RECEIPT = "153a3f898588336f678d946065a9b3812955ff4d58763308f7fea355eff66d5e"
-OLD_PATCHES = "72eda561e40705f35ec9180096d674ca91814f468d7321817fdd0fec93f88945"
-NEW_PATCHES = "72887d4626cb9b83800f6965a2e616d9316f8c33b72a20d11110d2f11fd0a260"
+PARENT_RECEIPT = "2648809b7c487fb1e80b6ff1f9d1d8190ed16286cc94beb28f02f0a10501ff68"
+OLD_PATCHES = "72887d4626cb9b83800f6965a2e616d9316f8c33b72a20d11110d2f11fd0a260"
+NEW_PATCHES = "e040e54b7ab47397ba7beecb5bd13c4dfadae0f5503aae5823750d38b628cab8"
 
 
 def transition(workspace, current):
@@ -99,12 +99,12 @@ def transition(workspace, current):
     subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
                     "patches", "config", "assets", "scripts/integrate-archium-portal.py",
                     ":(exclude)patches/archium2/manifest.json",
-                    ":(exclude)patches/archium2/70-frost-phone-bars.patch"], cwd=ROOT, check=True)
+                    ":(exclude)patches/archium2/80-floating-phone-controls.patch"], cwd=ROOT, check=True)
     manifest = json.loads((ROOT / "patches/archium2/manifest.json").read_text())
     old = json.loads(subprocess.check_output(
         ["git", "show", PARENT_SHA + ":patches/archium2/manifest.json"], cwd=ROOT))
     module = manifest["modules"].pop()
-    if manifest != old or module["patch"] != "70-frost-phone-bars.patch":
+    if manifest != old or module["patch"] != "80-floating-phone-controls.patch":
         raise ValueError("Unexpected Frost checkpoint transition")
     source = workspace / "checkout/src"
     patch = ROOT / "patches/archium2" / module["patch"]

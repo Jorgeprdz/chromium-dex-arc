@@ -141,6 +141,31 @@
         "60-portal-resource-name.patch"
       ],
       "sha256": "e9a90b4691c8e1564acdc3394cc4c2d3c59988edf60a5fc0de4f6043bc4e25c0"
+    },
+    {
+      "files": {
+        "chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java": {
+          "after": "c9a7b5eaf3619e77d4055f51b1c06a5ae52ea071ade04acbd53d9825fbdc82c1",
+          "before": "d2c7c15cd99a83e0f554159e4f66675a1a959e13281f05e88673422422b6cfc6"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java": {
+          "after": "e29444c65b977f69a6e7fc6f3abe7be1723f965b47eb533f3f02238bd315b585",
+          "before": "7ee204c88b88a130cddbe85e1404b399bad7077c64a0db63d3f7affd5de729e0"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java": {
+          "after": "fc3c907d62e671e2a5fc5900e793addeb1f9878b95d6ce97ac6d5292d0951d82",
+          "before": "4263ba31243f949e223fa80c1163ad94151f326a11017b021654bf3094d57bed"
+        },
+        "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java": {
+          "after": "8b2677c57dfb2481864333e8121a92a796b1124757762d9f15f5d92cc3ff97c6",
+          "before": "cb7764e757b1d2d126a36091c264d62f41f3c56c84d0a0c35e5ed423d9e265ce"
+        }
+      },
+      "patch": "80-floating-phone-controls.patch",
+      "requires": [
+        "70-frost-phone-bars.patch"
+      ],
+      "sha256": "8660941dc10a0df3d5816f08b68a6ead18a6fed7dcb93cc742fd9f9d4867452a"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

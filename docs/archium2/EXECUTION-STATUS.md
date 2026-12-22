@@ -205,3 +205,28 @@ vertical al perder el foco en una página. Se mantiene el desplazamiento
 nativo. PASS de aplicación secuencial y prueba Java de umbrales del gesto.
 Pendiente validar en el S25 altura, desplazamiento e IME. La identidad de
 sitio desplazable de R5, el blur del contenido y la refracción siguen pendientes.
+
+## Comparación por ADB · S25 · 31a7385
+
+APK instalado 159.0.8154.58, versionCode 815405804. Referencia local
+Archium-Frost-V3-Barras-Altas.png. Prueba en la página pública RFC 9110.
+FAIL en navegación: la franja superior permanece opaca; la barra inferior
+tiene cuatro controles rotulados y halos individuales. El render pide dos
+cápsulas flotantes y cinco controles inferiores sin etiquetas visibles.
+FAIL en desplazamiento: un swipe vertical de 1850 a 650 px movió el documento
+hasta “Status of This Memo”; ambas barras siguieron visibles tras estabilizarse.
+Capturas locales en .git/qa/s25/v3-web.png y v3-scroll.png. No se evaluó la
+animación de Pull to Reveal en esta prueba. Se regresó desde la página de prueba.
+
+## Corrección de cápsulas tras comparación ADB · módulo 80
+
+La barra superior dibuja la superficie esmerilada alrededor de los controles
+reales del teléfono, con margen, radio, sombra y fondo de omnibox transparente
+en navegación. La barra inferior agrupa atrás, adelante, nueva, pestañas y
+menú en una cápsula sin halos individuales. Se conservan descripciones para
+accesibilidad. El gesto solicita mostrar u ocultar los controles al compositor
+según la dirección y respeta las restricciones de Chromium. Material
+translúcido local en claro y oscuro; no muestrea ni desenfoca la página.
+Checkpoint padre 50938658977, 72 205 objetos. PASS de cadena de parches,
+prueba Java del gesto y 29 pruebas locales. Pendientes compilación, instalación
+y nuevas capturas del S25 de navegación, desplazamiento, foco y retorno.
