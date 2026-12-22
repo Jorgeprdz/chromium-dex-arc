@@ -1,0 +1,57 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java
+@@ -127,6 +127,7 @@
+     private @Nullable Callback<Object> mCapture;
+     private @Nullable MenuSheet mSheet;
+     private int mSurface;
++    private int mBarSurface;
+     private int mForeground;
+     private String mCount = "";
+     private boolean mCompact;
+@@ -197,7 +198,7 @@
+         mHeight = getReservedHeight(mContext);
+         mSurface = mHost.surface();
+         mForeground = Color.luminance(mSurface) > .45 ? 0xff202124 : 0xfff1f3f4;
+-        mBarHeight = Math.min(mHeight, Math.max(dp(48), mHeight - dp(20)));
++        mBarHeight = Math.min(mHeight, Math.max(dp(48), mHeight - dp(12)));
+         mBar = new LinearLayout(mContext);
+         mBar.setGravity(Gravity.CENTER);
+         mBar.setTag("arc-phone-navigation");
+@@ -407,7 +408,18 @@
+         int nativeSurface = mHost.surface();
+         mSurface = Color.luminance(nativeSurface) > .45 ? Color.WHITE : nativeSurface;
+         mForeground = Color.luminance(mSurface) > .45 ? 0xff202124 : 0xfff1f3f4;
+-        mBar.setBackground(shape((mSurface & 0xffffff) | 0xf9000000, 100));
++        if (mBarSurface != mSurface) {
++            mBarSurface = mSurface;
++            boolean light = Color.luminance(mSurface) > .45;
++            int rgb = mSurface & 0x00ffffff;
++            GradientDrawable frost = new GradientDrawable(
++                    GradientDrawable.Orientation.TOP_BOTTOM,
++                    new int[] {light ? 0xfaffffff : 0xf048494d, 0xe8000000 | rgb,
++                        light ? 0xe8edf0f4 : 0xf0232428});
++            frost.setCornerRadius(mBarHeight / 2f);
++            frost.setStroke(dp(1), light ? 0xccffffff : 0x509a9ba0);
++            mBar.setBackground(frost);
++        }
+         boolean dark = Color.luminance(mSurface) <= .45;
+         int page = mHost.pageColor();
+         if (page != mPageColor || dark != mAuraDark) {
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+@@ -1152,6 +1152,13 @@
+         int leftViewPosition = getLeftPositionOfLocationBarBackground(visualState);
+         int rightViewPosition = getRightPositionOfLocationBarBackground(visualState);
+         int verticalInset = mLocationBarBackgroundVerticalInset - calculateOnFocusHeightIncrease();
++        if (!isLocationBarShownInNtp()) {
++            // Lift the resting capsule edge by 3dp on each side of its vertical center.
++            // Keep Chromium's focused geometry throughout suggestion and IME transitions.
++            int expansion = Math.round(3 * getResources().getDisplayMetrics().density
++                    * (1f - mUrlFocusChangeFraction));
++            verticalInset -= Math.min(Math.max(0, verticalInset), expansion);
++        }
+
+         // The bounds are set by the following:
+         // - The left most visible location bar child view.

@@ -123,6 +123,24 @@
       },
       "patch": "60-portal-resource-name.patch",
       "sha256": "2c741f77687ea20d661241fc819d59ea7bb85fc64cf070fe7ac52d701264760d"
+    },
+    {
+      "files": {
+        "chrome/android/java/src/org/chromium/chrome/browser/arc/ArcPhoneNavigation.java": {
+          "after": "7ee204c88b88a130cddbe85e1404b399bad7077c64a0db63d3f7affd5de729e0",
+          "before": "fad84680867091cb57508855bf33c5a8f95b4bd927eab85f10ac5ccda42f292d"
+        },
+        "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java": {
+          "after": "cb7764e757b1d2d126a36091c264d62f41f3c56c84d0a0c35e5ed423d9e265ce",
+          "before": "90d5df14f89bcd20a15a820907abe8637ed7a9d1374edb42dab1b5b62c30cd97"
+        }
+      },
+      "patch": "70-frost-phone-bars.patch",
+      "requires": [
+        "20-mobile-bottom-navigation.patch",
+        "60-portal-resource-name.patch"
+      ],
+      "sha256": "e9a90b4691c8e1564acdc3394cc4c2d3c59988edf60a5fc0de4f6043bc4e25c0"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

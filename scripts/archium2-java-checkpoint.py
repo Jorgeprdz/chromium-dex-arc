@@ -80,12 +80,12 @@ def download(run, name, destination):
 
 
 # Only this verified parent may cross commits. Keep GN's absolute output path.
-PARENT_RUN = "50916290899"
-PARENT_SHA = "a28f84292a0b1ad0bd456d8949c9da0b30a91335"
+PARENT_RUN = "50928274056"
+PARENT_SHA = "6bf9dde199adb1b1c100132bd6833f5ea9a3c6d6"
 OUTPUT_SHA = "f79867ed9ca6864f003c50c19eb45cbab15442b1"
-PARENT_RECEIPT = "b240974400bc570fd8f8cfedef125f8e591c6c674b790bbd7f0fe23eacc55e0a"
-NEW_PATCHES = "72eda561e40705f35ec9180096d674ca91814f468d7321817fdd0fec93f88945"
-OLD_PATCHES = NEW_PATCHES
+PARENT_RECEIPT = "153a3f898588336f678d946065a9b3812955ff4d58763308f7fea355eff66d5e"
+OLD_PATCHES = "72eda561e40705f35ec9180096d674ca91814f468d7321817fdd0fec93f88945"
+NEW_PATCHES = "72887d4626cb9b83800f6965a2e616d9316f8c33b72a20d11110d2f11fd0a260"
 
 
 def transition(workspace, current):
@@ -97,17 +97,31 @@ def transition(workspace, current):
     ):
         raise ValueError("Unexpected verification transition")
     subprocess.run(["git", "diff", "--exit-code", "--quiet", PARENT_SHA, "HEAD", "--",
-                    "patches", "config", "assets", "scripts/integrate-archium-portal.py"],
-                   cwd=ROOT, check=True)
-    apk = build / "apks/ChromePublic.apk"
-    if not apk.is_file() or apk.is_symlink():
-        raise ValueError("Packaged Chromium APK absent from checkpoint")
-    print("RESTORED_APK_SHA256=" + digest(apk), flush=True)
+                    "patches", "config", "assets", "scripts/integrate-archium-portal.py",
+                    ":(exclude)patches/archium2/manifest.json",
+                    ":(exclude)patches/archium2/70-frost-phone-bars.patch"], cwd=ROOT, check=True)
+    manifest = json.loads((ROOT / "patches/archium2/manifest.json").read_text())
+    old = json.loads(subprocess.check_output(
+        ["git", "show", PARENT_SHA + ":patches/archium2/manifest.json"], cwd=ROOT))
+    module = manifest["modules"].pop()
+    if manifest != old or module["patch"] != "70-frost-phone-bars.patch":
+        raise ValueError("Unexpected Frost checkpoint transition")
+    source = workspace / "checkout/src"
+    patch = ROOT / "patches/archium2" / module["patch"]
+    if digest(patch) != module["sha256"]:
+        raise ValueError("Frost patch digest mismatch")
+    for name, hashes in module["files"].items():
+        if not name.endswith(".java") or digest(source / name) != hashes["before"]:
+            raise ValueError(f"Incompatible Java source: {name}")
+    subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
+    for name, hashes in module["files"].items():
+        if digest(source / name) != hashes["after"]:
+            raise ValueError(f"Frost output digest mismatch: {name}")
     inputs.update(archium=current["commit"], manifest_sha256=NEW_PATCHES)
     # jq formatting is also used by the build's byte-for-byte input gate.
     receipt.write_bytes(subprocess.check_output(["jq", "."], input=json.dumps(inputs).encode()))
     (workspace / "ARCHIUM2-OUTPUT-ID").write_text(OUTPUT_SHA)
-    print("M159_SIGNATURE_CHECK_TRANSITION=PASS", flush=True)
+    print("M159_FROST_TRANSITION=PASS", flush=True)
 
 
 def native_state(workspace, commit):

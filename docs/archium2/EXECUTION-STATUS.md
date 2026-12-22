@@ -165,3 +165,43 @@ un firmante y un único digest del certificado aprobado. PASS sobre ambos inform
 reales y 31 pruebas locales. Reanudar con los mismos recursos, parches y GN.
 Comprobar publicación, hash del archivo descargado y adb-install-receipt.json.
 La sesión CLI sigue sin poder reanudar si el chat mantiene el bloqueo de escritura.
+
+## APK base instalado · 2026-12-21
+
+Run 50928274056, 6bf9dde199adb1b1c100132bd6833f5ea9a3c6d6. PASS de publicación,
+descarga, firma y actualización ADB en SM-S931B. app.archium.android 159.0.8154.58
+(815405804), arm64-v8a. INSTALL_SUCCESS. SHA-256 en dispositivo y recibo:
+ec170b12cf5c5e399cf3593ca4e3e025348fd0442fbadf7d8c897e779752b51a.
+Checkpoint final en curso al comprobar la instalación. Verificar su manifiesto
+antes de cambiar la rama. Pendientes QA del motor, Frost y pruebas de dispositivo.
+
+## Inspección visual real del S25 · base 6bf9dde
+
+FAIL de paridad visual. M159 159.0.8154.58, pantalla 1080 × 2340,
+densidad 450, interfaz oscura. Capturas privadas locales en .git/qa/s25/
+(actual.png, newtab.png, menu.png y restored.png). No subir contenido de navegación.
+La omnibar conserva una banda opaca superior y carece del tratamiento flotante de
+la referencia. La barra inferior tiene cuatro acciones con texto (Inicio, Nueva,
+Pestañas, Menú), halos y un fondo separado. En el render hay atrás, adelante,
+nueva, pestañas y menú, sin etiquetas visibles. La nueva pestaña muestra Google
+y accesos frecuentes estándar. El menú inferior se abre, sin cristal visible.
+La prueba creó una pestaña y la cerró. Se recuperó la página inicial con cinco pestañas.
+
+Los módulos activos M159 no incluyen ArcPhoneGlass, ArcPhoneStatusFade ni las
+integraciones históricas en ToolbarPhone y sugerencias. R5 sigue en chromium/
+y .source-modified/. El documento 08 registra Frost aplazado. No atribuir la
+página de inicio Portal a R5 sin evidencia. Tras guardar el checkpoint base,
+portar primero la geometría de controles a M159, mantener el omnibox nativo,
+sus indicadores y el espacio reservado inferior. Verificar en claro y oscuro.
+DeX, tablet y selector de pestañas no evaluados en esta inspección.
+
+## Frost móvil · primera iteración de geometría · 2026-12-21
+
+Checkpoint base terminado en el run 50928274056. El módulo 70 modifica dos
+archivos Java. En la barra inferior sube la cápsula de 56 a 64 dp dentro de
+la misma reserva de 76 dp. El material translúcido tiene borde y sombreado
+local en claro y oscuro. La omnibar amplía su fondo hasta 3 dp por lado en
+vertical al perder el foco en una página. Se mantiene el desplazamiento
+nativo. PASS de aplicación secuencial y prueba Java de umbrales del gesto.
+Pendiente validar en el S25 altura, desplazamiento e IME. La identidad de
+sitio desplazable de R5, el blur del contenido y la refracción siguen pendientes.
