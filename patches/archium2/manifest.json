@@ -286,6 +286,23 @@
         "96-phone-overlay.patch"
       ],
       "sha256": "98cdf28458c1a132af8b8cb1f9ad754b458ec0d60ef3986ca44fb2a47b659249"
+    },
+    {
+      "files": {
+        "third_party/blink/renderer/core/loader/archium_adaway_hosts.inc": {
+          "after": "ae1a692e3f897b8740a107cc8d7a39d112228a331d40df1afee7ae34e9de5aaa",
+          "before": null
+        },
+        "third_party/blink/renderer/core/loader/base_fetch_context.cc": {
+          "after": "a2bded5806394348603d0289b6399168b0e6fc72df2edf752fe25b3060b59ea3",
+          "before": "3efffe02c3f18989f478d3d9396a3ca2f1a6e8dcefb7ceff450cb9e209eb5f3d"
+        }
+      },
+      "patch": "98-adaway-hosts.patch",
+      "requires": [
+        "97-site-reveal-glass.patch"
+      ],
+      "sha256": "6e8d1ca99a63c469c6eca79c65715e0d16bc1fe5d53b42d835449196620ea948"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"

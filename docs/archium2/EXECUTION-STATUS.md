@@ -298,3 +298,13 @@ prueba con teclado, scroll, foco, regreso e inspección del cristal en S25.
 El run 51132106817 aún estaba persistiendo su checkpoint; la siguiente
 compilación reutiliza el checkpoint confirmado 51078653677 con los módulos
 96 y 97 aplicados en orden y verificados.
+
+## Ampliación de anuncios y rastreadores · módulo 98
+
+Se integran 6538 hosts exactos de AdAway, revisión
+40757f166b5d1534e67400b5b93f5c822ae84319, atribución CC BY 3.0 a
+Kicelo, Dominik Schuermann y colaboradores. Se conservan las 26 reglas
+de dominio anteriores y las exclusiones de navegación y mismo sitio.
+La lista va dentro del motor. PASS en 19618 casos del comparador C++ real.
+La medición en el S25 con la lista anterior fue 28/130; la cobertura de
+la nueva versión queda pendiente de repetir con el APK instalado.
