@@ -1,0 +1,282 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java b/chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java
+@@ -41,6 +41,11 @@
+         return mActive ? Math.min(1f, mDistance / (RESERVED_DISTANCE_DP * mDensity)) : 0f;
+     }
+
++    boolean shouldLatch() {
++        // Tolerate a small reversal as the finger lifts, but allow deliberate cancellation.
++        return mRevealed && mDistance >= REVEAL_THRESHOLD_DP * mDensity / 2f;
++    }
++
+     boolean release(boolean allowRefresh) {
+         boolean refresh = mActive && allowRefresh && refreshDistance() > 0;
+         reset();
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
+@@ -263,6 +263,7 @@
+                     if (VERSION.SDK_INT >= VERSION_CODES.R) {
+                         mSwipeRefreshLayout.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+                     }
++                    if (mRevealMotion != null) mRevealMotion.finish(false);
+                     mTab.reload();
+                     RecordUserAction.record("MobilePullGestureReload");
+                 });
+@@ -441,13 +442,17 @@
+                         || status == OverscrollActivationStatus.FORCE_ACTIVATION;
+         if (mSwipeType == OverscrollAction.PULL_TO_REFRESH) {
+             var reveal = mPullReveal;
++            boolean finishReveal = mRevealGesture && reveal != null;
++            boolean latch = false;
+             if (mRevealGesture && reveal != null) {
+-                boolean latch = allowRefresh && reveal.fraction() >= .375f;
++                latch = allowRefresh && reveal.shouldLatch();
+                 allowRefresh = reveal.release(allowRefresh);
+-                if (mRevealMotion != null) mRevealMotion.finish(latch && !allowRefresh);
+             }
+             mRevealGesture = false;
+             if (!mIgnoreRefreshUntilStart) mSwipeRefreshLayout.release(allowRefresh);
++            if (finishReveal && mRevealMotion != null) {
++                mRevealMotion.finish(latch && !mSwipeRefreshLayout.isRefreshing());
++            }
+         } else if (mSwipeType == OverscrollAction.HISTORY_NAVIGATION) {
+             if (mNavigationCoordinator != null) {
+                 mNavigationCoordinator.release(status);
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+@@ -1944,7 +1944,7 @@
+                         config.backgroundColor = mToolbar.getProgressBar().getBackgroundColor();
+                         config.heightPhysical = mToolbar.getProgressBar().getDefaultHeight();
+                         config.color = mToolbar.getProgressBar().getForegroundColor();
+-                        if (mToolbarHairline != null) {
++                        if (!mPhoneOverlay && mToolbarHairline != null) {
+                             config.hairlineHeightPhysical = mToolbarHairline.getHeight();
+                             config.hairlineColor = mToolbar.getToolbarHairlineColor();
+                         }
+@@ -3162,6 +3162,7 @@
+         mToolbar.setOptionalButtonDelegate(delegate);
+     }
+
++    private int mPhoneHairlineToken = TokenHolder.INVALID_TOKEN;
+     private boolean mPhoneOverlay;
+     private boolean mPhoneBarsHidden;
+     private int mSampleGeneration;
+@@ -3172,6 +3173,7 @@
+     private void setPhoneOverlay(boolean enabled) {
+         if (mPhoneOverlay == enabled) return;
+         mPhoneOverlay = enabled;
++        mPhoneHairlineToken = setToolbarShadowVisibilityAndClearOldToken(!enabled, mPhoneHairlineToken);
+         if (!enabled) removeSiteStrip();
+         var edge = mEdgeToEdgeControllerSupplier.get();
+         if (edge != null) edge.setPhoneOverlay(enabled);
+@@ -3234,6 +3236,8 @@
+     }
+
+     private android.widget.@Nullable LinearLayout mSiteStrip;
++    private boolean mSiteLatched;
++    private int mBeforeSiteVisibility;
+     private final SwipeRefreshHandler.RevealMotion mSiteMotion = new SwipeRefreshHandler.RevealMotion() {
+         @Override
+         public void move(float fraction) {
+@@ -3243,45 +3247,81 @@
+                 if (tab == null || !(mCompositorViewHolder.getParent() instanceof ViewGroup parent)) return;
+                 var strip = new android.widget.LinearLayout(mActivity);
+                 mSiteStrip = strip;
+-                strip.setGravity(android.view.Gravity.CENTER);
++                mBeforeSiteVisibility = mToolbarLayout.getVisibility();
++                mToolbarLayout.setVisibility(View.INVISIBLE);
++                int gutter = phoneDp(16);
++                int inset = phoneSafeOffset();
++                strip.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                 boolean dark = Color.luminance(mLocationBarModel.getPrimaryColor()) < .4;
+                 strip.setBackgroundColor(dark ? 0xff20232a : 0xfff5f6fa);
+-                var icon = new android.widget.ImageView(mActivity);
+-                icon.setImageBitmap(TabFavicon.getBitmap(tab));
+-                strip.addView(icon, phoneDp(24), phoneDp(24));
+-                var identity = new android.widget.TextView(mActivity);
+-                identity.setPadding(phoneDp(10), 0, phoneDp(10), 0);
+-                identity.setMaxLines(2);
+-                identity.setEllipsize(android.text.TextUtils.TruncateAt.END);
+-                identity.setTextColor(dark ? Color.WHITE : Color.BLACK);
+-                identity.setTextSize(14);
+-                identity.setText(android.text.TextUtils.join("\n", new String[] {tab.getUrl().getHost(), tab.getTitle()}));
+-                strip.addView(identity);
+-                strip.setOnClickListener(v -> focusAndSelectAllUrlBarText(
+-                        OmniboxFocusReason.MENU_OR_KEYBOARD_ACTION));
+-                parent.addView(strip, parent.indexOfChild(mCompositorViewHolder),
+-                        new ViewGroup.LayoutParams(-1, phoneDp(56)));
++                strip.setForeground(new android.graphics.drawable.RippleDrawable(
++                        ColorStateList.valueOf(dark ? 0x24ffffff : 0x14000000), null,
++                        new android.graphics.drawable.ColorDrawable(Color.WHITE)));
++                strip.setFocusable(true);
++
++                var favicon = TabFavicon.getBitmap(tab);
++                if (favicon != null) {
++                    var icon = new android.widget.ImageView(mActivity);
++                    icon.setImageBitmap(favicon);
++                    var size = new android.widget.LinearLayout.LayoutParams(phoneDp(24), phoneDp(24));
++                    size.setMarginEnd(phoneDp(12));
++                    strip.addView(icon, size);
++                }
++                var labels = new android.widget.LinearLayout(mActivity);
++                labels.setOrientation(android.widget.LinearLayout.VERTICAL);
++                String host = tab.getUrl().getHost();
++                String title = tab.getTitle();
++                var primary = new android.widget.TextView(mActivity);
++                primary.setSingleLine();
++                primary.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
++                primary.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
++                primary.setTextColor(dark ? 0xfff5f7fb : 0xff18202c);
++                primary.setTextSize(16);
++                if (!host.isEmpty()) primary.setTextDirection(View.TEXT_DIRECTION_LTR);
++                primary.setText(host.isEmpty() ? title : host);
++                labels.addView(primary);
++                if (!host.isEmpty() && !android.text.TextUtils.isEmpty(title) && !host.equals(title)) {
++                    var secondary = new android.widget.TextView(mActivity);
++                    secondary.setSingleLine();
++                    secondary.setEllipsize(android.text.TextUtils.TruncateAt.END);
++                    secondary.setTextColor(dark ? 0xffc5cbd5 : 0xff495363);
++                    secondary.setTextSize(13);
++                    secondary.setText(title);
++                    labels.addView(secondary);
++                }
++                strip.addView(labels, new android.widget.LinearLayout.LayoutParams(
++                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++                strip.setMinimumHeight(inset + phoneDp(56));
++                strip.setPaddingRelative(gutter, inset + phoneDp(6), gutter, phoneDp(6));
++                strip.measure(View.MeasureSpec.makeMeasureSpec(parent.getWidth(), View.MeasureSpec.EXACTLY),
++                        View.MeasureSpec.UNSPECIFIED);
++                strip.setOnClickListener(v -> {
++                    removeSiteStrip();
++                    setPhoneBarsHidden(false);
++                    focusAndSelectAllUrlBarText(OmniboxFocusReason.MENU_OR_KEYBOARD_ACTION);
++                });
++                parent.addView(strip, parent.indexOfChild(mCompositorViewHolder) + 1,
++                        new ViewGroup.LayoutParams(-1, strip.getMeasuredHeight()));
+             }
+-            setPhoneBarsHidden(false);
+             View strip = mSiteStrip;
+             if (strip == null) return;
+             strip.animate().cancel();
+-            mCompositorViewHolder.animate().cancel();
+-            float top = phoneSafeOffset() + mToolbarLayout.getHeight();
+-            strip.setY(mCompositorViewHolder.getTop() + top);
+-            strip.setAlpha(fraction);
+-            mCompositorViewHolder.setTranslationY(fraction * (top + phoneDp(56)));
++            strip.setTranslationY((fraction - 1f) * strip.getLayoutParams().height);
+         }
+
+         @Override
+         public void finish(boolean latch) {
+             View strip = mSiteStrip;
+             if (strip == null) return;
+-            float target = latch ? phoneSafeOffset() + mToolbarLayout.getHeight() + phoneDp(56) : 0;
+-            long duration = android.animation.ValueAnimator.areAnimatorsEnabled() ? 220 : 0;
+-            mCompositorViewHolder.animate().translationY(target).setDuration(duration)
+-                    .setInterpolator(mPhoneEase).start();
+-            strip.animate().alpha(latch ? 1 : 0).setInterpolator(mPhoneEase).setDuration(duration)
++            mSiteLatched = latch;
++            float target = latch ? 0 : -strip.getLayoutParams().height;
++            strip.animate().cancel();
++            if (strip.getTranslationY() == target || !android.animation.ValueAnimator.areAnimatorsEnabled()) {
++                strip.setTranslationY(target);
++                if (!latch) removeSiteStrip();
++                return;
++            }
++            strip.animate().translationY(target).setInterpolator(mPhoneEase).setDuration(140)
+                     .withEndAction(() -> {
+                         if (!latch && mSiteStrip == strip) removeSiteStrip();
+                     }).start();
+@@ -3307,8 +3347,8 @@
+         if (strip == null) return;
+         mSiteStrip = null;
+         strip.animate().cancel();
+-        mCompositorViewHolder.animate().cancel();
+-        mCompositorViewHolder.setTranslationY(0);
++        mSiteLatched = false;
++        mToolbarLayout.setVisibility(mBeforeSiteVisibility);
+         if (strip.getParent() instanceof ViewGroup parent) parent.removeView(strip);
+     }
+
+@@ -3406,7 +3446,10 @@
+
+     private void updateFloatingControlsForScroll(boolean directionUp) {
+         if (!mPhoneOverlay || mArcPhoneKeyboardObscuring || isUrlBarFocused()) return;
+-        if (mSiteStrip != null) mSiteMotion.finish(false);
++        if (mSiteStrip != null) {
++            if (!mSiteLatched || directionUp) return;
++            removeSiteStrip();
++        }
+         setPhoneBarsHidden(!directionUp);
+     }
+
+@@ -3451,12 +3494,11 @@
+             next.setPullReveal(
+                     () ->
+                             mBrowserControlsSizer.getControlsPosition() == ControlsPosition.TOP
++                                    && !mSiteLatched
+                                     && (mPhoneOverlay || mBrowserControlsSizer.getTopControlOffset() < 0)
+                                     && !isUrlBarFocused(),
+                     () -> {
+-                        setPhoneBarsHidden(false);
+-                        controls.showControlsTransient();
+-                        samplePhoneBars();
++                        if (!mPhoneOverlay) controls.showControlsTransient();
+                     });
+         }
+     }
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+@@ -217,7 +217,7 @@
+     private final FrostSurface mFrostLight = new FrostSurface(false);
+     private final FrostSurface mFrostDark = new FrostSurface(true);
+
+-    /** The shader expands a reduced, region-only compositor sample below a flat tint. */
++    /** The shader expands a reduced, region-only compositor sample beneath a translucent, highlighted capsule. */
+     public static final class FrostSurface extends GradientDrawable {
+         private final android.graphics.Paint mSamplePaint = new android.graphics.Paint(
+                 android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+@@ -228,13 +228,22 @@
+
+         public FrostSurface(boolean dark) {
+             mDark = dark;
+-            setColor(dark ? 0xdb20232b : 0xeaf8f9fc);
++            setOrientation(Orientation.TOP_BOTTOM);
++            updateGlass(false);
++            setStroke(1, dark ? 0x90ffffff : 0xbaffffff);
+             setCornerRadius(1000f);
+         }
+
++        private void updateGlass(boolean sampled) {
++            int top = mDark ? 0xde485565 : 0xfaffffff;
++            int center = mDark ? (sampled ? 0xc518202c : 0xda202732)
++                    : (sampled ? 0xc5f4f8ff : 0xe2f4f8ff);
++            int bottom = mDark ? 0xc139434f : 0xdbdce6f0;
++            setColors(new int[] {top, center, bottom}, new float[] {0f, .35f, 1f});
++        }
++
+         public void setSample(android.graphics.@Nullable Bitmap bitmap) {
+-            setColor(bitmap == null ? (mDark ? 0xdb20232b : 0xeaf8f9fc)
+-                    : (mDark ? 0xa51c202a : 0x99fafbff));
++            updateGlass(bitmap != null);
+             if (bitmap == null) {
+                 mSamplePaint.setShader(null);
+             } else {
+@@ -468,8 +477,11 @@
+                             float density = getResources().getDisplayMetrics().density;
+                             int x = Math.round(6 * density);
+                             int y = Math.round(3 * density);
+-                            GradientDrawable capsule = ColorUtils.shouldUseLightForegroundOnBackground(
+-                                    getColor() | 0xff000000) ? mFrostDark : mFrostLight;
++                            ColorStateList tint = getButtonTintList();
++                            boolean lightIcons = tint == null
++                                    ? ColorUtils.shouldUseLightForegroundOnBackground(getColor() | 0xff000000)
++                                    : Color.luminance(tint.getDefaultColor()) > .4f;
++                            GradientDrawable capsule = lightIcons ? mFrostDark : mFrostLight;
+                             capsule.setBounds(bounds.left + x, bounds.top + y,
+                                     bounds.right - x, bounds.bottom - y);
+                             capsule.draw(canvas);

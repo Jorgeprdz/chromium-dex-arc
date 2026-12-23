@@ -303,6 +303,31 @@
         "97-site-reveal-glass.patch"
       ],
       "sha256": "6e8d1ca99a63c469c6eca79c65715e0d16bc1fe5d53b42d835449196620ea948"
+    },
+    {
+      "files": {
+        "chrome/android/java/src/org/chromium/chrome/browser/ArcPhonePullReveal.java": {
+          "after": "797d0ec6a41617589600c4833af7d060b3b6279e9da8e9f216c36f1fe4477848",
+          "before": "2f96cabb59c031964cce28d126e58c83a6e870c781ac84d01dab12919c035df1"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java": {
+          "after": "41fe6d7d485a03e9b6e1a2f4353804e5d85cac8a53a0099dc7a2d413571b4a44",
+          "before": "413d0db170e19a34ef1e22465d5bf4151ce160efacc8672bd7ba47c221d282bf"
+        },
+        "chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java": {
+          "after": "fdd0f9e47300e690f1cd46ba7742edbf2caa63ec5afadcf1f457cf2e48bb22f9",
+          "before": "3b30439356937a1f92d466728c7e1b70daf3fee124d066d5680eebbf5807e5ed"
+        },
+        "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java": {
+          "after": "a15a3bf4ad24268162284a4d4aac4b28f8af562262d738b29b4cbae133d6769e",
+          "before": "fa148f40ece6f5062572ee2a8af19e687a667de7724b88eca1c6758ace2785d5"
+        }
+      },
+      "patch": "99-phone-reveal-polish.patch",
+      "requires": [
+        "98-adaway-hosts.patch"
+      ],
+      "sha256": "04825f0bdb07b744f4dd883dccb7f8bbc691eb708de7b4ff320bf726ab39ce65"
     }
   ],
   "revision": "dddaafb376caed960222ec039fe068737c3bb2db"
